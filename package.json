@@ -5,7 +5,9 @@
   "description": "Skyport Tycoon, an idle airport management game",
   "scripts": {
     "sync": "npx cap sync android",
-    "open": "npx cap open android"
+    "open": "npx cap open android",
+    "sync:ios": "npx cap sync ios",
+    "open:ios": "npx cap open ios"
   },
   "dependencies": {
     "@capacitor/android": "^8.0.0",
@@ -13,7 +15,8 @@
     "@capacitor/browser": "^8.0.0",
     "@capacitor/core": "^8.0.0",
     "@capacitor-community/admob": "latest",
-    "cordova-plugin-purchase": "^13.0.0"
+    "cordova-plugin-purchase": "^13.0.0",
+    "@capacitor/ios": "^8.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.0.0",

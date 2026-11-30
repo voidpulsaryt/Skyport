@@ -1,0 +1,89 @@
+# Builds Skyport Tycoon for iPhone and iPad in the cloud. No Mac needed.
+# Run it from the Actions tab (Run workflow), or push to android-build to build both apps.
+#   skyport-ios-simulator  -> an unsigned build for the iOS Simulator (always built, proves the project compiles)
+#   skyport-ios-ipa        -> the signed .ipa, also uploaded to App Store Connect / TestFlight
+#                             (built when the App Store Connect secrets exist: see store-ios/IOS-SETUP.md)
+name: Build iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-build]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      HAS_ASC: ${{ (secrets.ASC_KEY_P8 || vars.ASC_KEY_P8) != '' }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID || vars.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || vars.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || vars.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Use the newest Xcode on the runner
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $X"; sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+
+      - name: Install
+        run: npm install
+
+      - name: Create iOS project
+        run: |
+          node scripts/configure-ios.mjs pre
+          npx cap add ios --packagemanager CocoaPods
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#0b2a96' --splashBackgroundColor '#0b2a96' --splashBackgroundColorDark '#0b2a96'
+          npx cap sync ios
+          IOS_BUILD_NUMBER=$((100 + ${{ github.run_number }})) node scripts/configure-ios.mjs post
+
+      - name: Build for the iOS Simulator (unsigned check)
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -n 25
+          cd build/sim/Build/Products/Release-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/SkyportTycoon-simulator.zip" App.app
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: skyport-ios-simulator
+          path: SkyportTycoon-simulator.zip
+
+      - name: Archive, sign and upload to App Store Connect
+        if: env.HAS_ASC == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || vars.ASC_KEY_P8 }}
+        run: |
+          KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          if echo "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then printf '%s\n' "$ASC_KEY_P8" > "$KEY"; else echo "$ASC_KEY_P8" | base64 -d > "$KEY"; fi
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -n 25
+          for DEST in export upload; do
+            cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$DEST</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+            xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+              -exportPath "$RUNNER_TEMP/export-$DEST" "${AUTH[@]}" | tail -n 25
+          done
+          mkdir -p ipa && cp "$RUNNER_TEMP"/export-export/*.ipa ipa/
+
+      - uses: actions/upload-artifact@v5
+        if: env.HAS_ASC == 'true'
+        with:
+          name: skyport-ios-ipa
+          path: ipa/*.ipa

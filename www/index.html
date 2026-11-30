@@ -2095,7 +2095,7 @@ const native=()=>!!window.SkyportNative;
 let pend=null;
 function ask(h,after){return new Promise(res=>{const m=$('#modal');if(pend){const r=pend;pend=null;r(false)}
   if(m.classList.contains('on'))mq.unshift($('#mbox').innerHTML);pend=res;$('#mbox').innerHTML=h;m.classList.add('on');if(after)after()})}
-function demoAd(title){return ask(`<h3>${title||'Watch a short ad'}</h3><div class="adbox"><div>${I.play}<br>Ad placeholder<br><b id="adc">3</b></div></div><p>In the Android build a rewarded video plays here.</p>
+function demoAd(title){return ask(`<h3>${title||'Watch a short ad'}</h3><div class="adbox"><div>${I.play}<br>Ad placeholder<br><b id="adc">3</b></div></div><p>In the mobile app a rewarded video plays here.</p>
   <div class="btns"><button class="btn ghost" data-close>Cancel</button><button class="btn sig" data-ok id="adok" disabled>Collect reward</button></div>`,
   ()=>{let n=3;const iv=setInterval(()=>{n--;const el=$('#adc');if(el)el.textContent=Math.max(0,n);if(n<=0){clearInterval(iv);const b=$('#adok');if(b)b.disabled=false}},1000)})}
 const Monet={
@@ -2199,7 +2199,7 @@ function panelHTML(k){
         <button class="btn ${cl?'ghost':ok?'sig':'ghost'}" data-q="${i}" ${ok&&!cl?'':'disabled'}>${cl?'Claimed':`${I.gem} ${q.r}`}</button></div>`}).join('')+
       `<div class="sbox"><small>Finish all 5 for the set bonus${S.qday!==today?', plus today’s daily bonus':''}</small><b>${I.gem} ${setBonus(S.qset)}${S.qday!==today?` + ${I.gem} 15 and cash`:''}</b></div>`}}
   else if(k==='sh'){const warp=h=>$$(C.total*3600*h);
-    b=`${native()?'':'<div class="preview">Preview mode: purchases and ads are simulated and nothing is charged. Real payments go through Google Play in the Android app.</div>'}
+    b=`${native()?'':'<div class="preview">Preview mode: purchases and ads are simulated and nothing is charged. Real payments go through Google Play or the App Store in the mobile apps.</div>'}
     <div class="passc">${I.crown}<div><b>Airline Pass</b><ul><li>Permanent 2× income from flights, hotel and parking</li><li>Skip every ad and still get the reward</li></ul></div>${S.pass?'<span class="lvl max">Active</span>':`<button class="btn sig" data-buy="pass">${SKUS.pass.price}</button>`}</div>
     <div class="shopgrid">
       ${S.starter?'':`<div class="pack"><span class="ribbon">One time</span>${I.case}<div class="big">Starter</div><small class="rt">300 gems and 1 hour of income</small><button class="btn sig" data-buy="starter">${SKUS.starter.price}</button></div>`}
@@ -2253,8 +2253,8 @@ $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(
 $('#gemBtn').addEventListener('click',()=>openPanel('sh'));
 
 /* ---------- settings, privacy, save codes ---------- */
-const SUPPORT_URL='https://discord.gg/tg8KJkvxUn',PRIVACY_URL=''; // PRIVACY_URL: optional web copy of the policy below (Google Play also needs a public link)
-const DEV_NAME='Underline Studio',CONTACT_EMAIL='',WEBSITE_URL='https://underline.one/',POLICY_DATE='October 28, 2026';
+const SUPPORT_URL='https://discord.gg/tg8KJkvxUn',PRIVACY_URL='https://voidpulsaryt.github.io/Skyport/privacy.html'; // PRIVACY_URL: public web copy of the policy below (Google Play and the App Store both need one)
+const DEV_NAME='Underline Studio',CONTACT_EMAIL='',WEBSITE_URL='https://underline.one/',POLICY_DATE='November 30, 2026';
 function openPrivacy(){
   const site=`<a href="${WEBSITE_URL}" target="_blank" rel="noopener">underline.one</a>`,disc=`<a href="${SUPPORT_URL}" target="_blank" rel="noopener">Discord server</a>`;
   const contact=CONTACT_EMAIL?`email <b>${CONTACT_EMAIL}</b>, visit ${site} or reach us on our ${disc}`:`visit ${site} or reach us on our ${disc}`;
@@ -2266,18 +2266,18 @@ function openPrivacy(){
   <h6>Information we don’t collect</h6>
   <p>We don’t ask for your name, email address, phone number, location, contacts, photos or any other personal details, and the game has no sign-in.</p>
   <h6>Ads</h6>
-  <p>The Android version offers optional rewarded ads, which only play when you choose to watch one. Ads are provided by the Google Mobile Ads SDK (Google AdMob), which is built into the game. The SDK starts when the game opens, so it can collect data even if you never watch an ad. Google’s SDK automatically collects and shares with Google, for advertising, analytics and fraud prevention:</p>
-  <p>• your IP address, which may be used to estimate your general location<br>• device identifiers: your Android advertising ID and app set ID<br>• app and ad interactions, such as app launches, taps and video views<br>• diagnostic information, such as app launch time, freezes and energy use</p>
-  <p>This data is encrypted in transit. On supported Android versions the SDK may also use Android’s privacy-preserving ad features, such as ad topics and attribution measurement, which you can manage in Android settings under Privacy, then Ads. Google handles this data under its own policies, described at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com</a>.</p>
-  <p>In the European Economic Area, the UK and Switzerland, the game asks for your consent before ads are requested, and you can change your choice at any time in Settings, then Ad privacy choices. Anywhere, you can reset or delete your advertising ID, or opt out of ad personalization, in your Android settings.</p>
+  <p>The Android, iPhone and iPad versions offer optional rewarded ads, which only play when you choose to watch one. Ads are provided by the Google Mobile Ads SDK (Google AdMob), which is built into the game. The SDK starts when the game opens, so it can collect data even if you never watch an ad. Google’s SDK automatically collects and shares with Google, for advertising, analytics and fraud prevention:</p>
+  <p>• your IP address, which may be used to estimate your general location<br>• device identifiers: on Android, your advertising ID and app set ID; on iPhone and iPad, the identifier for vendors and, only if you allow tracking when the game asks, the advertising identifier (IDFA)<br>• app and ad interactions, such as app launches, taps and video views<br>• diagnostic information, such as app launch time, freezes and energy use</p>
+  <p>This data is encrypted in transit. On supported Android versions the SDK may also use Android’s privacy-preserving ad features, such as ad topics and attribution measurement, which you can manage in Android settings under Privacy, then Ads. On iPhone and iPad you can allow or stop tracking at any time in Settings, then Privacy &amp; Security, then Tracking. Google handles this data under its own policies, described at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com</a>.</p>
+  <p>In the European Economic Area, the UK and Switzerland, the game asks for your consent before ads are requested, and you can change your choice at any time in Settings, then Ad privacy choices. Anywhere, you can reset or delete your advertising ID, or opt out of ad personalization, in your Android settings, or turn off tracking in your iPhone or iPad settings.</p>
   <h6>Purchases</h6>
-  <p>Optional purchases such as gem packs and the Airline Pass are handled by Google Play through Google’s billing library, which is built into the game. We never see or store your payment card details. Google tells the game which item you bought so it can be delivered and restored, and the game keeps a record of your purchases only on your device. Google’s privacy policy applies to the payment itself.</p>
+  <p>Optional purchases such as gem packs and the Airline Pass are handled by Google Play on Android and by the App Store on iPhone and iPad. We never see or store your payment card details. The store tells the game which item you bought so it can be delivered and restored, and the game keeps a record of your purchases only on your device. Google’s or Apple’s privacy policy applies to the payment itself.</p>
   <h6>Support on Discord</h6>
   <p>If you contact us through Discord, we see whatever you choose to share there, such as your username and messages. Discord’s own privacy policy applies to your use of Discord.</p>
   <h6>Children</h6>
   <p>The game is not directed at children under 13, and we don’t knowingly collect personal information from them. If you believe a child has shared personal information with us, contact us and we will delete it.</p>
   <h6>Deleting your data</h6>
-  <p>You can erase all game data at any time with Settings, then Reset progress, or by uninstalling the game or clearing its app data. Data held by Google for ads or purchases is managed through your Google account and Android settings.</p>
+  <p>You can erase all game data at any time with Settings, then Reset progress, or by uninstalling the game or clearing its app data. Data held by Google for ads, or by Google or Apple for purchases, is managed through your Google account or Apple Account and your device settings.</p>
   <h6>Changes to this policy</h6>
   <p>If this policy changes, we will update the date at the top. Significant changes will also be announced in the game.</p>
   <h6>Contact</h6>
@@ -2382,7 +2382,7 @@ function hud(){
   $('#qDot').hidden=!(S.gift!==dkey()||seaGiftReady()||(S.qset<QSETS&&questSet(S.qset).some((q,i)=>!S.qc[i]&&(S.qp[i]||0)>=q.n)));$('#pDot').hidden=!prestigeReady();
 }
 
-/* ---------- native hooks (Android) ---------- */
+/* ---------- native hooks (Android and iOS) ---------- */
 window.SkyportGame={
   back(){const m=$('#modal');if(m.classList.contains('on')){if(pend){const r=pend;pend=null;r(false)}closeModal();return true}if(document.body.classList.contains('photo')){photoMode(false);return true}if(INS.open){closeInside();return true}if(MET.open){closeMetro();return true}return false},
   save(){save()},grant(sku){if(SKUS[sku])grant(sku)},hasPass(){return !!S.pass},

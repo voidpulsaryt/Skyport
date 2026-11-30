@@ -3,5 +3,12 @@
   "appName": "Skyport Tycoon",
   "versionCode": 22,
   "versionName": "2.5.0",
-  "admobAppId": "ca-app-pub-4211552204137638~2946894746"
+  "admobAppId": "ca-app-pub-4211552204137638~2946894746",
+  "ios": {
+    "bundleId": "app.skyport.tycoon",
+    "buildNumber": 1,
+    "admobAppId": "ca-app-pub-3940256099942544~1458002511",
+    "_admobAppId_note": "Google's sample iOS app ID: replace with your own iOS app ID from AdMob before release",
+    "trackingText": "Allowing tracking lets us show you more relevant ads. Ads are optional and only play when you choose to watch one."
+  }
 }

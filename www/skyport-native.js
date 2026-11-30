@@ -1,5 +1,5 @@
-/* Skyport Tycoon native bridge for the Android (Capacitor) build.
- * Connects the game to Google Play Billing (cordova-plugin-purchase v13) and
+/* Skyport Tycoon native bridge for the Android and iOS (Capacitor) builds.
+ * Connects the game to Google Play Billing or the App Store (cordova-plugin-purchase v13) and
  * rewarded ads (@capacitor-community/admob), and handles the back button,
  * external links and saving when the app is paused.
  * In a normal browser this file does nothing, and the game stays in preview mode.
@@ -9,19 +9,23 @@
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   var P = C.Plugins;
+  var IOS = C.getPlatform && C.getPlatform() === 'ios';
 
   /* ---- fill these in ---- */
-  // Product IDs must match the in-app products you create in Play Console.
+  // Product IDs must match the in-app products you create in Play Console and App Store Connect (same IDs on both).
   var SKU_MAP = { pass: 'airline_pass', starter: 'starter_pack', g80: 'gems_80', g500: 'gems_500', g1200: 'gems_1200', g3000: 'gems_3000' };
   var NON_CONSUMABLE = { pass: true, starter: true };
-  // Your AdMob rewarded ad unit.
-  var REWARDED_AD_ID = 'ca-app-pub-4211552204137638/8564685952';
+  // Your AdMob rewarded ad units: one for the Android app, one for the iOS app (AdMob makes a separate app for each).
+  // Until you create the iOS ad unit, iOS uses Google's sample test unit, which shows test ads only.
+  var REWARDED_AD_ID_ANDROID = 'ca-app-pub-4211552204137638/8564685952';
+  var REWARDED_AD_ID_IOS = 'ca-app-pub-3940256099942544/1712485313';
+  var REWARDED_AD_ID = IOS ? REWARDED_AD_ID_IOS : REWARDED_AD_ID_ANDROID;
   var ADS_TESTING = false; // true only while testing with Google's test ads
 
   var game = function () { return window.SkyportGame; };
   var skuFor = function (id) { for (var k in SKU_MAP) if (SKU_MAP[k] === id) return k; return null; };
 
-  /* ---------- Google Play Billing ---------- */
+  /* ---------- Google Play Billing / App Store ---------- */
   var deviceReady = new Promise(function (r) { document.addEventListener('deviceready', r, { once: true }); });
   var pending = {}; // sku -> resolve() for purchases started in this session
   var storeReady = null;
@@ -45,17 +49,17 @@
     storeReady = deviceReady.then(function () {
       var CP = window.CdvPurchase;
       if (!CP) { console.warn('cordova-plugin-purchase not found'); return false; }
-      var store = CP.store, PT = CP.ProductType, PL = CP.Platform;
+      var store = CP.store, PT = CP.ProductType, PL = CP.Platform, PLAT = IOS ? PL.APPLE_APPSTORE : PL.GOOGLE_PLAY;
       store.register(Object.keys(SKU_MAP).map(function (k) {
-        return { id: SKU_MAP[k], platform: PL.GOOGLE_PLAY, type: NON_CONSUMABLE[k] ? PT.NON_CONSUMABLE : PT.CONSUMABLE };
+        return { id: SKU_MAP[k], platform: PLAT, type: NON_CONSUMABLE[k] ? PT.NON_CONSUMABLE : PT.CONSUMABLE };
       }));
       // Local verification. For stronger fraud protection, add receipt validation on a server.
       store.when()
         .approved(function (t) { deliver(t); t.verify(); })
         .verified(function (r) { r.finish(); });
-      return store.initialize([PL.GOOGLE_PLAY]).then(function () {
+      return store.initialize([PLAT]).then(function () {
         var g = game();
-        // Paid one-time items are always confirmed by Google Play for this account, never by the save file.
+        // Paid one-time items are always confirmed by the store for this account, never by the save file.
         if (g && store.owned(SKU_MAP.pass) && !g.hasPass()) g.grant('pass');
         if (g && store.owned(SKU_MAP.starter)) g.markStarterOwned();
         return true;
@@ -114,6 +118,14 @@
       })
       .then(function () { return A.requestConsentInfo(); })
       .then(function (info) {
+        // iOS: ask for App Tracking Transparency permission once, after the consent form.
+        if (!IOS || !A.requestTrackingAuthorization) return info;
+        return Promise.resolve(A.trackingAuthorizationStatus ? A.trackingAuthorizationStatus() : { status: 'notDetermined' })
+          .then(function (s) { if (s && s.status === 'notDetermined') return A.requestTrackingAuthorization(); })
+          .catch(function () {})
+          .then(function () { return info; });
+      })
+      .then(function (info) {
         window.SkyportNative.adPrivacyRequired = !!(info && info.privacyOptionsRequirementStatus === 'REQUIRED');
         canRequestAds = !(info && info.canRequestAds === false);
         if (!canRequestAds) return false;
@@ -158,9 +170,9 @@
     });
   }
 
-  /* ---------- Android behaviour ---------- */
+  /* ---------- app behaviour ---------- */
   if (P.App) {
-    P.App.addListener('backButton', function () {
+    if (!IOS) P.App.addListener('backButton', function () {
       if (!(game() && game().back())) P.App.minimizeApp();
     });
     P.App.addListener('pause', function () { if (game()) game().save(); });
