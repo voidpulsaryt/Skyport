@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: [android-build]
 
 jobs:
   build:
