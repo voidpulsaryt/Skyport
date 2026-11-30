@@ -1,0 +1,31 @@
+# One-time helper: creates your Google Play upload key.
+# ONLY run this in a PRIVATE repository. Download the "upload-key" artifact right away,
+# store it somewhere safe (password manager + backup), then add the four secrets
+# (Settings -> Secrets and variables -> Actions) and delete the run.
+name: Make upload key
+
+on: workflow_dispatch
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Generate key
+        run: |
+          PASS=$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | head -c 24)
+          keytool -genkeypair -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass "$PASS" -keypass "$PASS" -dname "CN=Skyport Tycoon"
+          base64 -w0 upload.jks > KEYSTORE_BASE64.txt
+          printf "KEY_ALIAS=upload\nKEYSTORE_PASSWORD=%s\nKEY_PASSWORD=%s\n" "$PASS" "$PASS" > secrets.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: upload-key
+          path: |
+            upload.jks
+            KEYSTORE_BASE64.txt
+            secrets.txt
+          retention-days: 1

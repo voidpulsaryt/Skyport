@@ -1,0 +1,11 @@
+{
+  "appId": "app.skyport.tycoon",
+  "appName": "Skyport Tycoon",
+  "webDir": "www",
+  "backgroundColor": "#0b2a96",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}
