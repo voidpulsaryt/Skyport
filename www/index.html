@@ -41,6 +41,17 @@ button:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 .board .empty{color:#a9b8d6;font-size:12px;padding:2px}
 .pill.evp{font-size:12px;color:#14213d;background:#ffd451;border-color:#ffd451;display:flex;align-items:center;gap:5px}
 .pill.evp[hidden]{display:none}
+.mdock{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);transform:translateX(-50%);z-index:2}.mdock .db{width:84px}
+.c-ml{background:linear-gradient(#ef5b66,#c22f3b)}.c-mt{background:linear-gradient(#e0458f,#b42370)}.c-ms{background:linear-gradient(#4f86f7,#2f62d8)}.c-mc{background:linear-gradient(#2fb39a,#1d8f78)}
+.h-xl{background:linear-gradient(90deg,#ef5b66,#d63a46)}.h-xs{background:linear-gradient(90deg,#4f86f7,#3b72ea)}.h-xc{background:linear-gradient(90deg,#2fb39a,#23a08a)}
+.mback{display:flex;align-items:center;gap:6px;padding:7px 12px 5px;border-radius:12px;font-size:13px;font-weight:900;background:#ffd451;color:#14213d;border:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}.mback svg{width:18px;height:18px}
+.ichip.mcash{color:#ffd451;font-size:15px}.ichip svg{width:14px;height:14px;vertical-align:-2px}
+.mline{border:1px solid var(--line);border-left:6px solid var(--lc);border-radius:14px;padding:10px;margin:10px 0;background:rgba(255,255,255,.025)}
+.mlh{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.mlh i{width:14px;height:14px;border-radius:50%;background:var(--lc);box-shadow:0 0 0 3px rgba(255,255,255,.15)}.mlh b{font:400 18px 'Lilita One',system-ui;color:#fff}.mlh small{color:#9fb0cf;font-size:12px}
+.mline.lock .rt{margin:4px 2px 8px}
+@media (max-height:500px){.mdock .db{width:64px}.mback{padding:5px 9px 3px;font-size:12px}}
+.pill.sea{background:linear-gradient(90deg,#c8102e,#e23b50);border-color:#ff8a9a;color:#fff}.pill.sea.ny{background:linear-gradient(90deg,#5b2fd6,#c026d3);border-color:#e7a6ff}
+.sealist{text-align:left;margin:6px 0 10px;padding-left:20px;line-height:1.5}.qrow.seaq{background:linear-gradient(90deg,rgba(200,16,46,.22),rgba(29,107,58,.22));border-color:#ff6b81}.qrow.seaq.ny{background:linear-gradient(90deg,rgba(91,47,214,.3),rgba(192,38,211,.22));border-color:#c77dff}.seaic{font-size:22px;width:34px;text-align:center}
 @media (max-height:500px){.bl{top:calc(env(safe-area-inset-top,0px) + 40px)}.board{min-width:210px;padding:4px 7px}.brow{font-size:11px;grid-template-columns:54px 1fr auto}}
 .tr{top:calc(env(safe-area-inset-top,0px) + 8px);right:calc(env(safe-area-inset-right,0px) + 10px)}
 .br{bottom:calc(env(safe-area-inset-bottom,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px)}
@@ -71,6 +82,7 @@ button:focus-visible{outline:3px solid var(--sign);outline-offset:2px}
 /* panels and dialogs */
 .inside{position:fixed;inset:0;z-index:19;background:#0f1626;display:none}
 .inside.on{display:block}
+.metro canvas{cursor:grab}
 .inside canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ihead{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 10px) 8px calc(env(safe-area-inset-left,0px) + 10px);z-index:2;pointer-events:none}
 .ihead>*{pointer-events:auto}
@@ -245,7 +257,7 @@ h5{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:900;text-tran
 <body>
 <div id="game"><canvas id="cv" aria-label="Your airport"></canvas></div>
 <div class="hud tl"><div class="pill cash" id="cash">$0</div><div class="pill rate" id="rate">+$0/s</div><button class="pill gemp" id="gemBtn" aria-label="Gems, open shop"><span id="gemI"></span><span id="gems">0</span></button></div>
-<div class="hud tc" style="flex-direction:column;gap:5px"><div class="pill tier" id="tierPill"></div><div class="pill evp" id="evPill" hidden></div></div>
+<div class="hud tc" style="flex-direction:column;gap:5px"><div class="pill tier" id="tierPill"></div><div class="pill evp" id="evPill" hidden></div><div class="pill evp sea" id="seaPill" hidden></div></div>
 <div class="hud bl" id="boardWrap"><button class="pill bh" id="boardBtn" aria-expanded="true"><span id="boardIco"></span>Departures</button><div class="board" id="board"></div></div>
 <div class="hud tr"><div class="pill stars" id="stars"></div><button class="pill ib" id="musBtn" aria-label="Music"></button><button class="pill ib" id="sfxBtn" aria-label="Sound effects"></button><button class="pill ib" id="setBtn" aria-label="Settings" data-i="gear"></button></div>
 <div class="hud bc"><div class="dock" id="dock">
@@ -256,12 +268,15 @@ h5{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:900;text-tran
   <button class="db c-ht" data-p="ht"><span data-i="hotel"></span>Hotel</button>
   <button class="db c-mr" data-p="mr"><span data-i="hangar"></span>Hangar</button>
   <button class="db c-pr" data-p="pr"><span data-i="star"></span>Prestige<i class="dot" id="pDot" hidden></i></button>
-  <button class="db c-sh" data-p="sh"><span data-i="store"></span>Shop</button>
+  <button class="db c-mt" id="metroBtn"><span data-i="train"></span>Metro</button><button class="db c-sh" data-p="sh"><span data-i="store"></span>Shop</button>
 </div></div>
 <div class="hud br"><button class="pill ib zfit" id="fitBtn" aria-label="Zoom out to the whole airport" hidden></button><button class="adb ad-cash" id="adCash"></button><button class="adb ad-spd" id="adSpd"></button></div>
 <div class="inside" id="inside"><canvas id="icv"></canvas>
 <div class="ihead"><h3>Inside Skyport</h3><span class="ichip" id="iCk"></span><span class="ichip" id="iSec"></span><span class="ichip opt" id="iGate"></span><span class="sp"></span>
 <button class="pill ib" id="iUp" aria-label="Upgrades"></button><button class="pill ib" id="iClose" aria-label="Back to the airport"></button></div></div>
+<div class="inside metro" id="metro"><canvas id="mcv"></canvas>
+<div class="ihead"><button class="mback" id="mBack" aria-label="Back to the airport"></button><h3>Skyport Metro</h3><span class="ichip mcash" id="mCash"></span><span class="ichip" id="mRate"></span><span class="ichip" id="mGems"></span><span class="sp"></span><span class="ichip opt" id="mRid"></span><span class="ichip opt" id="mLinesChip"></span></div>
+<div class="mdock dock" id="mdock"><button class="db c-ml" data-x="xl"><span data-i="train"></span>Lines<i class="dot" id="mDot_xl" hidden></i></button><button class="db c-ms" data-x="xs"><span data-i="station"></span>Stations<i class="dot" id="mDot_xs" hidden></i></button><button class="db c-mc" data-x="xc"><span data-i="city"></span>City<i class="dot" id="mDot_xc" hidden></i></button></div></div>
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div id="toast"></div>
 <div id="rotate"><span data-i="phone"></span><b style="font-size:20px">Turn your phone sideways</b><span style="color:#c9d8ff">Skyport Tycoon plays in landscape.</span></div>
@@ -273,9 +288,8 @@ h5{margin:14px 0 6px;font-size:12px;color:var(--muted);font-weight:900;text-tran
     <button id="playBtn" class="btn sig" hidden>Play</button>
     <div class="hint" id="introHint" hidden>Tap anywhere to start</div>
   </div>
-  <small class="ver">Version 2.3.0, Underline Studio</small>
+  <small class="ver">Version 2.4.0, Underline Studio</small>
 </div>
-<script src="skyport-native.js"></script>
 <script>
 (()=>{
 const $=s=>document.querySelector(s);
@@ -416,7 +430,7 @@ const dkey=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-
 function fresh(){return{cash:60,gems:20,tier:0,up:{runway:1,tower:1,stands:1,taxi:1,checkin:1,security:1,gates:1,fuel:1,bags:1},
   staff:{ground:0,atc:0,market:0,service:0},park:{spaces:0,price:0,valet:0,ev:0},hotel:{rooms:0,rest:0,spa:0,shuttle:0},mro:{bays:0,crew:0,engine:0,paint:0},
   stats:{fl:0,pax:0,earned:0,best:0,played:0,upg:0},qset:0,qp:[0,0,0,0,0],qc:[false,false,false,false,false],qday:'',gift:'',ms:[],md:0,pass:false,starter:false,tx:{},ads:{d:'',n:0},
-  musVol:.6,sfxVol:.8,mute:false,vib:true,dn:true,spdUntil:0,spdReady:0,cashReady:0,last:Date.now(),tut:false,buyN:1}}
+  musVol:.6,sfxVol:.8,mute:false,vib:true,dn:true,spdUntil:0,spdReady:0,cashReady:0,last:Date.now(),tut:false,buyN:1,advK:'',nyK:0,nyBoom:0,seaSeen:''}}
 function load(){try{const r=localStorage.getItem(KEY);if(!r)return null;const o=JSON.parse(r);return o&&o.up?o:null}catch(e){return null}}
 function save(){S.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{OLD_KEYS.forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -470,6 +484,7 @@ function musicTick(){
     if(b16===0)ch.forEach((m,i)=>mnote(mtof(m),t+i*.012,SIX*16,'triangle',.035));
     if(b16===0||b16===10)mkick(t);
     if(b16===0||b16===7||b16===8)mnote(mtof(ch[0]-12),t,SIX*(b16===7?1:6),'sine',.16);
+    if(SEA==='xmas'&&b16%2===0){mhat(t,b16%4?.025:.04);mnote(b16%4?2637:3136,t,.09,'sine',.01)}
     if(b16%4===2)mhat(t,.045);else if(b16%2===1&&hsh(st)>.7)mhat(t,.02);
     if(b16%2===0){const r=hsh((st%128)+phrase*311);if(r<.42){const pool=[...ch.map(m=>m+12),ch[1]+14];mnote(mtof(pool[Math.floor(hsh(r*977)*pool.length)]),t,SIX*(r<.12?6:3),'sine',.05)}}
     MUS.next+=SIX*(b16%2===0?1.1:.9);MUS.step++;
@@ -563,8 +578,117 @@ const EVENTS={rush:{n:'Rush hour',d:'Planes arrive twice as often',i:'takeoff'},
 let ev=null,evNext=150+Math.random()*120;
 const evOn=k=>ev&&ev.k===k;
 let rainNext=120+Math.random()*120,rainLeft=0,rainA=0,puffs=[];
+// ---------- seasonal events: Christmas (Dec 1-28) and New Year (Dec 29 - Jan 4), by the player's local date ----------
+const SEA_Q=(()=>{try{const v=new URLSearchParams(location.search).get('season');return v==='xmas'||v==='ny'?v:null}catch(e){return null}})();
+function seasonOf(d){const m=d.getMonth(),day=d.getDate();if(m===11&&day<=28)return 'xmas';if((m===11&&day>=29)||(m===0&&day<=4))return 'ny';return ''}
+let SEA=SEA_Q||seasonOf(new Date()),seaChk=0;
+const nyYear=()=>{const d=new Date();return d.getMonth()===11?d.getFullYear()+1:d.getFullYear()};
+const SEASONS={xmas:{n:'Christmas',fare:1.25,ico:'🎄'},ny:{n:'New Year',fare:1.5,ico:'🎆'}};
+const seaFare=()=>SEA?SEASONS[SEA].fare:1;
+function adventDay(){const d=new Date();return SEA==='xmas'?(SEA_Q&&d.getMonth()!==11?Math.min(25,d.getDate()):d.getMonth()===11&&d.getDate()<=25?d.getDate():0):0}
+const adventReady=()=>adventDay()>0&&S.advK!==dkey();
+const nyGiftReady=()=>SEA==='ny'&&S.nyK!==nyYear();
+const seaGiftReady=()=>adventReady()||nyGiftReady();
+let sleigh=null,sleighNext=40,banner=null,bannerNext=25,fw=[],sparks=[],fwNext=2,fwFinale=0,flakes=[];
+for(let i=0;i<240;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*1.8,v:16+Math.random()*26,ph:Math.random()*7,big:i<60});
+function seaWelcome(){if(!SEA)return;const tag=SEA+nyYear();if(S.seaSeen===tag)return;S.seaSeen=tag;save();
+  if(SEA==='xmas')modal(`<div class="flow" style="font-size:40px">🎄</div><h3 class="t">Christmas at Skyport!</h3><p>Snow has fallen over the airport and the holiday rush is on. Until December 28:</p><ul class="sealist"><li><b>Ticket fares +25%</b> on every flight</li><li><b>Santa's sleigh</b> flies over the airport. Tap it for a present</li><li><b>Advent calendar:</b> a free gift every day until Christmas, in Quests</li></ul><div class="btns"><button class="btn sig" data-close>Let it snow</button></div>`,true);
+  else modal(`<div class="flow" style="font-size:40px">🎆</div><h3 class="t">Happy New Year ${nyYear()}!</h3><p>Skyport is celebrating. Until January 4:</p><ul class="sealist"><li><b>Ticket fares +50%</b> on every flight</li><li><b>Fireworks</b> light up the sky every night</li><li><b>New Year gift:</b> 100 gems and an hour of income, in Quests</li></ul><div class="btns"><button class="btn sig" data-close>Celebrate</button></div>`,true)}
+function seaStep(dt){
+  seaChk-=dt;if(seaChk<=0){seaChk=5;const n=SEA_Q||seasonOf(new Date());if(n!==SEA){SEA=n;staticSig='';sleigh=banner=null;seaWelcome()}
+    const d=new Date();if(SEA==='ny'&&!SEA_Q&&d.getMonth()===0&&d.getDate()===1&&S.nyBoom!==d.getFullYear()){S.nyBoom=d.getFullYear();fwFinale=90;toast(`Happy New Year ${d.getFullYear()}!`);sfx('event');buzz([30,60,30,60,30]);save()}}
+  for(const f of flakes){f.y+=f.v*dt*(1+rainA*1.2);f.x+=Math.sin(simT*.8+f.ph)*12*dt+8*dt;if(f.y>H+6){f.y=-6;f.x=Math.random()*W}if(f.x>W+6)f.x=-6}
+  if(SEA==='xmas'){if(sleigh){sleigh.x+=sleigh.v*dt;sleigh.y+=Math.sin(simT*1.3)*6*dt;if(sleigh.x<-300||sleigh.x>W+300)sleigh=null}
+    else{sleighNext-=dt;if(sleighNext<=0){sleighNext=110+Math.random()*90;const r=Math.random()<.5;sleigh={x:r?-220:W+220,y:120+Math.random()*300,v:r?75:-75,got:false};toast('Santa’s sleigh is overhead! Tap it for a present');sfx('event')}}}
+  if(SEA==='ny'){if(banner){banner.x+=70*dt;if(banner.x>W+520)banner=null}else{bannerNext-=dt;if(bannerNext<=0){bannerNext=80+Math.random()*60;banner={x:-140,y:110+Math.random()*320,al:Math.floor(Math.random()*AIRLINES.length)}}}
+    if(fwFinale>0)fwFinale-=dt;
+    const on=fwFinale>0||nightAmt()>.3;fwNext-=dt;
+    if(on&&fwNext<=0){fwNext=fwFinale>0?.12+Math.random()*.25:.45+Math.random()*1.1;const x=120+Math.random()*(W-240),ty=60+Math.random()*380;
+      fw.push({x,y:ty+260+Math.random()*120,ty,col:pick(['#ff4d6d','#ffd451','#5ad1ff','#7dffb0','#c77dff','#ffffff','#ff9f43'])})}
+    for(let i=fw.length-1;i>=0;i--){const r=fw[i];r.y-=330*dt;if(r.y<=r.ty){fw.splice(i,1);const n=sparks.length<900?44:20,c2=Math.random()<.35?pick(['#ffd451','#ffffff']):r.col;
+      for(let k=0;k<n;k++){const a=k/n*Math.PI*2+Math.random()*.2,sp=70+Math.random()*60;sparks.push({x:r.x,y:r.ty,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,t:0,L:1.3+Math.random()*.6,col:k%3?r.col:c2})}
+      if(!document.hidden&&AC&&!S.mute&&S.sfxVol){tone(90+Math.random()*40,.35,'sine',.07,0,40);tone(2400,.05,'square',.01,.02)}}}
+    for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];p.t+=dt;if(p.t>p.L){sparks.splice(i,1);continue}p.vx*=1-1.6*dt;p.vy=p.vy*(1-1.6*dt)+38*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}}
+  else if(fw.length||sparks.length){fw=[];sparks=[]}
+}
+// snow over every green pixel of the cached ground layer
+function snowify(cv){const g=cv.getContext('2d'),id=g.getImageData(0,0,cv.width,cv.height),d=id.data;
+  for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2];if(gg>r+6&&gg>b){const k=Math.min(1,(gg-r)/22),L=(r+gg+b)/3,n=((i*2654435761)>>>28),v=212+L*.18+n;
+    d[i]=r+(v-8-r)*k;d[i+1]=gg+(v-3-gg)*k;d[i+2]=b+(v+10-b)*k}}g.putImageData(id,0,0)}
+function drawXTree(c,x,y,s,NT){c.save();c.translate(x,y);c.scale(s,s);
+  c.fillStyle='rgba(40,60,90,.22)';c.beginPath();c.ellipse(10,2,26,8,0,0,7);c.fill();
+  c.fillStyle='#6b4226';c.fillRect(-4,-10,8,12);
+  c.fillStyle='#c8102e';rr(c,-13,-6,10,8,1.5);c.fill();c.fillStyle='#2f62d8';rr(c,5,-5,9,7,1.5);c.fill();c.fillStyle='#ffd451';c.fillRect(-9,-6,2,8);c.fillRect(9,-5,2,7);
+  const tiers=[[-10,30,26],[-30,25,24],[-48,19,20],[-63,13,17]];
+  for(const [ty,w,h] of tiers){c.fillStyle='#1d6b3a';c.beginPath();c.moveTo(-w,ty);c.lineTo(0,ty-h);c.lineTo(w,ty);c.closePath();c.fill();
+    c.fillStyle='#2a8a4c';c.beginPath();c.moveTo(-w*.2,ty-h*.75);c.lineTo(0,ty-h);c.lineTo(w,ty);c.lineTo(w*.25,ty);c.closePath();c.fill();
+    c.fillStyle='#f4f8ff';c.beginPath();c.moveTo(-w,ty);for(let k=0;k<=6;k++)c.quadraticCurveTo(-w+(k-.5)*w/3,ty-3.5,-w+k*w/3,ty);c.lineTo(-w,ty);c.fill()}
+  const cols=['#ff4d6d','#ffd451','#5ad1ff','#7dffb0','#ff9f43'];
+  for(let k=0;k<26;k++){const t=k/26,ty=-14-t*60,w=(1-t)*24+3,xx=Math.sin(k*2.4)*w*.8,on=Math.floor(simT*2.5+k*1.7)%3!==0,col=cols[k%5];
+    if(NT>.1&&on){c.globalAlpha=.35*NT;dot(c,xx,ty,4,col);c.globalAlpha=1}dot(c,xx,ty,1.8,on?col:'#55606e')}
+  c.save();c.translate(0,-76);c.fillStyle='#ffd451';c.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?3:7.5;c.lineTo(Math.cos(a)*r,Math.sin(a)*r)}c.fill();
+  if(NT>.05){const g=c.createRadialGradient(0,0,0,0,0,26);g.addColorStop(0,`rgba(255,220,120,${.55*NT})`);g.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,26,0,7);c.fill()}c.restore();
+  c.restore()}
+// strings of bulbs along the terminal roof edges
+function drawTermLights(c,NT){const cols=['#ff4d6d','#7dffb0','#ffd451','#5ad1ff'];
+  for(const [y0,sag] of [[594,5],[690,4]]){c.strokeStyle='rgba(30,40,55,.55)';c.lineWidth=.8;c.beginPath();
+    for(let x=200;x<900;x+=35){c.moveTo(x,y0);c.quadraticCurveTo(x+17.5,y0+sag*2,x+35,y0)}c.stroke();
+    for(let x=200,k=0;x<900;x+=7,k++){const u=((x-200)%35)/35,yy=y0+sag*4*u*(1-u),col=cols[k%4],on=Math.floor(simT*2+k*.5)%4!==k%4;
+      if(NT>.1&&on){c.globalAlpha=.4*NT;dot(c,x,yy,3.6,col);c.globalAlpha=1}dot(c,x,yy,1.3,on?col:'#4a5260')}}
+  // wreaths either side of the SKYPORT sign
+  for(const x of [398,702]){c.strokeStyle='#1d6b3a';c.lineWidth=4;c.beginPath();c.arc(x,646,8,0,7);c.stroke();c.strokeStyle='#2a8a4c';c.lineWidth=1.5;c.beginPath();c.arc(x,645,8,0,7);c.stroke();
+    c.fillStyle='#c8102e';c.beginPath();c.moveTo(x-4,654);c.lineTo(x,650);c.lineTo(x+4,654);c.lineTo(x,657);c.fill();for(let k=0;k<5;k++)dot(c,x+Math.cos(k*1.3)*8,646+Math.sin(k*1.3)*8,1.2,'#ff4d6d')}}
+function drawSnowman(c,x,y){c.fillStyle='rgba(40,60,90,.2)';c.beginPath();c.ellipse(x+6,y+1,13,4,0,0,7);c.fill();
+  dot(c,x,y-7,9,'#f4f8ff');dot(c,x,y-19,6.5,'#ffffff');c.fillStyle='#dfe7f2';c.beginPath();c.arc(x+2,y-6,8,-.5,1.6);c.fill();
+  c.fillStyle='#14213d';c.fillRect(x-5,y-30,10,2);c.fillRect(x-3.5,y-37,7,7);dot(c,x-2,y-20,.9,'#14213d');dot(c,x+2,y-20,.9,'#14213d');
+  c.fillStyle='#ff8a1f';c.beginPath();c.moveTo(x,y-18.5);c.lineTo(x+6,y-17.5);c.lineTo(x,y-16.5);c.fill();
+  c.fillStyle='#c8102e';c.fillRect(x-6,y-14,12,2.4);c.fillRect(x+3,y-14,2.4,7);for(const k of [-9,-5])dot(c,x,y+k,.9,'#14213d')}
+function drawSleigh(c,s,NT){if(!s)return;const d=s.v>0?1:-1,bob=Math.sin(simT*6)*1.5;
+  // shadow on the ground
+  c.save();c.globalAlpha=.13;c.fillStyle='#0a1430';c.beginPath();c.ellipse(s.x+d*70+30,s.y+150,95,11,0,0,7);c.fill();c.restore();
+  c.save();c.translate(s.x,s.y);c.scale(d*1.7,1.7);
+  // sparkle trail
+  for(let k=1;k<9;k++){c.globalAlpha=.5-k*.05;dot(c,-36-k*9,6+Math.sin(simT*5+k)*4,1.6+(k%2),k%2?'#ffd451':'#ffffff')}c.globalAlpha=1;
+  // reins
+  c.strokeStyle='#8a5a2b';c.lineWidth=1;c.beginPath();c.moveTo(4,-6);c.lineTo(92,-4+bob);c.stroke();
+  // reindeer, back pair first
+  for(let k=0;k<4;k++){const rx=38+(k>>1)*30+(k%2)*5,ry=-2+(k%2)*5+Math.sin(simT*6+k)*1.5,g=Math.sin(simT*12+k*1.4)*5;
+    c.strokeStyle='#5a3a20';c.lineWidth=2;c.beginPath();c.moveTo(rx-6,ry+2);c.lineTo(rx-9-g*.6,ry+10);c.moveTo(rx+6,ry+2);c.lineTo(rx+9+g*.6,ry+10);c.stroke();
+    c.fillStyle=k%2?'#8a5a2b':'#7a4b24';c.beginPath();c.ellipse(rx,ry,10,5,0,0,7);c.fill();
+    c.beginPath();c.ellipse(rx+11,ry-6,4.2,3.2,-.4,0,7);c.fill();c.fillRect(rx+6,ry-6,4,5);
+    c.strokeStyle='#d9b48a';c.lineWidth=1.2;c.beginPath();c.moveTo(rx+10,ry-9);c.lineTo(rx+8,ry-15);c.lineTo(rx+5,ry-17);c.moveTo(rx+8,ry-13);c.lineTo(rx+11,ry-16);c.stroke();
+    const rud=k===3;dot(c,rx+15,ry-5,rud?2:1.2,rud?'#ff2a2a':'#2b1a10');if(rud){c.globalAlpha=.5+.3*Math.sin(simT*5);dot(c,rx+15,ry-5,5,'rgba(255,60,60,.5)');c.globalAlpha=1}}
+  // sleigh, Santa and his sack
+  c.fillStyle='#6b3a1f';rr(c,-30,-14,16,12,4);c.fill();
+  c.fillStyle='#c8102e';c.beginPath();c.moveTo(-30,-6);c.lineTo(10,-6);c.quadraticCurveTo(16,-6,14,4);c.lineTo(-24,4);c.quadraticCurveTo(-34,4,-32,-4);c.closePath();c.fill();
+  c.strokeStyle='#ffd451';c.lineWidth=1.6;c.beginPath();c.moveTo(-30,8);c.lineTo(12,8);c.quadraticCurveTo(20,8,18,2);c.stroke();c.fillStyle='#ffd451';c.fillRect(-28,3,40,1.4);
+  dot(c,-8,-12,6,'#c8102e');dot(c,-4,-17,3.6,'#ffd7b5');c.fillStyle='#ffffff';c.beginPath();c.arc(-3,-15,3.4,.1,2.9);c.fill();
+  c.fillStyle='#c8102e';c.beginPath();c.moveTo(-8,-19);c.lineTo(0,-19);c.lineTo(-7,-26);c.fill();dot(c,-7.5,-26,1.4,'#ffffff');c.fillStyle='#ffffff';c.fillRect(-8.5,-20,9,1.8);
+  c.restore();
+  if(!s.got){c.save();c.translate(s.x+d*60,s.y-52+Math.sin(simT*4)*3);c.scale(ZS,ZS);pillZ0(c,'Tap for a present!');c.restore()}}
+function pillZ0(c,t){c.font=F(900,12);const w=c.measureText(t).width+20;c.fillStyle='rgba(200,16,46,.95)';rr(c,-w/2,-10,w,20,10);c.fill();txt(c,t,0,1,'#fff',12)}
+function drawBanner(c,b){if(!b)return;const yr=nyYear(),t=`HAPPY NEW YEAR ${yr}!`;
+  c.save();c.font=F(900,16);const bw=c.measureText(t).width+30,bx=b.x-60-bw,wv=k=>Math.sin(simT*5-k*.04)*3;
+  // shadows
+  c.globalAlpha=.12;c.fillStyle='#0a1430';c.fillRect(bx+70,b.y+80,bw,18);c.globalAlpha=1;
+  c.save();c.translate(b.x+70,b.y+86);c.globalAlpha=.2;c.drawImage(planeSpr(0,b.al,false,true),-42*.7,-44*.7,84*.7,88*.7);c.restore();
+  c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=.8;c.beginPath();c.moveTo(b.x-24,b.y);c.lineTo(bx+bw,b.y+wv(0));c.stroke();
+  c.beginPath();for(let k=0;k<=bw;k+=6){const y=b.y-11+wv(bw-k);k?c.lineTo(bx+k,y):c.moveTo(bx+k,y)}for(let k=bw;k>=0;k-=6)c.lineTo(bx+k,b.y+11+wv(bw-k));c.closePath();
+  c.fillStyle='#fff8e6';c.fill();c.strokeStyle='#c8102e';c.lineWidth=1.4;c.stroke();
+  c.fillStyle='#14213d';c.textAlign='center';c.textBaseline='middle';for(let k=0;k<t.length;k++){const x=bx+15+(c.measureText(t.slice(0,k)).width)+c.measureText(t[k]).width/2;c.fillStyle=k%2?'#c8102e':'#14213d';c.fillText(t[k],x,b.y+1+wv(bw-(x-bx)))}
+  c.translate(b.x,b.y);c.drawImage(planeSpr(0,b.al,false,false),-42*.7,-44*.7,84*.7,88*.7);c.restore()}
+function drawSnow(c){if(SEA!=='xmas')return;const n=Math.round(120+120*rainA);c.fillStyle='rgba(255,255,255,.9)';c.beginPath();
+  for(let i=0;i<n;i++){const f=flakes[i];c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r*(f.big?1.2:.8),0,6.3)}c.fill()}
+function drawFireworks(c){if(!fw.length&&!sparks.length)return;c.save();c.globalCompositeOperation='lighter';
+  for(const r of fw){dot(c,r.x,r.y,1.8,'#fff3c4');c.strokeStyle='rgba(255,220,150,.45)';c.lineWidth=1.2;c.beginPath();c.moveTo(r.x,r.y);c.lineTo(r.x+Math.sin(r.y*.1)*1.5,r.y+22);c.stroke()}
+  for(const p of sparks){const a=1-p.t/p.L;c.globalAlpha=a;dot(c,p.x,p.y,2+a*1.4,p.col);c.globalAlpha=a*.3;dot(c,p.x,p.y,8,p.col)}
+  c.restore();c.globalAlpha=1}
+function seaTap(wx,wy){if(SEA!=='xmas'||!sleigh||sleigh.got)return false;if(Math.hypot(wx-(sleigh.x+(sleigh.v>0?70:-70)),wy-sleigh.y)>120)return false;
+  sleigh.got=true;sleigh.v*=1.8;const g=4+S.tier*2,cb=Math.max(150,C.total*180);S.gems+=g;S.cash+=cb;S.stats.earned+=cb;
+  fl.push({x:sleigh.x,y:sleigh.y-20,t:0,txt:`+${g} gems`,c:'#ffd451'});fl.push({x:sleigh.x,y:sleigh.y+10,t:0,txt:'+'+$$(cb)});
+  sfx('gem');buzz([15,40,15]);toast(`Ho ho ho! Santa left you ${g} gems and ${$$(cb)}`);save();return true}
 function step(dt){
-  simT+=dt;
+  simT+=dt;seaStep(dt);
   if(S.dn){if(rainLeft>0)rainLeft-=dt;else{rainNext-=dt;if(rainNext<=0){rainLeft=40+Math.random()*40;rainNext=180+Math.random()*240}}}else rainLeft=0;
   if(wasRaining&&rainLeft<=0&&S.dn)rainbowT=30;wasRaining=rainLeft>0;if(rainbowT>0)rainbowT-=dt;
   rainA+=((rainLeft>0?1:0)-rainA)*Math.min(1,dt*.4);
@@ -601,7 +725,7 @@ function step(dt){
       p.v+=110*dt;p.x+=p.v*dt;p.th=0;
       if(p.x>760)p.alt=(p.alt||0)+dt*(p.v/9);
       if(!p.paid&&p.x>760&&p.mro){p.paid=true;p.gone=true}
-      if(!p.paid&&p.x>760){p.paid=true;const t=TIERS[p.tier];earn(t.seats*C.ticket*(p.vip?5:1)*(evOn('holiday')?1.5:1),p.x,p.y-30);p.gone=true;if(p.vip){track('vip',1);fl.push({x:p.x,y:p.y-62,t:0,txt:'VIP ×5',c:'#ffd451'})}
+      if(!p.paid&&p.x>760){p.paid=true;const t=TIERS[p.tier];earn(t.seats*C.ticket*(p.vip?5:1)*(evOn('holiday')?1.5:1)*seaFare(),p.x,p.y-30);p.gone=true;if(p.vip){track('vip',1);fl.push({x:p.x,y:p.y-62,t:0,txt:'VIP ×5',c:'#ffd451'})}
         S.stats.fl++;S.stats.pax+=t.seats;track('flights',1);track('pax',t.seats);sfx('takeoff');buzz(15)}
       if(p.x>W+220){planes.splice(i,1);continue}
     }
@@ -1358,6 +1482,7 @@ function endPtr(e,cancel){
   if(now-lastTap<300&&lastTapXY&&Math.hypot(pt.x-lastTapXY.x,pt.y-lastTapXY.y)<30){lastTap=0;zoomTo(zoom>1.5?1:2.2,pt.x,pt.y);return}
   lastTap=now;lastTapXY=pt;
   const wx=(pt.x-ox)/sc,wy=(pt.y-oy)/sc;
+  if(seaTap(wx,wy))return;
   const p=planes.filter(p=>(p.alt||0)<4&&Math.hypot(p.x-wx,p.y-wy)<44*TIERS[p.tier].size).sort((a,b)=>Math.hypot(a.x-wx,a.y-wy)-Math.hypot(b.x-wx,b.y-wy))[0];
   if(!p&&wx>HG.x&&wx<HG.x+HG.w&&wy>HG.y-10&&wy<HG.y+HG.h){openPanel('mr');return}
   if(!p&&wx>196&&wx<904&&wy>584&&wy<696){openInside();return}
@@ -1529,9 +1654,9 @@ function nightAmt(){if(!S.dn)return 0;const ph=(Date.now()/1000%480)/480,l=.5+.5
 function draw(){
   ZS=1/Math.pow(zoom||1,.8);
   const c=ctx,NT=nightAmt();
-  const sig=[S.up.runway,S.up.stands,S.hotel.rooms>0].join('|');
-  if(sig!==staticSig){seed=7;for(let i=0;i<260*2+500;i++)rnd();drawStatic();staticSig=sig}
-  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#356b33';c.fillRect(0,0,cw,ch);c.translate(ox,oy);c.scale(sc,sc);
+  const sig=[S.up.runway,S.up.stands,S.hotel.rooms>0,SEA==='xmas'].join('|');
+  if(sig!==staticSig){seed=7;for(let i=0;i<260*2+500;i++)rnd();drawStatic();if(SEA==='xmas')snowify(stat);staticSig=sig}
+  c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle=SEA==='xmas'?'#d9e2ec':'#356b33';c.fillRect(0,0,cw,ch);c.translate(ox,oy);c.scale(sc,sc);
   c.drawImage(stat,0,0);drawDecals(c);drawScenery(c);drawHangarUnder(c);drawFireStation(c);drawWindsock(c,600,55);
   // parked cars
   const n=C.cars,cap=C.spaces;
@@ -1542,6 +1667,7 @@ function draw(){
     for(let i=0;i<Math.min(cap,S.park.ev*4);i++){const s=SLOTS[i];g.fillStyle='#3cd17f';g.fillRect(s.x-9,s.y-15,18,2);if(decReady)prop(g,'ev',s.x-1,s.y-13)}}
    c.drawImage(parkLayer,PLX,PLY,PLW,PLH)}
   drawProps(c);
+  if(SEA==='xmas'){drawXTree(c,128,668,1,NT);drawSnowman(c,170,700);drawSnowman(c,938,690)}
   if(!S.park.spaces)pillZ(c,'Car park closed. Buy it in Parking',1240,560,'rgba(20,33,61,.85)','#fff',14);
   else pillZ(c,`P ${n} / ${cap} cars`,1246,694,'rgba(47,98,216,.9)','#fff',13);
   // hotel stars
@@ -1560,7 +1686,7 @@ function draw(){
     if(NT>.15){c.fillStyle=`rgba(255,240,180,${.3*NT})`;c.beginPath();const L=v.len||24,fx=v.x+v.dir*L/2;c.moveTo(fx,v.y-4);c.lineTo(fx+v.dir*64,v.y-16);c.lineTo(fx+v.dir*64,v.y+14);c.lineTo(fx,v.y+4);c.fill();
       c.fillStyle=`rgba(255,40,40,${.45*NT})`;dot(c,v.x-v.dir*(L/2+2),v.y,4,`rgba(255,40,40,${.35*NT})`)}}
   // ground vehicles and people
-  drawVeh(c,NT);drawPeds(c);drawTowerTop(c,NT);
+  drawVeh(c,NT);drawPeds(c);drawTowerTop(c,NT);if(SEA==='xmas')drawTermLights(c,NT);
   // terminal throughput labels
   pillZ(c,`Check-in ${fmt(C.ck)}/min`,320,682,'rgba(20,33,61,.9)','#fff',13);
   pillZ(c,'Tap to look inside',550,606,'rgba(255,212,81,.95)','#14213d',12);
@@ -1593,11 +1719,11 @@ function draw(){
     if(p.vip){c.fillStyle='#ffd451';rr(c,-24,-31,48,14,7);c.fill();txt(c,'VIP ×5',0,-24,'#14213d',10)}
     c.beginPath();c.moveTo(-5,13);c.lineTo(0,19);c.lineTo(5,13);c.fillStyle=ready?'rgba(20,90,55,.95)':'rgba(12,20,38,.92)';c.fill();
     c.restore()}
-  drawSky(c,1/60);
+  drawSky(c,1/60);drawBanner(c,banner);
   if(rainbowT>0&&RAINBOW.complete){const a=Math.min(1,(30-rainbowT)/4,rainbowT/5)*.32;c.globalAlpha=a;c.imageSmoothingQuality='high';c.drawImage(RAINBOW,1280,20,280,140);c.globalAlpha=1}
   // rain showers
   if(rainA>.01){c.fillStyle=`rgba(40,60,90,${.2*rainA})`;c.fillRect(0,0,W,H);c.strokeStyle=`rgba(210,225,255,${.4*rainA})`;c.lineWidth=1.4;c.beginPath();
-    for(let i=0;i<220;i++){const x=((i*137.5+simT*260)%(W+80))-40,y=((i*71.3+simT*900)%(H+40))-20;c.moveTo(x,y);c.lineTo(x-5,y+16)}c.stroke()}
+    for(let i=0;i<(SEA==='xmas'?0:220);i++){const x=((i*137.5+simT*260)%(W+80))-40,y=((i*71.3+simT*900)%(H+40))-20;c.moveTo(x,y);c.lineTo(x-5,y+16)}c.stroke()}
   // night
   if(NT>0){
     c.fillStyle=`rgba(8,16,48,${.5*NT})`;c.fillRect(0,0,W,H);drawFloodLight(c,NT);
@@ -1622,10 +1748,215 @@ function draw(){
     dot(c,108,350,6,Math.floor(simT*1.5)%2?'#ff5a5f':'#7a2a30');
     c.globalAlpha=1;
   }
+  drawSnow(c);drawFireworks(c);if(SEA==='xmas')drawSleigh(c,sleigh,NT);
   // floating income
   for(const f of fl){c.globalAlpha=Math.max(0,1-f.t/1.8);c.save();c.translate(f.x,f.y-f.t*30*ZS);c.scale(ZS,ZS);
     c.font=F(900,f.c?20:24);c.lineWidth=4;c.strokeStyle='rgba(10,20,40,.55)';c.textAlign='center';c.textBaseline='middle';c.strokeText(f.txt,0,0);txt(c,f.txt,0,0,f.c||'#7dffb0',f.c?20:24);c.restore();c.globalAlpha=1}
 }
+
+/* ---------- Skyport Metro: a second, separate idle tycoon on a city subway map ---------- */
+I.train=sv('<rect x="5" y="3" width="14" height="14" rx="3.5"/><path d="M5 10.5h14M9 17l-2.5 4M15 17l2.5 4M8 21h8"/><circle cx="9" cy="13.8" r=".9" fill="currentColor"/><circle cx="15" cy="13.8" r=".9" fill="currentColor"/>');
+I.station=sv('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>');
+I.city=sv('<path d="M3 21V9l5-3v15M8 21V4h8v17M16 21V10l5 2v9M2 21h20M11 8h2M11 12h2M11 16h2"/>');
+const MSTN={central:['Central',800,430,.6],market:['Market Square',1030,420,.45],tech:['Tech Park',1290,360,.4],airport:['Skyport Airport',1470,215,.55],
+  oldtown:['Old Town',560,330,.35],museum:['Museum',345,290,.3],docks:['Docks',225,770,.3],harbor:['Harbor',470,590,.35],uptown:['Uptown',820,165,.4],
+  uni:['University',1080,175,.45],river:['Riverside',880,610,.3],beach:['Beach',1150,800,.35],stadium:['Stadium',1390,590,.5],zoo:['City Zoo',165,175,.3]};
+const MLINES=[
+  {k:'r',n:'Red Line',col:'#e63946',st:['museum','oldtown','central','market','tech'],cost:0,f:1},
+  {k:'b',n:'Blue Line',col:'#2f6fe4',st:['uptown','central','river','beach'],cost:2e3,f:3},
+  {k:'g',n:'Green Line',col:'#2a9d5c',st:['zoo','museum','harbor','docks'],cost:2.5e5,f:12},
+  {k:'y',n:'Yellow Line',col:'#f2b705',st:['uni','market','stadium','beach'],cost:5e7,f:60},
+  {k:'p',n:'Airport Express',col:'#8b5cf6',st:['harbor','central','tech','airport'],cost:2e10,f:300},
+  {k:'t',n:'Circle Line',col:'#14b8a6',st:['zoo','uptown','uni','airport','stadium'],cost:1e13,f:1500}];
+const MCITY=[{k:'fare',n:'Ticket Prices',i:'ticket',max:150,c:40,g:1.38},{k:'mkt',n:'City Marketing',i:'chart',max:60,c:120,g:1.5},{k:'shop',n:'Station Shops',i:'cash',max:60,c:250,g:1.55},{k:'sig',n:'Network Signals',i:'speed',max:25,c:600,g:1.8}];
+if(!I.chart)I.chart=sv('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>');if(!I.cash)I.cash=sv('<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/>');
+function mFresh(){const lines={};MLINES.forEach((l,i)=>lines[l.k]={on:i===0,tr:1,cars:1,spd:0});const st={};for(const k in MSTN)st[k]=0;
+  return{cash:50,lines,st,fare:0,mkt:0,shop:0,sig:0,ema:0,earned:0,riders:0,last:Date.now(),intro:false}}
+let M=null;
+function mInit(){if(!S.metro)S.metro=mFresh();M=S.metro;const f=mFresh();for(const k in f)if(M[k]===undefined)M[k]=f[k];
+  for(const l of MLINES)if(!M.lines[l.k])M.lines[l.k]=f.lines[l.k];for(const k in MSTN)if(M.st[k]==null)M.st[k]=0}
+mInit();
+const MET={open:false,cv:null,c:null,w:0,h:0,s:1,ox:0,oy:0,trains:{},q:{},geo:{},bg:null,bgSig:'',fl:[],t:0,focus:null};
+const mLineOn=l=>M.lines[l.k].on;
+// geometry: cumulative distance of each station along a line
+function mGeo(l){if(MET.geo[l.k])return MET.geo[l.k];const P=l.st.map(id=>({x:MSTN[id][1],y:MSTN[id][2]})),d=[0];for(let i=1;i<P.length;i++)d.push(d[i-1]+Math.hypot(P[i].x-P[i-1].x,P[i].y-P[i-1].y));
+  return MET.geo[l.k]={P,d,L:d[d.length-1]}}
+function mPos(l,s){const g=mGeo(l);let i=1;while(i<g.d.length-1&&g.d[i]<s)i++;const a=g.P[i-1],b=g.P[i],t=(s-g.d[i-1])/Math.max(1,g.d[i]-g.d[i-1]);return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,h:Math.atan2(b.y-a.y,b.x-a.x)}}
+// economy
+const mFareMult=()=>(1+.12*M.fare)*Math.pow(1.03,M.fare)*(1+.05*M.shop);
+const mDem=id=>MSTN[id][3]*(1+.25*M.st[id])*(1+.12*M.mkt);
+const mCap=l=>M.lines[l.k].cars*30;
+const mSpeed=l=>70*(1+.12*M.lines[l.k].spd)*(1+.04*M.sig);
+const DWELL=2.2;
+function mLinesAt(id){return MLINES.filter(l=>mLineOn(l)&&l.st.includes(id))}
+// steady-state estimate of income per second (used for previews and offline earnings)
+function mEst(o){o=o||M;const save=M;M=o;let tot=0,riders=0;
+  for(const l of MLINES){if(!mLineOn(l))continue;let dem=0;for(const id of l.st)dem+=mDem(id)/mLinesAt(id).length;
+    const g=mGeo(l),cyc=2*g.L/mSpeed(l)+2*(l.st.length-1)*DWELL,cap=M.lines[l.k].tr*mCap(l)*(2*(l.st.length-1))/cyc*.55,r=Math.min(dem,cap);riders+=r;tot+=r*l.f*mFareMult()}
+  M=save;return{tot,riders}}
+function mStFactor(id){const l=MLINES.find(l=>l.st.includes(id));return l?l.f:1}
+const mCost={
+  unlock:l=>l.cost,
+  tr:l=>{const n=M.lines[l.k].tr;return n>=8?null:l.f*40*Math.pow(2.2,n-1)},
+  cars:l=>{const n=M.lines[l.k].cars;return n>=6?null:l.f*25*Math.pow(1.9,n-1)},
+  spd:l=>{const n=M.lines[l.k].spd;return n>=10?null:l.f*60*Math.pow(1.6,n)},
+  st:id=>{const n=M.st[id];return n>=100?null:mStFactor(id)*15*Math.pow(1.2,n)},
+  city:d=>{const n=M[d.k];return n>=d.max?null:d.c*Math.pow(d.g,n)}};
+// read and write a level for a purchase key, so bulk buying works the same everywhere
+function mRef(key){const [t,a]=key.split(':');
+  if(t==='tr'||t==='cars'||t==='spd'){const l=MLINES.find(x=>x.k===a);return{get:()=>M.lines[a][t],set:v=>M.lines[a][t]=v,cost:()=>mCost[t](l),ok:mLineOn(l)}}
+  if(t==='st')return{get:()=>M.st[a],set:v=>M.st[a]=v,cost:()=>mCost.st(a),ok:mLinesAt(a).length>0};
+  const d=MCITY.find(x=>x.k===a);return{get:()=>M[a],set:v=>M[a]=v,cost:()=>mCost.city(d),ok:true}}
+function mBulk(key){const r=mRef(key),cur=r.get(),want=S.buyN==='max'?500:(S.buyN||1);let n=0,total=0;
+  while(n<want){const c=r.cost();if(c==null)break;if(n>0&&total+c>M.cash)break;total+=c;n++;r.set(r.get()+1)}r.set(cur);return{n,total}}
+function mGain(key,n){const r=mRef(key),cur=r.get(),base=mEst().tot;r.set(cur+n);const v=mEst().tot;r.set(cur);return v-base}
+// trains: position u along a there-and-back loop of length 2L
+function mSync(){for(const l of MLINES){if(!mLineOn(l))continue;const L=M.lines[l.k],g=mGeo(l);let T=MET.trains[l.k];if(!T)T=MET.trains[l.k]=[];
+    while(T.length<L.tr){let u=0;if(T.length){const us=T.map(t=>t.u).sort((a,b)=>a-b);let best=0,bu=0;for(let i=0;i<us.length;i++){const nx=i+1<us.length?us[i+1]:us[0]+2*g.L,gap=nx-us[i];if(gap>best){best=gap;bu=us[i]+gap/2}}u=bu%(2*g.L)}
+      T.push({u,load:0,dw:0,next:null,id:Math.random()})}
+    for(const id of l.st){if(!MET.q[l.k+id])MET.q[l.k+id]=0}}}
+function mStops(l){const g=mGeo(l),out=[];for(let i=0;i<g.d.length;i++)out.push({u:g.d[i],i});for(let i=g.d.length-2;i>0;i--)out.push({u:2*g.L-g.d[i],i});return out}
+function mEarn(v,x,y){v*=1;M.cash+=v;M.earned+=v;MET.inc=(MET.inc||0)+v;if(MET.open&&v>0)MET.fl.push({x,y,t:0,txt:'+'+$$(v)})}
+function metroStep(dt){if(!M)return;MET.t+=dt;mSync();
+  // riders arrive at every open station and wait for a train
+  for(const id in MSTN){const ls=mLinesAt(id);if(!ls.length)continue;const d=mDem(id)*dt/ls.length,cap=40+25*M.st[id];for(const l of ls){const k=l.k+id;MET.q[k]=Math.min(cap,(MET.q[k]||0)+d)}}
+  for(const l of MLINES){if(!mLineOn(l))continue;const g=mGeo(l),T=MET.trains[l.k],v=mSpeed(l),stops=MET.stops&&MET.stops[l.k]||((MET.stops=MET.stops||{})[l.k]=mStops(l)),LL=2*g.L;
+    for(const t of T){if(t.dw>0){t.dw-=dt;continue}
+      // next stop ahead on the loop
+      let nx=null,best=1e9;for(const s of stops){let du=s.u-t.u;if(du<=.01)du+=LL;if(du<best){best=du;nx=s}}
+      const sp=Math.min(v,Math.sqrt(2*90*best)+12),mv=sp*dt;
+      if(mv>=best){t.u=nx.u%LL;const id=l.st[nx.i],remain=t.u<g.L+.01?(l.st.length-1-nx.i):nx.i;
+        // some riders get off, then everyone who fits gets on
+        const off=remain<=0||nx.i===0||nx.i===l.st.length-1?t.load:Math.round(t.load/(remain+1));t.load-=off;M.riders+=off;
+        const k=l.k+id,on=Math.min(Math.floor(MET.q[k]||0),mCap(l)-t.load);if(on>0){MET.q[k]-=on;t.load+=on;const p=MSTN[id];mEarn(on*l.f*mFareMult(),p[1],p[2]-22)}
+        t.dw=DWELL;t.u=(t.u+.02)%LL}else t.u=(t.u+mv)%LL}}
+  // measured income per second, smoothed
+  MET.acc=(MET.acc||0)+dt;if(MET.acc>=2){M.ema=M.ema*.8+(MET.inc||0)/MET.acc*.2;MET.inc=0;MET.acc=0}
+  for(let i=MET.fl.length-1;i>=0;i--){MET.fl[i].t+=dt;if(MET.fl[i].t>1.6)MET.fl.splice(i,1)}}
+// ---------- drawing ----------
+function mRnd(s){return()=>{s=(s*16807)%2147483647;return (s-1)/2147483646}}
+const RIVER=[[-40,690],[200,665],[420,700],[640,672],[820,708],[1020,690],[1240,650],[1440,668],[1640,640]];
+function riverY(x){for(let i=1;i<RIVER.length;i++)if(x<=RIVER[i][0]){const a=RIVER[i-1],b=RIVER[i],t=(x-a[0])/(b[0]-a[0]),e=t*t*(3-2*t);return a[1]+(b[1]-a[1])*e}return 640}
+function mBg(){const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);const R=mRnd(42);
+  c.fillStyle='#e8e2d4';c.fillRect(0,0,W,H);
+  // parks
+  for(const [x,y,w,h] of [[90,90,170,150],[1180,690,170,90],[600,90,120,90],[1500,330,100,140]]){c.fillStyle='#b9d79a';rr(c,x,y,w,h,14);c.fill();c.fillStyle='#a6c986';for(let k=0;k<14;k++){const tx=x+12+R()*(w-24),ty=y+12+R()*(h-24);c.beginPath();c.arc(tx,ty,5+R()*5,0,7);c.fill()}}
+  // streets
+  c.strokeStyle='#d3cbb9';c.lineWidth=9;for(let x=40;x<W;x+=110){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=60;y<H;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
+  c.strokeStyle='#f6f2ea';c.lineWidth=2;c.setLineDash([6,8]);for(let x=40;x<W;x+=110){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=60;y<H;y+=100){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}c.setLineDash([]);
+  // buildings in each block, taller near downtown
+  MET.win=[];const parks=[[90,90,170,150],[1180,690,170,90],[600,90,120,90],[1500,330,100,140]];
+  const B=[];for(let bx=40;bx<W;bx+=110)for(let by=60;by<H;by+=100){for(let k=0;k<2;k++){const x=bx+12+k*48+R()*4,y=by+14+R()*6,w=36+R()*6,h=62+R()*8;
+    if(parks.some(([px,py,pw,ph])=>x+w>px&&x<px+pw&&y+h>py&&y<py+ph))continue;const ry=riverY(x+w/2);if(y+h>ry-34&&y<ry+30)continue;
+    const dd=Math.hypot(x-800,y-400),ht=Math.max(5,30-dd/30)+R()*8;B.push([x,y,w,h,ht])}}
+  B.sort((a,b)=>a[1]+a[3]-(b[1]+b[3]));const pal=['#c9cfd9','#d8c7b0','#b9c4d4','#e0d3bd','#c2b8ad','#aebfcf'],roofs=['#9aa6b8','#b7a58c','#8c9db4','#c4b49a','#a19488','#8fa3ba'];
+  for(const [x,y,w,h,ht] of B){const k=Math.floor(R()*pal.length);bld(c,x,y,w,h,ht,roofs[k],pal[k],3);for(let j=0;j<6;j++)if(R()<.6)MET.win.push([x+4+R()*(w-8),y+h-2-R()*Math.min(ht,30)])}
+  // river with a soft bank
+  c.beginPath();c.moveTo(-40,riverY(-40)-26);for(let x=-40;x<=W+40;x+=20)c.lineTo(x,riverY(x)-26);for(let x=W+40;x>=-40;x-=20)c.lineTo(x,riverY(x)+26);c.closePath();
+  c.fillStyle='#c9d9a8';c.lineWidth=10;c.strokeStyle='#c9d9a8';c.stroke();const g=c.createLinearGradient(0,600,0,740);g.addColorStop(0,'#5fa8e0');g.addColorStop(1,'#3d86c6');c.fillStyle=g;c.fill();
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;for(let k=0;k<26;k++){const x=R()*W,y=riverY(x)+(R()-.5)*24;c.beginPath();c.moveTo(x,y);c.lineTo(x+14,y);c.stroke()}
+  // road bridges over the river
+  for(let x=40;x<W;x+=220){const y=riverY(x);c.fillStyle='#bfb7a6';c.fillRect(x-7,y-34,14,68);c.fillStyle='#d3cbb9';c.fillRect(x-5,y-34,10,68)}
+  // the airport out east
+  c.fillStyle='#cfd6dd';rr(c,1395,60,190,110,8);c.fill();c.fillStyle='#4a5364';c.fillRect(1405,78,170,16);c.fillStyle='#fff';for(let x=1410;x<1570;x+=14)c.fillRect(x,85,8,2);
+  c.fillStyle='#e9eef3';rr(c,1430,112,120,30,4);c.fill();c.fillStyle='#14213d';c.font=F(900,10);c.textAlign='center';c.fillText('SKYPORT',1490,131);
+  return cv}
+function mResize(){const cv=MET.cv,r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===MET.w&&r.height===MET.h&&MET.d===d)return;MET.w=r.width;MET.h=r.height;MET.d=d;cv.width=r.width*d;cv.height=r.height*d;
+  MET.fit=Math.min((r.width-20)/W,(r.height-58-86)/H);if(!MET.z)MET.z=Math.max(1,Math.min(2.2,(r.width-20)/W/MET.fit));if(MET.cx==null){MET.cx=W/2;MET.cy=H/2}mCam()}
+function mCam(){const top=58,bot=86,w=MET.w,h=MET.h;MET.z=Math.max(1,Math.min(3.2,MET.z));const s=MET.fit*MET.z;MET.s=s;
+  const vw=w/s,vh=(h-top-bot)/s;MET.cx=vw>=W?W/2:Math.max(vw/2-10,Math.min(W-vw/2+10,MET.cx));MET.cy=vh>=H?H/2:Math.max(vh/2-10,Math.min(H-vh/2+10,MET.cy));
+  MET.ox=w/2-MET.cx*s;MET.oy=top+(h-top-bot)/2-MET.cy*s}
+function drawMetro(){const c=MET.c;if(!c)return;mResize();if(!MET.bg)MET.bg=mBg();const s=MET.s,NT=nightAmt(),LS=Math.min(2.4,Math.max(1,.8/s));MET.LS=LS;
+  c.setTransform(MET.d,0,0,MET.d,0,0);c.fillStyle=NT>.3?'#0e1626':'#1b2a44';c.fillRect(0,0,MET.w,MET.h);c.translate(MET.ox,MET.oy);c.scale(s,s);
+  c.save();rr(c,0,0,W,H,18);c.clip();c.drawImage(MET.bg,0,0,W,H);
+  if(NT>0){c.fillStyle=`rgba(8,16,48,${.55*NT})`;c.fillRect(0,0,W,H);c.fillStyle=`rgba(255,214,130,${.9*NT})`;for(const [x,y] of MET.win)c.fillRect(x,y,3,3)}
+  if(SEA==='xmas'){c.fillStyle='rgba(255,255,255,.18)';c.fillRect(0,0,W,H)}
+  // locked lines first, as faint dashed plans
+  for(const l of MLINES){if(mLineOn(l))continue;const g=mGeo(l);c.setLineDash([10,10]);c.lineWidth=5;c.strokeStyle='rgba(60,70,90,.35)';c.beginPath();g.P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([])}
+  // open lines: two tracks, white casing then the line colour
+  const open=MLINES.filter(mLineOn);
+  for(const l of open){const g=mGeo(l);c.lineJoin='round';c.lineCap='round';c.lineWidth=17;c.strokeStyle='rgba(255,255,255,.95)';c.beginPath();g.P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}
+  for(const l of open){const g=mGeo(l);c.lineWidth=11;c.strokeStyle=l.col;c.beginPath();g.P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();
+    c.lineWidth=1.2;c.strokeStyle='rgba(255,255,255,.55)';c.beginPath();g.P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}
+  // stations
+  for(const id in MSTN){const [nm,x,y]=MSTN[id],ls=MLINES.filter(l=>l.st.includes(id)),on=ls.filter(mLineOn),inter=ls.length>1;
+    if(!on.length){c.fillStyle='rgba(255,255,255,.7)';c.strokeStyle='rgba(60,70,90,.5)';c.lineWidth=2.5;c.beginPath();c.arc(x,y,8,0,7);c.fill();c.stroke();continue}
+    const SR=Math.min(LS,1.5);c.fillStyle='#fff';c.strokeStyle='#14213d';c.lineWidth=4*SR;c.beginPath();c.arc(x,y,(inter?14:11)*SR,0,7);c.fill();c.stroke();
+    if(inter){let k=0;for(const l of ls){dot(c,x-((ls.length-1)*7)/2+k*7,y,2.8,mLineOn(l)?l.col:'#b8c0cc');k++}}else dot(c,x,y,3.5,on[0].col);
+    // waiting riders
+    let q=0;for(const l of on)q+=MET.q[l.k+id]||0;q=Math.floor(q);
+    const lab=nm,lw=(c.font=F(900,13),c.measureText(lab).width+14),up=id==='uptown'||id==='uni'||id==='zoo'||id==='airport';
+    c.save();c.translate(x,y);c.scale(LS,LS);const ly=up?-34:26;c.fillStyle='rgba(20,33,61,.88)';rr(c,-lw/2,ly-10,lw,20,10);c.fill();txt(c,lab,0,ly+1,'#fff',13);
+    if(q>0){const t=`${q}`;c.font=F(900,11);const w=c.measureText(t).width+16,bx=16,by=-22;c.fillStyle=q>=35+25*M.st[id]?'#f05a5f':'#ffd451';rr(c,bx,by-9,w,18,9);c.fill();
+      c.fillStyle='#14213d';c.beginPath();c.arc(bx+7,by-1.5,2.2,0,7);c.fill();c.fillRect(bx+5,by+.5,4,4);txt(c,t,bx+w/2+3,by+1,'#14213d',11)}c.restore()}
+  // trains, each direction on its own side of the line
+  for(const l of open){const g=mGeo(l),T=MET.trains[l.k]||[],n=M.lines[l.k].cars;
+    for(const t of T){const fwd=t.u<g.L,sAt=fwd?t.u:2*g.L-t.u,p=mPos(l,Math.max(0,Math.min(g.L,sAt))),h=p.h+(fwd?0:Math.PI),ox=-Math.sin(h)*4,oy=Math.cos(h)*4;
+      c.save();c.translate(p.x+ox,p.y+oy);c.rotate(h);c.scale(1.35,1.35);const len=10+n*9;
+      c.fillStyle='rgba(0,0,0,.25)';rr(c,-len/2+1.5,-4,len,9,4);c.fill();
+      for(let k=0;k<n;k++){const x0=-len/2+k*9+(k?1:0);c.fillStyle='#f4f6fa';rr(c,x0,-4.5,k===n-1?10+8:8.4,9,k===n-1?4:2);c.fill()}
+      c.fillStyle=l.col;c.fillRect(-len/2,-1.2,len,2.4);c.fillStyle='rgba(30,40,60,.85)';c.fillRect(len/2-4,-3.2,2,6.4);
+      if(NT>.2){c.fillStyle=`rgba(255,240,190,${.8*NT})`;c.beginPath();c.moveTo(len/2,-3);c.lineTo(len/2+22,-9);c.lineTo(len/2+22,9);c.lineTo(len/2,3);c.fill()}
+      c.restore()}}
+  // next line to unlock
+  const nx=MLINES.find(l=>!mLineOn(l));if(nx){const g=mGeo(nx),m=g.P[Math.floor(g.P.length/2)-1],m2=g.P[Math.floor(g.P.length/2)],px=(m.x+m2.x)/2,py=(m.y+m2.y)/2,t=`Unlock ${nx.n}: ${$$(nx.cost)}`;
+    c.font=F(900,14);const w=c.measureText(t).width+40;MET.lockHit={x:px,y:py,w:w*LS,h:20*LS};c.save();c.translate(px,py);c.scale(LS,LS);c.translate(-px,-py);c.fillStyle='rgba(0,0,0,.25)';rr(c,px-w/2+2,py-14,w,30,15);c.fill();c.fillStyle=M.cash>=nx.cost?'#3cd17f':nx.col;rr(c,px-w/2,py-16,w,30,15);c.fill();
+    c.fillStyle='#fff';c.save();c.translate(px-w/2+16,py-1);c.fillRect(-5,-1,10,8);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,-2,3.5,Math.PI,0);c.stroke();c.restore();txt(c,t,px+8,py,'#fff',14);c.restore()}else MET.lockHit=null;
+  for(const f of MET.fl){c.globalAlpha=Math.max(0,1-f.t/1.6);c.save();c.translate(f.x,f.y);c.scale(LS,LS);c.translate(-f.x,-f.y);c.font=F(900,16);c.lineWidth=4;c.strokeStyle='rgba(10,20,40,.55)';c.textAlign='center';c.textBaseline='middle';c.strokeText(f.txt,f.x,f.y-f.t*26);txt(c,f.txt,f.x,f.y-f.t*26,'#7dffb0',16);c.restore();c.globalAlpha=1}
+  if(SEA==='xmas'){c.fillStyle='rgba(255,255,255,.9)';c.beginPath();for(let i=0;i<120;i++){const f=flakes[i];c.moveTo(f.x+f.r,f.y);c.arc(f.x,f.y,f.r,0,6.3)}c.fill()}
+  c.restore()}
+function mHud(){if(!MET.open)return;setB($('#mCash'),$$(M.cash));setB($('#mRate'),`+${$$(M.ema)}/s`);setB($('#mGems'),`${I.gem} ${fmt(S.gems)}`);
+  const e=mEst();setB($('#mRid'),`${I.crew}<b>${fmt(Math.round(e.riders*60))}</b> riders/min`);
+  setB($('#mLinesChip'),`${MLINES.filter(mLineOn).length}/${MLINES.length} lines`);
+  for(const t of ['xl','xs','xc'])$(`#mDot_${t}`).hidden=!mHasBuy(t)}
+function mHasBuy(t){if(t==='xl')return MLINES.some(l=>!mLineOn(l)?MLINES[MLINES.indexOf(l)-1]&&mLineOn(MLINES[MLINES.indexOf(l)-1])&&M.cash>=l.cost:['tr','cars','spd'].some(k=>{const c=mCost[k](l);return c!=null&&M.cash>=c}));
+  if(t==='xs')return Object.keys(MSTN).some(id=>mLinesAt(id).length&&M.cash>=(mCost.st(id)??Infinity));return MCITY.some(d=>M.cash>=(mCost.city(d)??Infinity))}
+function openMetro(){mInit();const el=$('#metro');if(!MET.c){MET.cv=$('#mcv');MET.c=MET.cv.getContext('2d');
+    $('#mBack').innerHTML=`${I.plane}<span>Airport</span>`;$('#mBack').addEventListener('click',closeMetro);
+    document.querySelectorAll('#mdock [data-x]').forEach(b=>b.addEventListener('click',()=>{MET.focus=null;openPanel(b.dataset.x)}));
+    const P=new Map();let mv=0,pd=0;
+    MET.cv.addEventListener('pointerdown',e=>{MET.cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1)mv=0;if(P.size===2){const [a,b]=[...P.values()];pd=Math.hypot(a.x-b.x,a.y-b.y)}});
+    MET.cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o.x,dy=e.clientY-o.y;o.x=e.clientX;o.y=e.clientY;
+      if(P.size===1){mv+=Math.abs(dx)+Math.abs(dy);MET.cx-=dx/MET.s;MET.cy-=dy/MET.s;mCam()}else if(P.size===2){mv=99;const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd>0){MET.z*=d/pd;mCam()}pd=d}});
+    MET.cv.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+    MET.cv.addEventListener('wheel',e=>{e.preventDefault();const r=MET.cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,wx=(px-MET.ox)/MET.s,wy=(py-MET.oy)/MET.s;
+      MET.z*=Math.exp(-e.deltaY*.0018);mCam();MET.cx+=wx-(px-MET.ox)/MET.s;MET.cy+=wy-(py-MET.oy)/MET.s;mCam()},{passive:false});
+    MET.cv.addEventListener('pointerup',e=>{const was=P.size;P.delete(e.pointerId);if(was>1||mv>8)return;const r=MET.cv.getBoundingClientRect(),wx=(e.clientX-r.left-MET.ox)/MET.s,wy=(e.clientY-r.top-MET.oy)/MET.s;
+      if(MET.lockHit&&Math.abs(wx-MET.lockHit.x)<MET.lockHit.w/2/MET.s*MET.s&&Math.abs(wy-MET.lockHit.y)<MET.lockHit.h){openPanel('xl');return}
+      for(const id in MSTN){const p=MSTN[id];if(Math.hypot(wx-p[1],wy-p[2])<30*(MET.LS||1)){if(!mLinesAt(id).length){const l=MLINES.find(l=>l.st.includes(id));toast(`${p[0]} opens with the ${l.n}`);sfx('tap');return}MET.focus=id;openPanel('xs');return}}})}
+  MET.open=true;MET.w=0;el.classList.add('on');sfx('tap');mHud();
+  if(!M.intro){M.intro=true;save();modal(`<div class="flow" style="color:#e63946">${I.train}</div><h3 class="t">Welcome to Skyport Metro!</h3><p>Your second tycoon: run the city's subway. Riders wait at stations and pay a fare when they board. Add trains and longer trains to carry more, upgrade stations to bring in more riders, and unlock new lines across the city.</p><p class="rt">The Metro has its own cash and keeps earning while you're at the airport. Gems are shared.</p><div class="btns"><button class="btn sig" data-close>Start the trains</button></div>`)}}
+function closeMetro(){MET.open=false;$('#metro').classList.remove('on');sfx('tap')}
+// ---------- metro panels ----------
+function mCard(o){return `<div class="ucard ${o.best?'best':''} ${o.locked?'locked':''}">${o.best?'<span class="badge">Best value</span>':''}<div class="uh"><span class="uic" style="${o.col?`color:${o.col}`:''}">${o.icon}</span><div><b>${o.name}</b><span class="lvl ${o.max?'max':''}">${o.lvl}</span></div></div>
+  <p class="ud">${o.desc}</p>${o.gain>0?`<span class="gain">+${$$(o.gain)}/s</span>`:''}<div class="ubar"><i style="width:${(o.pct||0).toFixed(0)}%"></i></div>${o.btn}</div>`}
+function mBuyBtn(key){const r=mRef(key),b=mBulk(key),isMax=b.n===0,can=r.ok&&!isMax&&M.cash>=b.total;
+  return{isMax,b,can,html:`<button class="ubuy ${isMax?'max':''}" data-mbuy="${key}" ${can?'':'disabled'}>${!r.ok?'Locked':isMax?'MAX':`${$$(b.total)}${b.n>1?`<span class="n">×${b.n}</span>`:''}${can?'':`<small>in ${fmtT((b.total-M.cash)/Math.max(.01,M.ema))}</small>`}`}</button>`}}
+function mTabs(k){return `<div class="ptabs">${[['xl','Lines','train'],['xs','Stations','station'],['xc','City','city']].map(([t,n,i])=>`<button class="ptab ${t===k?'on':''}" data-tab="${t}">${I[i]}<span>${n}</span>${t!==k&&mHasBuy(t)?'<i class="pdot"></i>':''}</button>`).join('')}
+  <div class="bn">${[1,10,'max'].map(v=>`<button class="bnb ${S.buyN===v?'on':''}" data-bn="${v}">${v==='max'?'Max':'×'+v}</button>`).join('')}</div></div>`}
+function mGrid(items){const rows=items.map(it=>{const bb=mBuyBtn(it.key),gain=bb.isMax||!mRef(it.key).ok?0:mGain(it.key,bb.b.n);return{...it,bb,gain}});let best=null;for(const r of rows)if(r.gain>0&&(!best||r.gain/r.bb.b.total>best.gain/best.bb.b.total))best=r;
+  return `<div class="grid4">${rows.map(r=>mCard({...r,best:r===best,max:r.bb.isMax,lvl:r.bb.isMax?'MAX LEVEL':r.lvl,btn:r.bb.html,gain:r.gain})).join('')}</div>`}
+function metroPanel(k){const e=mEst();let b=`<div class="stats4">${sb('Metro income',$$(M.ema*60)+'/min',1)}${sb('Riders',fmt(Math.round(e.riders*60))+'/min')}${sb('Fare multiplier','×'+mFareMult().toFixed(2))}${sb('Riders carried',fmt(M.riders))}</div>`;
+  if(k==='xl'){b+=MLINES.map((l,i)=>{const L=M.lines[l.k],names=l.st.map(id=>MSTN[id][0]).join(' · ');
+    if(!L.on){const prev=MLINES[i-1],ready=!prev||mLineOn(prev),can=ready&&M.cash>=l.cost;
+      return `<div class="mline lock" style="--lc:${l.col}"><div class="mlh"><i></i><b>${l.n}</b><small>${names}</small></div><p class="rt">${ready?`Opens ${l.st.length} stations. Fares on this line are <em>$${fmt(l.f)}</em> per rider.`:`Open the ${prev.n} first.`}</p><button class="btn ${can?'sig':'ghost'}" data-mbuy="unlock:${l.k}" ${can?'':'disabled'}>${ready?`Unlock for ${$$(l.cost)}`:'Locked'}</button></div>`}
+    const g=mGeo(l),cyc=2*g.L/mSpeed(l)+2*(l.st.length-1)*DWELL;
+    return `<div class="mline" style="--lc:${l.col}"><div class="mlh"><i></i><b>${l.n}</b><small>${names}</small></div>${mGrid([
+      {key:'tr:'+l.k,icon:I.train,col:l.col,name:'Trains',lvl:`${L.tr} of 8`,pct:L.tr/8*100,desc:`A train every <em>${Math.round(cyc/L.tr)}s</em> at each station`},
+      {key:'cars:'+l.k,icon:I.bus||I.train,col:l.col,name:'Carriages',lvl:`${L.cars} per train`,pct:L.cars/6*100,desc:`Each train carries <em>${L.cars*30}</em> riders`},
+      {key:'spd:'+l.k,icon:I.speed,col:l.col,name:'Faster Trains',lvl:`Level ${L.spd}`,pct:L.spd/10*100,desc:`Top speed <em>${Math.round(mSpeed(l))}</em> km/h`}])}</div>`}).join('')}
+  else if(k==='xs'){const ids=Object.keys(MSTN).filter(id=>mLinesAt(id).length);if(MET.focus&&ids.includes(MET.focus)){ids.splice(ids.indexOf(MET.focus),1);ids.unshift(MET.focus)}
+    b+=mGrid(ids.map(id=>{const ls=mLinesAt(id);return{key:'st:'+id,icon:I.station,col:ls[0].col,name:MSTN[id][0],lvl:`Level ${M.st[id]}`,pct:M.st[id],desc:`<em>${fmt(Math.round(mDem(id)*60))}</em> riders/min${ls.length>1?`, ${ls.length} lines`:''}`}}));
+    const lockedSt=Object.keys(MSTN).length-ids.length;if(lockedSt)b+=`<p class="rt" style="margin:10px 2px 0">${lockedSt} more station${lockedSt>1?'s':''} open when you unlock new lines.</p>`}
+  else{b+=mGrid(MCITY.map(d=>({key:'city:'+d.k,icon:I[d.i]||I.cash,name:d.n,lvl:`Level ${M[d.k]}`,pct:M[d.k]/d.max*100,
+      desc:d.k==='fare'?`Fares <em>×${((1+.12*M.fare)*Math.pow(1.03,M.fare)).toFixed(2)}</em> on every line`:d.k==='mkt'?`<em>+${M.mkt*12}%</em> riders at every station`:d.k==='shop'?`Shops add <em>+${M.shop*5}%</em> to all metro income`:`Every train <em>+${M.sig*4}%</em> faster`})))}
+  return b}
+function mSig(){return JSON.stringify([S.buyN,MET.focus,MLINES.map(l=>[M.lines[l.k],M.cash>=l.cost,['tr','cars','spd'].map(k=>M.cash>=(mCost[k](l)??Infinity))]),M.st,Object.keys(MSTN).map(id=>M.cash>=(mCost.st(id)??Infinity)),MCITY.map(d=>[M[d.k],M.cash>=(mCost.city(d)??Infinity)]),Math.floor(Date.now()/3000)])}
+function metroBuy(key){const [t,a]=key.split(':');
+  if(t==='unlock'){const i=MLINES.findIndex(l=>l.k===a),l=MLINES[i];if(mLineOn(l)||(i>0&&!mLineOn(MLINES[i-1]))||M.cash<l.cost)return;M.cash-=l.cost;M.lines[a].on=true;mSync();
+    toast(`${l.n} is open: ${l.st.map(id=>MSTN[id][0]).join(', ')}`);sfx('event');buzz([15,40,15]);save();renderPanel(true);return}
+  const r=mRef(key);if(!r.ok)return;const b=mBulk(key);if(!b.n||M.cash<b.total)return;M.cash-=b.total;r.set(r.get()+b.n);mSync();
+  if(b.n>1)toast(`Bought ${b.n} levels`);sfx('buy');buzz(10);save();renderPanel(true)}
 
 /* ---------- dialogs ---------- */
 const mq=[];
@@ -1662,9 +1993,14 @@ function grant(sku){
 
 /* ---------- panels ---------- */
 let panel=null,panelSig='';
-const HEAD={mr:['Maintenance Hangar','hangar','h-mr'],up:['Upgrades','wrench','h-up'],st:['Staff','crew','h-st'],q:['Quests','target','h-q'],pk:['Parking','park','h-pk'],ht:['Sky Hotel','hotel','h-ht'],pr:['Prestige','star','h-pr'],sh:['Shop','store','h-sh']};
+const HEAD={xl:['Metro Lines','train','h-xl'],xs:['Metro Stations','station','h-xs'],xc:['Metro City','city','h-xc'],mr:['Maintenance Hangar','hangar','h-mr'],up:['Upgrades','wrench','h-up'],st:['Staff','crew','h-st'],q:['Quests','target','h-q'],pk:['Parking','park','h-pk'],ht:['Sky Hotel','hotel','h-ht'],pr:['Prestige','star','h-pr'],sh:['Shop','store','h-sh']};
+function seaCard(){if(SEA==='xmas'){const ad=adventDay(),r=adventReady();
+  if(!ad)return `<div class="qrow seaq"><span class="seaic">🎅</span><div class="qi"><b>Christmas at Skyport</b><small>Fares +25% until December 28. Tap Santa’s sleigh when it flies over for a present</small></div></div>`;
+  return `<div class="qrow seaq"><span class="seaic">${ad===25?'🎁':'🎄'}</span><div class="qi"><b>Advent calendar, day ${ad}</b><small>${r?(ad===25?'Merry Christmas! A big present is waiting':'Today’s door is ready to open'):(ad===25?'Merry Christmas from everyone at Skyport!':'Opened. Another door opens tomorrow')}</small></div><button class="btn ${r?'sig':'ghost'}" data-advent ${r?'':'disabled'}>${r?'Open':'Opened'}</button></div>`}
+  if(SEA==='ny'){const r=nyGiftReady();return `<div class="qrow seaq ny"><span class="seaic">🎆</span><div class="qi"><b>New Year gift ${nyYear()}</b><small>${r?'100 gems and an hour of income':'Claimed. Happy New Year!'}</small></div><button class="btn ${r?'sig':'ghost'}" data-nygift ${r?'':'disabled'}>${r?'Claim':'Claimed'}</button></div>`}
+  return ''}
 function openPanel(k){panel=k;panelSig='';renderPanel(true);sfx('tap')}
-function head(k){const [n,i,cl]=HEAD[k];return `<div class="ph ${cl}"><h3>${I[i]}${n}</h3><span class="bal">${k==='sh'?`${I.gem} ${fmt(S.gems)}`:$$(S.cash)}</span><button class="x" data-close aria-label="Close">${I.x}</button></div>`}
+function head(k){const [n,i,cl]=HEAD[k];return `<div class="ph ${cl}"><h3>${I[i]}${n}</h3><span class="bal">${k[0]==='x'?$$(M.cash):k==='sh'?`${I.gem} ${fmt(S.gems)}`:$$(S.cash)}</span><button class="x" data-close aria-label="Close">${I.x}</button></div>`}
 const GRP={up:{list:UPG,grp:'up',cost:d=>upCost(d)},st:{list:STAFF,grp:'staff',cost:d=>stCost(d)},pk:{list:PARK,grp:'park',cost:d=>subCost('park',d)},ht:{list:HOTEL,grp:'hotel',cost:d=>subCost('hotel',d)},mr:{list:MRO,grp:'mro',cost:d=>subCost('mro',d)}};
 const MTABS=[['up','Upgrades','wrench'],['st','Staff','crew'],['pk','Parking','park'],['ht','Hotel','hotel'],['mr','Hangar','hangar']];
 const isLocked=(g,d)=>(g==='pk'&&d.k!=='spaces'&&!S.park.spaces)||(g==='ht'&&d.k!=='rooms'&&!S.hotel.rooms)||(g==='mr'&&d.k!=='bays'&&!S.mro.bays);
@@ -1713,6 +2049,7 @@ function reqState(){const q=PREQ[S.tier];if(!q)return null;return q.r.map(([k,n]
   const d=UPG.find(x=>x.k===k);return{ok:S.up[k]>=n,lab:`${d.n} level ${n}`,go:'up'}})}
 function prestigeReady(){const r=reqState();return r&&r.every(x=>x.ok)&&S.cash>=PREQ[S.tier].fee}
 function panelHTML(k){
+  if(k[0]==='x')return head(k)+mTabs(k)+`<div class="pb">${metroPanel(k)}</div>`;
   const c=C;let b='';
   if(k==='up')b=cardsFor('up',d=>upDesc(d));
   else if(k==='st')b=`<div class="stats4">${sb('Ticket price',$$(c.ticket))}${sb('Arrivals every',c.tower.toFixed(1)+'s')}${sb('Turnaround',Math.round(c.turn)+'s')}${sb('Bottleneck',c.bottleneck)}</div>
@@ -1732,7 +2069,7 @@ function panelHTML(k){
     else b+=`<div class="req"><h4>Top class reached</h4><p>You fly the biggest jets there are. Keep upgrading to push your income higher.</p></div>`;
     const st=S.stats;b+=`<div class="stats4" style="margin:12px 0 0">${sb('Flights handled',fmt(st.fl))}${sb('Passengers flown',fmt(st.pax))}${sb('Best income',$$(st.best)+'/s')}${sb('Time played',hms(st.played))}</div>`}
   else if(k==='q'){const today=dkey(),gift=S.gift!==today;
-    b=`<div class="qrow" style="border-color:${gift?'var(--sign)':'var(--line)'}"><span class="uic" style="color:var(--sign)">${I.case}</span><div class="qi"><b>Free daily gift</b><small>${gift?'Ready to open':'Opened today. Come back tomorrow'}</small></div><button class="btn ${gift?'sig':'ghost'}" data-gift ${gift?'':'disabled'}>${gift?'Open':'Opened'}</button></div>`;
+    b=seaCard()+`<div class="qrow" style="border-color:${gift?'var(--sign)':'var(--line)'}"><span class="uic" style="color:var(--sign)">${I.case}</span><div class="qi"><b>Free daily gift</b><small>${gift?'Ready to open':'Opened today. Come back tomorrow'}</small></div><button class="btn ${gift?'sig':'ghost'}" data-gift ${gift?'':'disabled'}>${gift?'Open':'Opened'}</button></div>`;
     if(S.qset>=QSETS)b+=`<div class="req" style="background:linear-gradient(135deg,#5b2fd6,#8b5cf6)"><h4>All 200 quests complete</h4><p>You finished every quest. Your daily gift keeps coming.</p></div>`;
     else{const qs=questSet(S.qset);
       b+=`<h5>Quest set ${S.qset+1} of ${QSETS}</h5>`+qs.map((q,i)=>{const d=QT[q.t],pv=Math.min(S.qp[i]||0,q.n),ok=pv>=q.n,cl=S.qc[i];
@@ -1753,9 +2090,9 @@ function panelHTML(k){
 }
 function renderPanel(force){
   if(!panel)return;
-  const aff=JSON.stringify([GRP[panel]?[S.buyN,Math.floor(Date.now()/1000)]:0,S.up,S.staff,S.park,S.hotel,S.mro,MRO.map(d=>S.cash>=(subCost('mro',d)||Infinity)),S.tier,S.ms,S.gems,S.pass,S.starter,
+  const aff=JSON.stringify([panel[0]==='x'?mSig():0,GRP[panel]?[S.buyN,Math.floor(Date.now()/1000)]:0,S.up,S.staff,S.park,S.hotel,S.mro,MRO.map(d=>S.cash>=(subCost('mro',d)||Infinity)),S.tier,S.ms,S.gems,S.pass,S.starter,
     UPG.map(d=>{const c=upCost(d);return c!=null&&S.cash>=c}),STAFF.map(d=>S.cash>=(stCost(d)||Infinity)),PARK.map(d=>S.cash>=(subCost('park',d)||Infinity)),HOTEL.map(d=>S.cash>=(subCost('hotel',d)||Infinity)),panel==='pr'&&prestigeReady()]);
-  if(!force&&aff===panelSig){const b=$('#mbox .bal');if(b)b.innerHTML=panel==='sh'?`${I.gem} ${fmt(S.gems)}`:$$(S.cash);return}
+  if(!force&&aff===panelSig){const b=$('#mbox .bal');if(b)b.innerHTML=panel==='sh'?`${I.gem} ${fmt(S.gems)}`:panel[0]==='x'?$$(M.cash):$$(S.cash);return}
   panelSig=aff;const st=$('#mbox').scrollTop;modal(panelHTML(panel),false,true);$('#mbox').scrollTop=st;
 }
 function buyDone(){S.stats.upg++;track('upg',1);C=calc();sfx('buy');buzz(10);save();renderPanel(true)}
@@ -1764,6 +2101,7 @@ $('#mbox').addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;
   if(b.dataset.tab){openPanel(b.dataset.tab);return}
   if(b.dataset.bn){S.buyN=b.dataset.bn==='max'?'max':+b.dataset.bn;save();sfx('tap');renderPanel(true);return}
+  if(b.dataset.mbuy){metroBuy(b.dataset.mbuy);return}
   if(b.dataset.buy){const [g,k]=b.dataset.buy.split(':');buyBulk(g,k);return}
   if(b.dataset.u){const d=UPG.find(x=>x.k===b.dataset.u),c=upCost(d);if(c==null||S.cash<c)return;S.cash-=c;S.up[d.k]++;
     if(d.k==='runway')toast(`Runway extended to ${RWY_LEN[S.up.runway]}`);if(d.k==='stands')toast(`Stand ${S.up.stands} is open`);buyDone()}
@@ -1779,6 +2117,8 @@ $('#mbox').addEventListener('click',async e=>{
       if(S.qday!==today){S.qday=today;S.gems+=15;const cb=Math.max(100,C.total*600);S.cash+=cb;extra=` and a daily bonus of 15 gems and ${$$(cb)}`;g+=15}
       S.qset++;S.qp=[0,0,0,0,0];S.qc=[false,false,false,false,false];buzz([20,40,20]);toast(`Quest set complete: +${g} gems${extra?' with daily bonus':''}`)}
     else toast(`Quest complete: +${q.r} gems`);save();renderPanel(true)}
+  else if('advent' in b.dataset){if(!adventReady())return;const ad=adventDay();S.advK=dkey();const g=ad===25?50:8+Math.floor(ad/5)*2,cb=Math.max(150,C.total*(ad===25?3600:600));S.gems+=g;S.cash+=cb;S.stats.earned+=cb;sfx('gem');buzz([15,40,15]);toast(`Advent day ${ad}: +${g} gems and ${$$(cb)}`);save();renderPanel(true)}
+  else if('nygift' in b.dataset){if(!nyGiftReady())return;S.nyK=nyYear();const cb=Math.max(500,C.total*3600);S.gems+=100;S.cash+=cb;S.stats.earned+=cb;fwFinale=Math.max(fwFinale,12);sfx('gem');buzz([15,40,15]);toast(`Happy New Year! +100 gems and ${$$(cb)}`);save();renderPanel(true)}
   else if('gift' in b.dataset){const today=dkey();if(S.gift===today)return;S.gift=today;const g=5+S.tier*2,cb=Math.max(100,C.total*900);S.gems+=g;S.cash+=cb;S.stats.earned+=cb;sfx('gem');buzz([20,40,20]);toast(`Daily gift: ${g} gems and ${$$(cb)}`);save();renderPanel(true)}
   else if(b.dataset.buy){const sku=b.dataset.buy,r=await Monet.purchase(sku);if(r===true)grant(sku);panel='sh';renderPanel(true)}
   else if(b.dataset.warp){const h=+b.dataset.warp,cost=+b.dataset.cost;if(S.gems<cost)return;S.gems-=cost;const v=C.total*3600*h;S.cash+=v;S.stats.earned+=v;sfx('gem');toast(`Time warp: +${$$(v)}`);save();renderPanel(true)}
@@ -1834,7 +2174,7 @@ function openSettings(){panel=null;const v=k=>Math.round(S[k]*100);modal(`<div c
   <div class="btns" style="justify-content:flex-start"><button class="btn ghost" data-exp>Export save</button><button class="btn ghost" data-imp>Import save</button><button class="btn ghost" data-reset>Reset progress</button></div>
   <h5>Help and privacy</h5>
   <div class="btns" style="justify-content:flex-start"><button class="btn ghost" data-link="support">Support on Discord</button><button class="btn ghost" data-link="privacy">Privacy policy</button>${native()&&window.SkyportNative.adPrivacyRequired?'<button class="btn ghost" data-adprivacy>Ad privacy choices</button>':''}</div></div>
-  <p class="foot">Skyport Tycoon, version 2.3.0<br>Made by Underline Studio</p>`)}
+  <p class="foot">Skyport Tycoon, version 2.4.0<br>Made by Underline Studio</p>`)}
 $('#setBtn').addEventListener('click',()=>{sfx('tap');openSettings()});
 let pendingImport=null;
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -1910,14 +2250,16 @@ function hud(){
   const as=$('#adSpd');if(n<S.spdUntil){as.classList.add('on');setB(as,`${I.speed}2× ${clock(S.spdUntil-n)}`);as.disabled=false}
   else{as.classList.remove('on');setB(as,n<S.spdReady?`${I.clock}${clock(S.spdReady-n)}`:`${S.pass?'':I.play}2× Speed`);as.disabled=n<S.spdReady}
   {const e=$('#evPill');if(ev){e.hidden=false;setB(e,`${I[EVENTS[ev.k].i]}${EVENTS[ev.k].n}${ev.k==='charter'?`, ${ev.n} left`:''}, ${clock(ev.t*1000)}`)}else e.hidden=true}
+  {const e=$('#seaPill');if(SEA){const d=new Date(),cd=SEA==='ny'&&d.getMonth()===11&&d.getDate()===31&&d.getHours()===23;e.hidden=false;e.classList.toggle('ny',SEA==='ny');
+    setB(e,cd?`🎆 New Year in ${clock((new Date(d.getFullYear()+1,0,1)-d))}`:`${SEASONS[SEA].ico} ${SEASONS[SEA].n}: fares +${Math.round((SEASONS[SEA].fare-1)*100)}%`)}else e.hidden=true}
   renderBoard();
   $('#fitBtn').hidden=!(zoom>1.05);
-  $('#qDot').hidden=!(S.gift!==dkey()||(S.qset<QSETS&&questSet(S.qset).some((q,i)=>!S.qc[i]&&(S.qp[i]||0)>=q.n)));$('#pDot').hidden=!prestigeReady();
+  $('#qDot').hidden=!(S.gift!==dkey()||seaGiftReady()||(S.qset<QSETS&&questSet(S.qset).some((q,i)=>!S.qc[i]&&(S.qp[i]||0)>=q.n)));$('#pDot').hidden=!prestigeReady();
 }
 
 /* ---------- native hooks (Android) ---------- */
 window.SkyportGame={
-  back(){const m=$('#modal');if(m.classList.contains('on')){if(pend){const r=pend;pend=null;r(false)}closeModal();return true}if(INS.open){closeInside();return true}return false},
+  back(){const m=$('#modal');if(m.classList.contains('on')){if(pend){const r=pend;pend=null;r(false)}closeModal();return true}if(INS.open){closeInside();return true}if(MET.open){closeMetro();return true}return false},
   save(){save()},grant(sku){if(SKUS[sku])grant(sku)},hasPass(){return !!S.pass},
   txDone(id){return !!(id&&S.tx&&S.tx[id])},markTx(id){if(id){S.tx[id]=Date.now();save()}},markStarterOwned(){if(!S.starter){S.starter=true;save()}}
 };
@@ -2125,12 +2467,12 @@ function closeInside(){INS.open=false;$('#inside').classList.remove('on');sfx('t
 function updInsideHud(){if(!INS.open)return;setB($('#iCk'),`Check-in <b>${fmt(C.ck)}</b>/min, ${nDesks()} desks`);{const n=nLanes();setB($('#iSec'),`Security <b>${fmt(C.sec)}</b>/min, ${n} lane${n>1?'s':''}`)}setB($('#iGate'),`Gates <b>${fmt(C.gate)}</b>/min`)}
 function loop(now){
   let dt=(now-lastT)/1000;lastT=now;
-  if(dt>2){const g=C.total*Math.min(dt,8*3600)*.5;if(g>0){S.cash+=g;S.stats.earned+=g;toast(`While you were away: +${$$(g)}`)}dt=.016}
+  if(dt>2){const g=C.total*Math.min(dt,8*3600)*.5;if(g>0){S.cash+=g;S.stats.earned+=g;toast(`While you were away: +${$$(g)}`)}if(M&&M.intro){const mg=mEst().tot*Math.min(dt,8*3600)*.5;M.cash+=mg;M.earned+=mg}dt=.016}
   dt=Math.min(dt,.05);const sdt=dt*(spdOn()?2:1);
-  step(sdt);S.stats.played+=dt;
-  camStep(dt);if(INS.open){inStep(sdt);drawInside()}else if(cw)draw();
+  step(sdt);metroStep(sdt);S.stats.played+=dt;
+  camStep(dt);if(MET.open)drawMetro();else if(INS.open){inStep(sdt);drawInside()}else if(cw)draw();
   uiT+=dt;saveT+=dt;
-  if(uiT>.2){uiT=0;C=calc();hud();renderPanel(false);updInsideHud()}
+  if(uiT>.2){uiT=0;C=calc();hud();mHud();renderPanel(false);updInsideHud()}
   if(saveT>5){saveT=0;save()}
   requestAnimationFrame(loop);
 }
@@ -2138,14 +2480,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){save();mus
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',I[e.dataset.i]));
 $('#gemI').innerHTML=I.gem;$('#fitBtn').innerHTML=sv('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8 11h6"/>');$('#fitBtn').addEventListener('click',()=>{zoomTo(1,cw/2,ch/2);sfx('tap')});$('#boardIco').innerHTML=I.clip;hudIcons();resize();hud();
 const gap=Math.min((Date.now()-S.last)/1000,8*3600);
+if(M.intro&&gap>60){const mg=mEst().tot*gap*.5;if(mg>0){M.cash+=mg;M.earned+=mg;setTimeout(()=>toast(`Skyport Metro earned ${$$(mg)} while you were away`),3200)}}
+$('#metroBtn').addEventListener('click',openMetro);
 if(!S.tut){S.tut=true;save();modal(`<div class="flow">${I.plane}</div><h3 class="t">Welcome to Skyport Tycoon, Boss!</h3><p>Planes land, taxi to a stand, refuel, load bags and board passengers, then take off and pay you. Tap planes for tips and look out for golden VIP flights that pay 5×. Open <b>Upgrades</b> to grow your airport, and unlock bigger planes in <b>Prestige</b>.</p><div class="btns"><button class="btn sig" data-close>Open the airport</button></div>`)}
 else if(gap>60&&C.total>0){const g=C.total*gap*.5;S.cash+=g;S.stats.earned+=g;
   modal(`<div class="flow">${I.moon}</div><h3 class="t">Welcome back</h3><p>Your airport earned ${$$(g)} while you were away (${Math.round(gap/60)} min at half rate, up to 8 hours).</p><div class="btns"><button class="btn ghost" data-close>Collect</button><button class="btn sig" data-offad="${g}">${S.pass?'':I.play}Collect 2×</button></div>`)}
+seaWelcome();
 requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(loop)});
 setTimeout(()=>{$('#playBtn').hidden=false;$('#introHint').hidden=false},900);
 $('#intro').addEventListener('click',()=>{if($('#playBtn').hidden)return;audio();musicStart();sfx('takeoff');buzz(20);const el=$('#intro');el.classList.add('out');setTimeout(()=>el.remove(),480)});
 })();
 
 </script>
+
+<script src="skyport-native.js"></script>
 </body>
 </html>
