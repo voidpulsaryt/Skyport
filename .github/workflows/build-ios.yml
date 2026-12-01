@@ -36,14 +36,14 @@ jobs:
       - name: Create iOS project
         run: |
           node scripts/configure-ios.mjs pre
-          npx cap add ios --packagemanager CocoaPods
+          npx cap add ios --packagemanager SPM
           npx @capacitor/assets generate --ios --iconBackgroundColor '#0b2a96' --splashBackgroundColor '#0b2a96' --splashBackgroundColorDark '#0b2a96'
           npx cap sync ios
           IOS_BUILD_NUMBER=$((100 + ${{ github.run_number }})) node scripts/configure-ios.mjs post
 
       - name: Build for the iOS Simulator (unsigned check)
         run: |
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build | tail -n 25
           cd build/sim/Build/Products/Release-iphonesimulator && zip -qr "$GITHUB_WORKSPACE/SkyportTycoon-simulator.zip" App.app
@@ -61,7 +61,7 @@ jobs:
           KEY="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           if echo "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then printf '%s\n' "$ASC_KEY_P8" > "$KEY"; else echo "$ASC_KEY_P8" | base64 -d > "$KEY"; fi
           AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
             DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic "${AUTH[@]}" archive | tail -n 25
           for DEST in export upload; do
