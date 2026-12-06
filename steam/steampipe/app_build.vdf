@@ -1,0 +1,14 @@
+"AppBuild"
+{
+	"AppID" "STEAM_APP_ID"
+	"Desc" "Skyport Tycoon build"
+	"BuildOutput" "../output/"
+	"ContentRoot" "../dist/"
+	"SetLive" ""
+	"Depots"
+	{
+		"STEAM_DEPOT_WIN" "depot_win.vdf"
+		"STEAM_DEPOT_LINUX" "depot_linux.vdf"
+		"STEAM_DEPOT_MAC" "depot_mac.vdf"
+	}
+}

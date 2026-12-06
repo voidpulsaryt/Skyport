@@ -1,5 +1,25 @@
 # Skyport Tycoon changelog
 
+## 2.9.0 (December 2026)
+
+### New
+- **Skyport Space Center.** A third tycoon on its own island on the world map, open from the International class. Rockets are assembled in the VAB, roll out on the crawler, fuel up and launch. Tap Launch in the green window for a perfect launch that pays double. Unlock five missions from weather satellites to a Mars rover, open three launch pads, land reusable boosters and run a visitor center.
+- **Skyport Cargo Center.** Freighters join the approach stack, taxi to two cargo stands, load containers from the warehouse and pay by the tonne.
+- **Run the tower.** Arrivals wait in a holding pattern that circles the airport, each with a flight strip. Clear them to land and send departures off the hold line; quick clearances build a Tower Streak that raises fares. Priority flights pay 3x if cleared fast.
+- **Airlines.** Seven airlines with loyalty levels and timed contracts, plus your own airline with its own name, colours, fleet and cabin.
+- **Certificates.** Skyport is now completed through five certificate stages, each with tests, new routes and a landmark building to construct.
+- **New Skyport layout.** A pier terminal with four stands, a south service road and a rebuilt landside.
+- **Redesigned hub airports.** Bayview, Grand Continental and the Megahub each get their own architecture, moving jet bridges, baggage trains, a rooftop helipad with charter helicopters, a control tower, a fuel farm and a city landmark. Hubs now have their own tower stack too.
+- **New interiors** for every airport and a new passenger model.
+- **Helicopters and the air force.** Air ambulance, police, news and charter helicopters, military flights and fighter flypasts you can tap for a bonus.
+- **Weather.** Thunderstorms bring a short ground stop. Contrails behind departing jets.
+- **Inbox and reminders.** Pop-ups when rewards, quests and events are ready, Claim all, and optional phone reminders.
+- **Radio voices.** Recorded pilot and tower voices.
+- **Also:** first steps for new players, a logbook of airlines and aircraft, a daily gift streak, an airport report, battery saver and interface size settings.
+
+### Changed
+- **Fresh start.** Because Skyport was rebuilt, everyone starts a new airport in 2.9. Skypass, the starter pack and settings carry over, plus 100 gems as a thank-you.
+
 ## 2.8.0 (December 2026)
 
 ### New

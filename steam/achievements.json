@@ -1,0 +1,147 @@
+[
+ {
+  "api": "FIRST_FLIGHT",
+  "name": "Wheels Up",
+  "desc": "Handle your first flight at Skyport"
+ },
+ {
+  "api": "FIRST_CLEARANCE",
+  "name": "Cleared to Land",
+  "desc": "Clear your first flight from the tower"
+ },
+ {
+  "api": "CERT_1",
+  "name": "Regional Airfield",
+  "desc": "Earn the Regional Airfield certificate"
+ },
+ {
+  "api": "CERT_2",
+  "name": "National Airport",
+  "desc": "Earn the National Airport certificate"
+ },
+ {
+  "api": "CERT_3",
+  "name": "International Airport",
+  "desc": "Earn the International Airport certificate"
+ },
+ {
+  "api": "CERT_4",
+  "name": "Intercontinental Gateway",
+  "desc": "Earn the Intercontinental Gateway certificate"
+ },
+ {
+  "api": "CERT_5",
+  "name": "World Gateway",
+  "desc": "Certify Skyport as a World Gateway"
+ },
+ {
+  "api": "HUB_BAY",
+  "name": "Bayview Opens",
+  "desc": "Finish Bayview International"
+ },
+ {
+  "api": "HUB_GC",
+  "name": "Grand Continental",
+  "desc": "Finish Grand Continental"
+ },
+ {
+  "api": "HUB_MEGA",
+  "name": "Megahub",
+  "desc": "Finish the Skyport Global Megahub"
+ },
+ {
+  "api": "TROPHY_F1",
+  "name": "Busy Skies",
+  "desc": "Handle 100 flights at Skyport"
+ },
+ {
+  "api": "TROPHY_F2",
+  "name": "Frequent Flyer",
+  "desc": "Handle 1,000 flights at Skyport"
+ },
+ {
+  "api": "TROPHY_F3",
+  "name": "Air Traffic Legend",
+  "desc": "Handle 10,000 flights at Skyport"
+ },
+ {
+  "api": "TROPHY_T4",
+  "name": "Jumbo Jet Set",
+  "desc": "Unlock the Intercontinental class"
+ },
+ {
+  "api": "TROPHY_H1",
+  "name": "Hub Builder",
+  "desc": "Finish your first hub airport"
+ },
+ {
+  "api": "TROPHY_H3",
+  "name": "Network Tycoon",
+  "desc": "Finish all three hub airports"
+ },
+ {
+  "api": "TROPHY_HF1",
+  "name": "Hub Hopper",
+  "desc": "Handle 500 flights at your hubs"
+ },
+ {
+  "api": "TROPHY_HF2",
+  "name": "Global Gateway",
+  "desc": "Handle 50,000 flights at your hubs"
+ },
+ {
+  "api": "TROPHY_E1",
+  "name": "First Responder",
+  "desc": "Handle 5 emergencies with stars"
+ },
+ {
+  "api": "TROPHY_E2",
+  "name": "Crisis Commander",
+  "desc": "Handle 25 emergencies with stars"
+ },
+ {
+  "api": "TROPHY_M1",
+  "name": "Rush Hour Hero",
+  "desc": "Carry 100,000 Metro riders"
+ },
+ {
+  "api": "TROPHY_C1",
+  "name": "Billionaire",
+  "desc": "Earn $1B at Skyport"
+ },
+ {
+  "api": "TROPHY_C2",
+  "name": "Trillionaire",
+  "desc": "Earn $1T at Skyport"
+ },
+ {
+  "api": "TROPHY_MB",
+  "name": "Full Service",
+  "desc": "Open all 3 hangar bays at a hub"
+ },
+ {
+  "api": "TROPHY_LS",
+  "name": "Stay and Park",
+  "desc": "Open a car park and a hotel at a hub"
+ },
+ {
+  "api": "TROPHY_TW1",
+  "name": "Tower Voice",
+  "desc": "Clear 100 flights from the tower"
+ },
+ {
+  "api": "TROPHY_TW2",
+  "name": "In the Zone",
+  "desc": "Reach a tower streak of 10"
+ },
+ {
+  "api": "TROPHY_AL1",
+  "name": "Preferred Partner",
+  "desc": "Reach loyalty level 5 with an airline"
+ },
+ {
+  "api": "TROPHY_CT1",
+  "name": "Deal Maker",
+  "desc": "Complete 10 airline contracts"
+ }
+]

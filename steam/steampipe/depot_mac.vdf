@@ -1,0 +1,11 @@
+"DepotBuild"
+{
+	"DepotID" "STEAM_DEPOT_MAC"
+	"FileMapping"
+	{
+		"LocalPath" "mac-universal/*"
+		"DepotPath" "."
+		"Recursive" "1"
+	}
+	"FileExclusion" "*.pdb"
+}

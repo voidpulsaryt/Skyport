@@ -175,7 +175,9 @@
     if (!IOS) P.App.addListener('backButton', function () {
       if (!(game() && game().back())) P.App.minimizeApp();
     });
-    P.App.addListener('pause', function () { if (game()) game().save(); });
+    // save, and schedule the daily gift and full-earnings reminders (if the player turned them on)
+    P.App.addListener('pause', function () { var g = game(); if (g) { if (g.pause) g.pause(); else g.save(); } });
+    P.App.addListener('resume', function () { var g = game(); if (g && g.resume) g.resume(); });
   }
   // Open links (Discord, privacy policy) in the browser instead of inside the game.
   var openOrig = window.open;

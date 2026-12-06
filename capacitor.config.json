@@ -7,5 +7,11 @@
     "allowMixedContent": false,
     "captureInput": false,
     "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_skyport",
+      "iconColor": "#FFC72C"
+    }
   }
 }

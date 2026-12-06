@@ -1,0 +1,64 @@
+# Builds the Steam edition for Windows, Linux and macOS, and (when asked) uploads it to Steam.
+name: Build Steam edition
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the builds to Steam (needs the Steam secrets)
+        type: boolean
+        default: false
+      branch:
+        description: Steam branch to set live (leave empty to upload without going live)
+        default: ''
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+            out: win-unpacked
+          - os: ubuntu-latest
+            target: linux
+            out: linux-unpacked
+          - os: macos-latest
+            target: mac
+            out: mac-universal
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: steam
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Use the real Steam App ID
+        if: ${{ vars.STEAM_APP_ID != '' }}
+        shell: bash
+        run: echo "${{ vars.STEAM_APP_ID }}" > steam_appid.txt
+      - run: npm run dist:${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steam-${{ matrix.target }}
+          path: steam/dist/${{ matrix.out }}
+  upload:
+    if: ${{ inputs.upload }}
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: build
+      - uses: game-ci/steam-deploy@v3
+        with:
+          username: ${{ secrets.STEAM_USERNAME }}
+          configVdf: ${{ secrets.STEAM_CONFIG_VDF }}
+          appId: ${{ vars.STEAM_APP_ID }}
+          buildDescription: Skyport Tycoon ${{ github.sha }}
+          rootPath: build
+          depot1Path: steam-win
+          depot2Path: steam-linux
+          depot3Path: steam-mac
+          releaseBranch: ${{ inputs.branch }}

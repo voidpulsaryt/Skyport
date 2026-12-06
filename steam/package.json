@@ -1,0 +1,35 @@
+{
+  "name": "skyport-tycoon-steam",
+  "productName": "Skyport Tycoon",
+  "version": "2.9.0",
+  "description": "Skyport Tycoon, Steam edition for Windows, macOS and Linux",
+  "author": "Underline Studio",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node scripts/sync-game.mjs",
+    "start": "npm run sync && electron .",
+    "dist:win": "npm run sync && electron-builder --win dir --x64",
+    "dist:linux": "npm run sync && electron-builder --linux dir --x64",
+    "dist:mac": "npm run sync && electron-builder --mac dir --universal"
+  },
+  "dependencies": {
+    "steamworks.js": "^0.4.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.skyport.tycoon.steam",
+    "productName": "Skyport Tycoon",
+    "executableName": "SkyportTycoon",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "game/**", "package.json"],
+    "extraFiles": [{ "from": "steam_appid.txt", "to": "steam_appid.txt" }],
+    "asarUnpack": ["node_modules/steamworks.js/dist/**"],
+    "win": { "icon": "build/icon.png" },
+    "linux": { "icon": "build/icon.png", "category": "Game" },
+    "mac": { "icon": "build/icon.png", "category": "public.app-category.simulation-games", "hardenedRuntime": false, "identity": null }
+  }
+}
