@@ -1,5 +1,11 @@
 # Skyport Tycoon changelog
 
+## 2.9.1 (December 2026)
+
+### Changed
+- **New look for Skyport.** The terminal, pier, skybridge, maintenance hangar, control tower and cargo warehouse are rebuilt in Skyport's own style: charcoal roofs with yellow trim, a fanned wing roof over the terminal and a lit skylight down the pier.
+- **Phones.** Headers stay on one line, the airport name shortens on small screens, the inbox pop-up no longer covers the tower board and hides while a panel is open, messages show at the bottom of the screen on phones, and the world map fits the whole screen so every island is visible.
+
 ## 2.9.0 (December 2026)
 
 ### New

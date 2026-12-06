@@ -111,6 +111,20 @@ body.photo .radio,body.photo .emg{display:none!important}
 /* panels and dialogs */
 .inside{position:fixed;inset:0;z-index:19;background:#0f1626;display:none}
 .inside.on{display:block}
+/* phones: keep headers on one line, keep the inbox pop-up clear of the side menu and the tower board */
+.ihead h3,.ihead .hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:1}
+@media (max-width:900px){.lgw{display:none}.ichip.opt{display:none}#stars{display:none}}
+@media (max-width:1100px){
+  body .nbpop{left:calc(env(safe-area-inset-left,0px) + 160px);right:calc(env(safe-area-inset-right,0px) + 318px);width:auto;max-width:440px;transform:translate(0,-140%)}
+  body .nbpop.on{transform:translate(0,0)}
+  body .nbpop .nbt b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translate(-50%,240px);max-width:min(64vw,560px);white-space:normal;text-align:center;line-height:1.25}
+  body #toast.on,body.nbon #toast.on{transform:translate(-50%,0)}}
+body:has(#modal.on) .nbpop{display:none}
+@media (max-width:1100px){.nbpop .nbi{width:30px;height:30px}.nbpop .nbgo{padding:6px 9px 4px;font-size:12px}
+}
+@media (max-height:500px){.sgo{padding:6px 10px 8px;gap:4px}.sgo .btn{min-width:150px;font-size:16px;padding:8px 12px}.swin{width:160px}}
+
 .sgo{position:absolute;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(12,13,15,.88);border:3px solid var(--sign);border-radius:14px;padding:8px 14px 10px}
 .sgo[hidden]{display:none}.sgo b{color:#fff;font-size:13px;letter-spacing:.04em}.sgo .btn{min-width:200px;font-size:20px;letter-spacing:.08em}
 .swin{position:relative;width:220px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3a3f4a 0 55%,#3cd17f 55% 80%,#3a3f4a 80%)}.swin i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
@@ -585,7 +599,7 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
 <div class="hboard"><button class="pill bh" id="hBoardBtn"></button><div class="board" id="hBoardL"></div></div>
 <div class="mdock dock" id="hdock"><button class="db c-ya" data-y="ya"><span data-i="runway"></span>Airfield<i class="dot" id="hDot_ya" hidden></i></button><button class="db c-yg" data-y="yg"><span data-i="gate"></span>Gates<i class="dot" id="hDot_yg" hidden></i></button><button class="db c-yo" data-y="yo"><span data-i="crew"></span>Operations<i class="dot" id="hDot_yo" hidden></i></button><button class="db c-yl" data-y="yl"><span data-i="park"></span>Landside<i class="dot" id="hDot_yl" hidden></i></button><button class="db c-yg" data-yt><span data-i="case"></span>Terminal</button><button class="db c-yh" data-y="yh"><span data-i="globe"></span>World</button></div></div>
 <div class="inside metro space" id="space"><canvas id="scv"></canvas>
-<div class="ihead"><button class="mback" id="sBack" aria-label="Back to the world map"></button><h3>Skyport Space Center</h3><span class="ichip mcash flap" id="sCash"></span><span class="ichip" id="sRate"></span><span class="ichip" id="sGems"></span><button class="nbell ih" aria-label="Inbox" data-i="bell"><i class="nbc" hidden></i></button><span class="sp"></span><span class="ichip opt" id="sLn"></span><span class="ichip opt" id="sPd"></span></div>
+<div class="ihead"><button class="mback" id="sBack" aria-label="Back to the world map"></button><h3><span class="lgw">Skyport </span>Space Center</h3><span class="ichip mcash flap" id="sCash"></span><span class="ichip" id="sRate"></span><span class="ichip" id="sGems"></span><button class="nbell ih" aria-label="Inbox" data-i="bell"><i class="nbc" hidden></i></button><span class="sp"></span><span class="ichip opt" id="sLn"></span><span class="ichip opt" id="sPd"></span></div>
 <div class="sgo" id="sGo" hidden><b id="sGoT"></b><div class="swin"><i id="sWinM"></i></div><button class="btn sig">LAUNCH</button></div>
 <div class="mdock dock" id="sdock"><button class="db c-ya" data-z="zr"><span data-i="rocket"></span>Rockets<i class="dot" id="sDot_zr" hidden></i></button><button class="db c-yg" data-z="zp"><span data-i="target"></span>Pads<i class="dot" id="sDot_zp" hidden></i></button><button class="db c-yo" data-z="zv"><span data-i="crew"></span>Visitors<i class="dot" id="sDot_zv" hidden></i></button><button class="db c-yl" data-z="zm"><span data-i="globe"></span>Missions<i class="dot" id="sDot_zm" hidden></i></button></div></div>
 <div class="inside metro world" id="world"><canvas id="wcv"></canvas>
@@ -1555,9 +1569,9 @@ function drawHangarUnder(c){const {x,y,w,h}=HG,ht=14,e=ht*.35,fh=h-30;
   for(let k=0;k<5;k++)bld(c,x+7,y+16+k*18,8,11,3,['#e5484d','#2f6bff','#e5484d','#3a404b','#2f6bff'][k],'#2b3140',1.5);
   for(let k=0;k<4;k++){bld(c,x+w-19,y+16+k*22,10,15,4,'#8a7254','#4d3d2a',1);c.fillStyle='#c9a46a';for(let j=0;j<3;j++)c.fillRect(x+w-18,y+18+k*22+j*4.5,8,2)}
   // office annex roof along the back, with the sign
-  const ay=y+h-30;bld(c,x,ay,w,30,4,'#c3cad6','#7d889a',3);
+  const ay=y+h-30;bld(c,x,ay,w,30,4,'#2c313a','#5b6372',3);c.fillStyle='#ffc93c';c.fillRect(x,ay,w,2);
   for(const k of [0,2])roofUnit(c,x+20+k*92,ay+6,22,10);
-  c.fillStyle='#14213d';rr(c,HGX-60,ay+9,120,14,3);c.fill();txt(c,'SKYPORT MAINTENANCE',HGX,ay+16.5,'#ffd451',9)}
+  c.fillStyle='#ffc93c';rr(c,HGX-60,ay+9,120,14,3);c.fill();txt(c,'SKYPORT MAINTENANCE',HGX,ay+16.5,'#14213d',9)}
 // work platforms, mechanics, roof, doors and status, drawn over the planes
 function drawHangarOver(c,NT){const {x,y,w,h}=HG,fh=h-30,p=mroP&&['mroWork','mroOpen'].includes(mroP.ph)?mroP:null;
   if(p){const s=TIERS[p.tier].size,ey=HG_IN-6*s;
@@ -2089,7 +2103,7 @@ function drawStatic(){
     guide(()=>{c.moveTo(ex-90,yR(ex-90));c.quadraticCurveTo(ex-10,yR(ex-10),ex+5,mid);c.quadraticCurveTo(ex+10,TWY_Y,ex-40,TWY_Y)});
     c.fillStyle='#e8b923';for(let k=0;k<4;k++)c.fillRect(ex-8+k*7,TWY_Y-26,4,3)}
   // apron
-  c.fillStyle='#c5cbd3';rr(c,188,240,724,354,6);c.fill();
+  c.fillStyle='#cfd2d4';rr(c,188,240,724,354,6);c.fill();
   c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=1;for(let x=188;x<912;x+=36){c.beginPath();c.moveTo(x,240);c.lineTo(x,594);c.stroke()}for(let y=240;y<594;y+=36){c.beginPath();c.moveTo(188,y);c.lineTo(912,y);c.stroke()}
   for(let i=0;i<14;i++){c.fillStyle='rgba(0,0,0,.05)';c.beginPath();c.ellipse(210+rnd()*680,260+rnd()*300,10+rnd()*20,6+rnd()*10,rnd()*3,0,7);c.fill()}
   // taxilanes down both sides of the apron
@@ -2119,21 +2133,22 @@ function drawStatic(){
   for(let i=0;i<4;i++){const o=STANDS[i];c.save();c.translate(o.x,o.y);c.rotate(SROT(i));c.globalAlpha=i<S.up.stands?1:.35;c.fillStyle='rgba(255,255,255,.6)';for(let y=26;y<124;y+=7)c.fillRect(COL.walk-6,y,12,3.4);c.restore()}
   c.globalAlpha=1;
   // the pier: a long glass-roofed concourse with gate lounges on both walls
-  {const {x,w,y0,y1}=PIER;bld(c,x,y0,w,y1-y0,16,'#e9edf3','#8e9bb0',10);
+  {const {x,w,y0,y1}=PIER;bld(c,x,y0,w,y1-y0,16,'#2c313a','#5b6372',10);c.save();rr(c,x,y0,w,y1-y0,10);c.clip();for(let y=y0+8;y<y1;y+=12){c.strokeStyle='rgba(255,201,60,.55)';c.lineWidth=1.4;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+w/2,y+5,x+w,y);c.stroke()}c.fillStyle='#ffc93c';c.fillRect(x,y0,2.5,y1-y0);c.fillRect(x+w-2.5,y0,2.5,y1-y0);c.restore();
     const g=c.createLinearGradient(x+14,0,x+34,0);g.addColorStop(0,'#3d7fc2');g.addColorStop(.5,'#9fd0f5');g.addColorStop(1,'#3d7fc2');c.fillStyle=g;rr(c,x+15,y0+14,18,y1-y0-28,6);c.fill();
-    c.fillStyle='rgba(255,255,255,.45)';for(let y=y0+20;y<y1-16;y+=12)c.fillRect(x+15,y,18,1.2);
+    c.fillStyle='rgba(255,255,255,.6)';for(let y=y0+20;y<y1-16;y+=12)c.fillRect(x+15,y,18,1.2);c.fillStyle='rgba(255,201,60,.9)';c.fillRect(x+23.4,y0+14,1.2,y1-y0-28);
     for(const sx of [x+2,x+w-6])for(let y=y0+12;y<y1-8;y+=9){c.fillStyle='#7fb0e0';c.fillRect(sx,y,4,6)}
-    for(const y of [y0+40,y1-60])roofUnit(c,x+4,y,10,14);
-    c.fillStyle='#14213d';rr(c,x+8,y0+4,32,9,3);c.fill();txt(c,'PIER',x+24,y0+9,'#ffd451',6.5)}
+    
+    c.fillStyle='#ffc93c';rr(c,x+9,y0+3,30,11,3);c.fill();txt(c,'GATES',x+24,y0+9,'#14213d',6.5)}
   // terminal building at the foot of the pier, glass front on the street side, canopies over the doors
-  bld(c,380,616,340,74,14,'#e9edf3','#8e9bb0',6);
+  bld(c,380,616,340,74,16,'#2c313a','#5b6372',8);
+  c.save();rr(c,380,616,340,74,8);c.clip();
+  {const fx=550,fy=760;for(let k=-14;k<=14;k++){const a=-Math.PI/2+k*.075;c.strokeStyle=k%2?'rgba(255,201,60,.35)':'rgba(255,201,60,.6)';c.lineWidth=k%2?1:1.6;c.beginPath();c.moveTo(fx,fy);c.lineTo(fx+Math.cos(a)*260,fy+Math.sin(a)*260);c.stroke()}}
+  {const g=c.createLinearGradient(0,618,0,630);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#3d7fc2');c.fillStyle=g;c.beginPath();c.moveTo(380,618);c.quadraticCurveTo(550,640,720,618);c.lineTo(720,626);c.quadraticCurveTo(550,648,380,626);c.closePath();c.fill()}
+  c.fillStyle='#ffc93c';c.fillRect(380,616,340,2.5);c.fillRect(380,687.5,340,2.5);c.restore();
   wallGlass(c,384,691,334,10,11,'#7fb0e0');
   for(const x of CROSSINGS){c.fillStyle='#ffe9a8';c.fillRect(x-12,691,24,10);c.fillStyle='rgba(40,50,70,.55)';c.fillRect(x-.5,691,1,10);bld(c,x-19,697,38,10,3,'#f4f6fa','#8e9bb0',2)}
-  for(let k=0;k<4;k++){const x0=380+k*85,g=c.createLinearGradient(x0,0,x0+85,0);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(.55,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.07)');c.fillStyle=g;c.fillRect(x0+1,618,84,70);if(k){c.fillStyle='rgba(0,0,0,.08)';c.fillRect(x0,618,1,70)}}
-  {const g=c.createLinearGradient(0,624,0,636);g.addColorStop(0,'#9fd0f5');g.addColorStop(1,'#3d7fc2');c.fillStyle=g;c.fillRect(392,624,316,12);c.fillStyle='rgba(255,255,255,.45)';for(let x=392;x<708;x+=18)c.fillRect(x,624,1.4,12)}
   c.font=F(900,26);c.textAlign='center';c.textBaseline='middle';
-  {const L='SKYPORT'.split('');L.forEach((ch,i)=>{c.fillStyle='rgba(30,45,75,.35)';c.fillText(ch,552+(i-3)*28,664.5);c.fillStyle='#2b4a7a';c.fillText(ch,550+(i-3)*28,662)})}
-  for(const x of [410,690])roofUnit(c,x-14,642,28,12);
+  {const L='SKYPORT'.split('');c.fillStyle='rgba(44,49,58,.85)';rr(c,440,646,220,34,6);c.fill();L.forEach((ch,i)=>{c.fillStyle='rgba(0,0,0,.5)';c.fillText(ch,552+(i-3)*28,665.5);c.fillStyle='#ffc93c';c.fillText(ch,550+(i-3)*28,663)})}
   // plazas either side of the terminal: paving, planters, and a taxi rank on the east side
   for(const [x0,x1] of [[196,376],[724,904]]){c.fillStyle='#d9d4c7';rr(c,x0,620,x1-x0,90,6);c.fill();c.strokeStyle='rgba(0,0,0,.06)';c.lineWidth=1;for(let x=x0+12;x<x1;x+=24){c.beginPath();c.moveTo(x,620);c.lineTo(x,710);c.stroke()}for(let y=632;y<710;y+=24){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke()}}
   for(const [x,y] of [[212,636],[360,636],[212,694],[740,636],[888,636]]){dot(c,x+2,y+3,9,'rgba(0,0,0,.15)');dot(c,x,y,9,'#b9b2a2');dot(c,x,y,7,'#4f8a3c');dot(c,x-2,y-2,3,'#6fae55')}
@@ -2148,7 +2163,7 @@ function drawStatic(){
   for(const y of [498,526])bld(c,242,y,8,8,4,'#d3d9e2','#7d889a',1.5);
   // control tower: base building, covered walkway to the apron, long shadow of the shaft (the cab on top is drawn live)
   c.save();c.translate(126,374);c.rotate(Math.atan2(56,74));bld(c,0,-5,Math.hypot(74,56),10,4,'#d3d9e2','#7d889a',2);c.restore();
-  bld(c,80,336,54,46,8,'#d9dfe8','#7d889a',5);
+  bld(c,80,336,54,46,8,'#2c313a','#5b6372',5);c.fillStyle='#ffc93c';c.fillRect(80,336,54,2);
   c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.moveTo(100,352);c.lineTo(146,404);c.lineTo(162,396);c.lineTo(116,344);c.closePath();c.fill();
   c.fillStyle='rgba(0,0,0,.16)';c.beginPath();c.ellipse(158,404,24,17,.75,0,7);c.fill();
   {const g=c.createLinearGradient(97,0,119,0);g.addColorStop(0,'#f4f6fa');g.addColorStop(1,'#8e98a8');c.fillStyle=g;c.beginPath();c.arc(108,352,10,0,7);c.fill()}
@@ -2214,8 +2229,8 @@ function drawCargoStatic(c){const g=S.cargo||{st:0},R=mRnd(77);
   for(let i=0;i<2;i++){const P2=CST[i],on=i<g.st;c.globalAlpha=on?1:.35;c.setLineDash([7,5]);c.strokeStyle=on?'#e07d12':'#ffd451';c.lineWidth=2;c.strokeRect(P2.x-64,P2.y-86,128,160);c.setLineDash([]);
     c.strokeStyle='#e8b923';c.lineWidth=2.5;c.beginPath();c.moveTo(P2.x,TWY_Y+18);c.lineTo(P2.x,P2.y+46);c.stroke();c.fillStyle='#e8b923';c.fillRect(P2.x-14,P2.y+46,28,4);txt(c,'C'+(i+1),P2.x-48,P2.y+60,'rgba(255,255,255,.8)',18);c.globalAlpha=1}
   // the warehouse with its truck docks
-  bld(c,1600,580,292,92,16,'#d9dee6','#7d889a',5);for(const x of [1640,1720,1800,1860])roofUnit(c,x-14,596,28,12);
-  c.fillStyle='#14213d';rr(c,1680,616,132,18,3);c.fill();txt(c,'SKYPORT CARGO',1746,625.5,'#ffb24a',11);
+  bld(c,1600,580,292,92,16,'#2c313a','#5b6372',5);c.save();rr(c,1600,580,292,92,5);c.clip();c.strokeStyle='rgba(255,201,60,.45)';c.lineWidth=1.2;for(let x=1608;x<1892;x+=12){c.beginPath();c.moveTo(x,580);c.lineTo(x,672);c.stroke()}c.fillStyle='#ffc93c';c.fillRect(1600,580,292,2.5);c.restore();
+  c.fillStyle='#ffc93c';rr(c,1680,616,132,18,3);c.fill();txt(c,'SKYPORT CARGO',1746,625.5,'#14213d',11);
   for(let k=0;k<5;k++){const x=1640+k*50;c.fillStyle='#4a5160';c.fillRect(x-12,672,24,8);c.fillStyle='#ffc93c';c.fillRect(x-12,679,24,2)}
   for(let k=0;k<8;k++){const x=1606+R()*280,y=560+R()*14;c.fillStyle=['#c3cad6','#e5484d','#2f6bff','#3cd17f'][k%4];rr(c,x,y,13,10,1.5);c.fill()}
   // truck yard and the driveway to the road
@@ -2281,9 +2296,9 @@ function draw(){
   drawVeh(c,NT);drawPierLife(c);drawPeds(c);drawTowerTop(c,NT);if(SEA==='xmas')drawTermLights(c,NT);
   // terminal throughput labels
   // glass skybridge from the pier over the service road to the terminal
-  {const x=PIER.x+8,w=PIER.w-16;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x+6,590,w,30);bld(c,x,584,w,34,10,'#dfe6ef','#8e9bb0',3);c.fillStyle='rgba(127,176,224,.85)';c.fillRect(x+6,588,w-12,26);c.fillStyle='rgba(255,255,255,.4)';for(let y=590;y<614;y+=6)c.fillRect(x+6,y,w-12,1)}
+  {const x=PIER.x+8,w=PIER.w-16;c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x+6,590,w,30);bld(c,x,584,w,34,10,'#2c313a','#5b6372',3);c.fillStyle='rgba(127,176,224,.85)';c.fillRect(x+6,588,w-12,26);c.fillStyle='rgba(255,255,255,.4)';for(let y=590;y<614;y+=6)c.fillRect(x+6,y,w-12,1)}
   pillZ(c,`Check-in ${fmt(C.ck)}/min`,440,708,'rgba(20,33,61,.9)','#fff',13);
-  pillZ(c,'Tap to look inside',550,640,'rgba(255,212,81,.95)','#14213d',12);
+  pillZ(c,'Tap to look inside',550,630,'rgba(255,212,81,.95)','#14213d',12);
   pillZ(c,`Security ${fmt(C.sec)}/min`,660,708,'rgba(20,33,61,.9)','#fff',13);
   pillZ(c,`Gates ${fmt(C.gate)}/min`,550,276,'rgba(20,33,61,.9)','#fff',13);
   // planes (stand planes under taxi/air planes)
@@ -3253,7 +3268,7 @@ function hCardUpd(force){const el=$('#hcard');if(!el)return;const p=HUB.card,h=h
   if(force||el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}el.hidden=false}
 function hCur(){return HUBS.find(x=>x.k===HUB.k)}
 function hHud(){if(!HUB.open)return;const h=hCur(),st=hState(h);if(!st)return;flap($('#hCash'),$$(st.cash));setB($('#hRate'),`+${$$(st.ema)}/s`);setB($('#hGems'),`${I.gem} ${fmt(S.gems)}`);
-  setB($('#hName'),`${h.n}`);const e=hEst(h,st),R=hRt(h.k);setB($('#hFl'),R.rush>0?`${I.takeoff}<b>RUSH ${Math.ceil(R.rush)}s</b> arrivals ×2`:`${I.takeoff}<b>${(e.fps*60).toFixed(1)}</b> flights/min`);$('#hFl').classList.toggle('rush',R.rush>0);setB($('#hGt'),`${I.gate}<b>${hG(st)}</b>/${2*h.g*h.T} gates`);
+  setB($('#hName'),innerWidth<900?h.sh:h.n);const e=hEst(h,st),R=hRt(h.k);setB($('#hFl'),R.rush>0?`${I.takeoff}<b>RUSH ${Math.ceil(R.rush)}s</b> arrivals ×2`:`${I.takeoff}<b>${(e.fps*60).toFixed(1)}</b> flights/min`);$('#hFl').classList.toggle('rush',R.rush>0);setB($('#hGt'),`${I.gate}<b>${hG(st)}</b>/${2*h.g*h.T} gates`);
   for(const t of ['ya','yg','yo','yl'])$(`#hDot_${t}`).hidden=!hHasBuy(t);hBoard(h);hCardUpd()}
 function hHasBuy(t){const h=hCur(),st=hState(h);if(!st)return false;const ok=c=>c!=null&&st.cash>=c;
   if(t==='ya')return ok(hCost.rw(h,st))||ok(hCost.tm(h,st))||ok(hCost.rt(h,st))||ok(hCost.op(h,st,HOPS[0]));
@@ -3730,7 +3745,7 @@ function wNodeState(n){if(n.type==='sky')return{open:true,inc:C.total,label:`${T
   if(!st)return{open,inc:0,label:open?'Ready to build':i===0?'Needs Intercontinental class':`Finish ${HUBS[i-1].sh} first`,locked:!open};
   const tot=nRw(h)+h.T+2*h.g*h.T+4,have=st.rw+st.tm+hG(st)+st.routes;return{open:true,inc:st.ema||hEst(h,st).tot,cash:st.cash,label:st.done?'Complete':`${Math.round(have/tot*100)}% built`,pct:have/tot,done:st.done}}
 function wResize(){const r=WM.cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width===WM.w&&r.height===WM.h&&d===WM.d)return;WM.w=r.width;WM.h=r.height;WM.d=d;WM.cv.width=r.width*d;WM.cv.height=r.height*d;
-  const top=r.height<=500?46:60;WM.s=Math.max(r.width/WMW,(r.height-top)/WMH);WM.ox=(r.width-WMW*WM.s)/2;WM.oy=top+(r.height-top-WMH*WM.s)/2;WM.bg=null}
+  const top=r.height<=500?46:60;WM.s=Math.min(r.width/WMW,(r.height-top)/WMH);WM.ox=(r.width-WMW*WM.s)/2;WM.oy=top+(r.height-top-WMH*WM.s)/2;WM.bg=null}
 function wArc(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);return{a,b,cx:mx-dy/L*L*.18,cy:my+dx/L*L*.18}}
 const wPt=(A,t)=>({x:(1-t)*(1-t)*A.a.x+2*(1-t)*t*A.cx+t*t*A.b.x,y:(1-t)*(1-t)*A.a.y+2*(1-t)*t*A.cy+t*t*A.b.y});
 function drawWorld(){if(!WM.open||!WM.c)return;wResize();if(!WM.bg)WM.bg=wBg();const c=WM.c,s=WM.s;WM.t+=1/60;
