@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Skyport Tycoon: build your dream airport</title>
-<meta name="description" content="Skyport Tycoon is a free, relaxing airport tycoon game. Build your dream airport, then a network of giant hub airports with up to 4 runways and 40 gates. Run every flight, handle emergencies and build a city metro.">
+<title>Skyport Tycoon: run the tower, build airports, launch rockets</title>
+<meta name="description" content="Skyport Tycoon is a free, relaxing airport tycoon game. Run the tower, build your dream airport, open giant hub airports, a cargo center and a space center that launches rockets.">
 <link rel="canonical" href="https://voidpulsaryt.github.io/Skyport/">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="assets/img/logo-180.png">
 <meta name="theme-color" content="#111214">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Skyport Tycoon">
-<meta property="og:title" content="Skyport Tycoon: build your dream airport">
-<meta property="og:description" content="Skyport Tycoon is a free, relaxing airport tycoon game. Build your dream airport, then a network of giant hub airports with up to 4 runways and 40 gates. Run every flight, handle emergencies and build a city metro.">
+<meta property="og:title" content="Skyport Tycoon: run the tower, build airports, launch rockets">
+<meta property="og:description" content="Skyport Tycoon is a free, relaxing airport tycoon game. Run the tower, build your dream airport, open giant hub airports, a cargo center and a space center that launches rockets.">
 <meta property="og:url" content="https://voidpulsaryt.github.io/Skyport/">
 <meta property="og:image" content="https://voidpulsaryt.github.io/Skyport/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="assets/fonts/Overpass.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Skyport Tycoon","alternateName":"Skyport Tycoon: Airport Idle",
-"description":"A relaxing airport idle tycoon game. Build your dream airport, then a network of giant hub airports with up to 4 runways and 40 gates.","url":"https://voidpulsaryt.github.io/Skyport/",
+"description":"A relaxing airport idle tycoon game. Run the tower, build your dream airport and a network of hub airports, then launch rockets from your own space center.","url":"https://voidpulsaryt.github.io/Skyport/",
 "image":"https://voidpulsaryt.github.io/Skyport/assets/img/og.jpg","genre":["Simulation","Idle","Tycoon"],"gamePlatform":"Android","operatingSystem":"Android","applicationCategory":"GameApplication",
 "author":{"@type":"Organization","name":"Underline Studio","url":"https://underline.one/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-"trailer":{"@type":"VideoObject","name":"Skyport Tycoon trailer","embedUrl":"https://www.youtube.com/embed/eGYEMgndXoo","thumbnailUrl":"https://i.ytimg.com/vi/eGYEMgndXoo/hqdefault.jpg","uploadDate":"2026-11-30"}}</script>
+"softwareVersion":"2.9.0","trailer":{"@type":"VideoObject","name":"Skyport Tycoon 2.9 trailer","description":"Skyport Tycoon update 2.9: Space Center, Cargo Center and redesigned airports","contentUrl":"https://voidpulsaryt.github.io/Skyport/assets/video/trailer-2.9.mp4","thumbnailUrl":"https://voidpulsaryt.github.io/Skyport/assets/img/trailer-poster.jpg","uploadDate":"2026-12-06"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,7 @@
   <a class="brand" href="./"><img src="assets/img/logo-192.png" alt="" width="40" height="40">Skyport Tycoon</a>
   <button class="menu" aria-label="Menu" aria-expanded="false" onclick="const n=document.getElementById('nl');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">☰</button>
   <nav id="nl" aria-label="Main">
-    <a href="./#hubs">Hub airports</a><a href="./#features">Features</a><a href="./#metro">Metro</a><a href="changelog.html">What's new</a><a href="support.html">Support</a>
+    <a href="./#space">Space Center</a><a href="./#tower">Features</a><a href="./#hubs">Airports</a><a href="changelog.html">What's new</a><a href="support.html">Support</a>
   </nav>
   <a class="btn sun small" href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l14.5-8.5z" fill="currentColor"/></svg>Play free</a>
 </div></header>
@@ -39,87 +39,89 @@
   <div class="wrap">
     <div>
       <img class="wordmark" src="assets/img/wordmark.png" alt="Skyport Tycoon" width="900" height="280">
-      <h1>Build your airport. <em>Then bigger ones.</em></h1>
-      <p class="lead">Grow one small runway into a 5-star airport, then build a network of giant hubs with up to 4 runways and 40 gates. Every plane lands, boards and takes off right in front of you.</p>
+      <h1>Run the tower. <em>Then launch rockets.</em></h1>
+      <p class="lead">Clear flights as they circle your airport, grow one small runway into a world network of giant hubs, and now build a space center that sends rockets all the way to Mars.</p>
       <div class="cta"><a class="btn sun" href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l14.5-8.5z" fill="currentColor"/></svg><span class="two"><small>Get it free on</small>Google Play</span></a><a class="btn ghost" href="#trailer">Watch the trailer</a></div>
       <div class="soon"><b>Coming soon</b> iPhone and iPad</div>
     </div>
     <div class="shot3d" style="position:relative">
-      <div class="frame"><img src="assets/img/megahub.jpg" alt="The Skyport Global Megahub: four runways, four concourses full of jets, a city and a container port" width="1600" height="900" fetchpriority="high"></div>
-      <span class="badge b1">+$2.38M/s</span><span class="badge b2">Update 2.8</span><span class="badge b3">40/40 gates</span>
+      <div class="frame"><img src="assets/img/space.jpg" alt="A Skyport rocket lifting off from its launch pad" width="1600" height="900" fetchpriority="high"></div>
+      <span class="badge b1">Perfect launch ×2</span><span class="badge b2">Update 2.9</span><span class="badge b3">3/3 pads</span>
     </div>
   </div>
 </section>
 <div class="wrap"><div class="stats">
-  <div class="stat"><b>4</b><span>airports to build</span></div><div class="stat"><b>80+</b><span>gates and stands</span></div>
-  <div class="stat"><b>5</b><span>aircraft classes</span></div><div class="stat"><b>200+</b><span>quests</span></div>
+  <div class="stat"><b>4</b><span>airports to build</span></div><div class="stat"><b>5</b><span>space missions</span></div>
+  <div class="stat"><b>7</b><span>airlines to sign</span></div><div class="stat"><b>200+</b><span>quests</span></div>
 </div></div>
 
 <section id="trailer" class="center"><div class="wrap">
   <span class="eyebrow">Trailer</span><h2>See it in action</h2>
-  <p class="lead">Busy runways, cargo jets, construction crews, cities, ports and a whole subway network.</p>
-  <div class="video" id="video" role="button" tabindex="0" aria-label="Play the Skyport Tycoon trailer">
-    <img src="assets/img/og.jpg" alt="" loading="lazy">
-    <button aria-label="Play the trailer"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#111214"/></svg></button>
-  </div>
+  <p class="lead">Rocket launches, a cargo center, rebuilt airports with moving jet bridges and rooftop helipads.</p>
+  <div class="video"><video controls preload="none" playsinline poster="assets/img/trailer-poster.jpg" style="position:absolute;inset:0;width:100%;height:100%;background:#000"><source src="assets/video/trailer-2.9.mp4" type="video/mp4"></video></div>
+</div></section>
+
+<section id="space" class="band"><div class="wrap">
+  <div class="center"><span class="eyebrow">New in 2.9</span><h2>Skyport Space Center <span class="newtag">NEW</span></h2>
+  <p class="lead">A third tycoon on its own island. Build rockets, roll them out on the crawler, fuel them up and launch them, from weather satellites to a rover for Mars.</p></div>
+  <div class="feat"><div class="duo"><div class="pic"><img src="assets/img/space.jpg" alt="A rocket lifting off" loading="lazy" width="1600" height="900"></div><div class="pic"><img src="assets/img/spacecenter.jpg" alt="The Space Center with three pads" loading="lazy" width="1600" height="900"></div></div><div><span class="eyebrow">Launch control</span><h2>Hit the perfect window</h2><p class="lead">When a rocket is GO, a launch window opens. Tap Launch while the marker is in the green and the launch pays double. Miss it and the rocket still flies, at the normal fare.</p><ul class="ticks"><li>Rockets built in the assembly building and rolled out on the crawler</li><li>Up to three launch pads, each with its own launch cycle</li><li>Smoke, flames and an exhaust trail on every liftoff</li></ul></div></div>
+
+  <div class="feat flip"><div class="pic"><img src="assets/img/booster.jpg" alt="A booster landing at the landing zone" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Missions</span><h2>From satellites to Mars</h2><p class="lead">Unlock five missions, each with a bigger rocket and a bigger payout: weather satellites, comms satellites, crew flights to the space station, Moon landers and a Mars rover.</p><ul class="ticks"><li>Reusable boosters that fly back and land for a recovery bonus</li><li>A visitor center and viewing stands that earn between launches</li><li>Gems for launch milestones, and it keeps earning while you are away</li></ul></div></div>
+
+</div></section>
+
+<section id="tower" style="padding-top:20px"><div class="wrap">
+<div class="feat"><div class="pic"><img src="assets/img/tower.jpg" alt="Skyport with the tower board and planes circling" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">You are in the tower</span><h2>Clear every flight</h2><p class="lead">Arrivals fly a holding pattern around your airport, each with its own flight strip. Clear them to land, send departures off the hold line and chain quick clearances into a Tower Streak that raises every fare.</p><ul class="ticks"><li>Priority flights pay triple if you clear them fast</li><li>Air ambulances, police and news helicopters, and military flights</li><li>Step away and your controllers keep everything moving</li></ul></div></div>
+<div class="feat flip"><div class="pic"><img src="assets/img/cargocenter.jpg" alt="The Skyport Cargo Center" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">New in 2.9</span><h2>Skyport Cargo Center</h2><p class="lead">Freighters join the queue, taxi past the hotel to their own stands, load containers from the warehouse and pay by the tonne.</p><ul class="ticks"><li>Two freighter stands with loaders and a truck yard</li><li>Upgrade loaders, the warehouse and freight sales</li><li>A new trophy for cargo bosses</li></ul></div></div>
+<div class="feat"><div class="pic"><img src="assets/img/airlines.jpg" alt="Airline contracts and the logbook" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Airlines</span><h2>Sign deals, start your own airline</h2><p class="lead">Seven airlines offer timed contracts. Deliver the flights or passengers they ask for to earn cash, gems and loyalty. Loyal airlines pay more and send more planes.</p><ul class="ticks"><li>Found your own airline with its own name, colours, fleet and cabin</li><li>Fill the spotter’s logbook with every airline and aircraft</li><li>Certificates and landmarks to complete Skyport</li></ul></div></div>
+<div class="feat flip"><div class="pic"><img src="assets/img/stands.jpg" alt="The Skyport pier terminal" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">A new Skyport</span><h2>The pier terminal</h2><p class="lead">Skyport was rebuilt around a pier with four stands, jet bridges, fuel tankers, catering and baggage carts, a maintenance hangar, a hotel and a busy car park.</p><ul class="ticks"><li>Five aircraft classes, from turboprops to jumbo jets</li><li>Thunderstorms, contrails, day and night</li><li>Recorded radio voices for the pilots and the tower</li></ul></div></div>
+
 </div></section>
 
 <section id="hubs" class="band center"><div class="wrap">
-  <span class="eyebrow">New in 2.8</span><h2>Bigger airports <span class="newtag">NEW</span></h2>
-  <p class="lead">Finish Skyport and open a network of three hub airports, each with its own cash. Open runways, build concourses, add gates one by one and welcome every class of jet. Every airport you finish pays gems and adds <b>+25%</b> to Skyport's income for good.</p>
+  <span class="eyebrow">Redesigned in 2.9</span><h2>Every airport is different</h2>
+  <p class="lead">Open three hub airports on the world map, each with its own cash and now its own architecture, moving jet bridges, a rooftop helipad and a city landmark.</p>
   <div class="hubs">
-    <div class="hub" style="--hc:#2f9be0"><img src="assets/img/city.jpg" alt="Bayview International with its city and container port" loading="lazy"><div class="in"><span class="code">BVI</span><h3>Bayview International</h3><ul><li><b>2</b> runways</li><li><b>2</b> concourses · <b>12</b> gates</li><li>A city and a container port</li></ul></div></div>
-    <div class="hub" style="--hc:#e5484d"><img src="assets/img/construction.jpg" alt="Grand Continental with a new concourse under construction" loading="lazy"><div class="in"><span class="code">GCX</span><h3>Grand Continental</h3><ul><li><b>3</b> runways with runway crossings</li><li><b>3</b> concourses · <b>24</b> gates</li><li>A busy downtown district</li></ul></div></div>
-    <div class="hub" style="--hc:#8b5cf6"><img src="assets/img/megahub.jpg" alt="Skyport Global Megahub with four runways" loading="lazy"><div class="in"><span class="code">SGX</span><h3>Global Megahub</h3><ul><li><b>4</b> runways</li><li><b>4</b> concourses · <b>40</b> gates</li><li>Rush hours, cargo jets and a port</li></ul></div></div>
+    <div class="hub" style="--hc:#2f9be0"><img src="assets/img/bayview.jpg" alt="Bayview International with wave-roofed concourses" loading="lazy"><div class="in"><span class="code">BVI</span><h3>Bayview International</h3><ul><li><b>2</b> runways · <b>12</b> gates</li><li>White wave roofs and a glass spine</li><li>A sail tower and a container port</li></ul></div></div>
+    <div class="hub" style="--hc:#e5484d"><img src="assets/img/grandcontinental.jpg" alt="Grand Continental stone concourses" loading="lazy"><div class="in"><span class="code">GCX</span><h3>Grand Continental</h3><ul><li><b>3</b> runways · <b>24</b> gates</li><li>Stone halls with skylights</li><li>A clock tower downtown</li></ul></div></div>
+    <div class="hub" style="--hc:#8b5cf6"><img src="assets/img/megahub.jpg" alt="Skyport Global Megahub with four runways" loading="lazy"><div class="in"><span class="code">SGX</span><h3>Global Megahub</h3><ul><li><b>4</b> runways · <b>40</b> gates</li><li>Solar roofs and roof gardens</li><li>A glass spire over the city</li></ul></div></div>
   </div>
 </div></section>
 
-<section id="features" style="padding-top:20px"><div class="wrap">
-<div class="feat"><div class="pic"><img src="assets/img/cargo.jpg" alt="A cargo freighter at the gate with loaders, next to passenger jets" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Hub traffic</span><h2>Jumbos, props and cargo jets</h2><p class="lead">The hubs run on one-way taxi loops. Departures queue for the runway, planes hold short to cross active runways, rush hours double the arrivals, and cargo freighters arrive with their own liveries and loaders.</p><ul class="ticks"><li>Mixed traffic: jumbos, airliners and the odd small prop</li><li>Cargo freighters that pay more per flight</li><li>Milestones that pay gems as your flights add up</li></ul></div></div>
-
-<div class="feat"><div class="pic"><img src="assets/img/stands.jpg" alt="Planes boarding at their stands with jet bridges, fuel tankers and baggage carts" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Run every flight</span><h2>Every flight, start to finish</h2><p class="lead">Watch planes land, taxi in and dock at their stands. Jet bridges reach out to the door, fuel tankers and baggage carts get to work, and passengers board before pushback.</p><ul class="ticks"><li>Jet bridges, fuel tankers, catering and baggage carts</li><li>VIP flights that pay five times the fare</li><li>Tap a plane to see its flight and follow it with the camera</li></ul></div></div>
-
-<div class="feat flip"><div class="pic"><img src="assets/img/inside.jpg" alt="Inside the terminal: check-in desks, security lanes, shops, a café and gates" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Step inside</span><h2>Look inside the terminal</h2><p class="lead">Tap the terminal to see passengers check in, clear security, browse the shops, grab a coffee and queue at the gates.</p><ul class="ticks"><li>Check-in, security, duty free and a café</li><li>Gates that fill up as boarding starts</li><li>Upgrade every step to move more passengers</li></ul></div></div>
-
-<div class="feat"><div class="pic"><img src="assets/img/jumbo.jpg" alt="Large twin-aisle jets at their gates" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Grow</span><h2>From turboprops to jumbo jets</h2><p class="lead">Unlock five aircraft classes. Every class brings bigger planes, more passengers and bigger fares.</p><ul class="ticks"><li>Local, Business, Domestic, International and Intercontinental</li><li>Prestige to move up a class without losing anything</li><li>Hundreds of upgrades, staff and a hotel to build</li></ul></div></div>
-
-<div class="feat flip"><div class="duo"><div class="pic"><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></div><div class="pic"><img src="assets/img/crosswind.jpg" alt="Crosswind landing mini-game" loading="lazy" width="1600" height="900"></div></div><div><span class="eyebrow">Emergencies</span><h2>MAYDAY! Can you handle it?</h2><p class="lead">Every few minutes a plane declares an emergency. Respond in time and play a quick mini-game to earn stars, cash and gems.</p><ul class="ticks"><li>Engine fire: tap the flames before the fire takes hold</li><li>Runway debris: clear the runway before the plane lands</li><li>Crosswind landing: steer the plane onto the centre line</li></ul></div></div>
-
-<div class="feat flip"><div class="pic"><img src="assets/img/construction.jpg" alt="A concourse under construction with an excavator, dump truck and roller" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Build it</span><h2>Watch your airport grow</h2><p class="lead">The next concourse or runway you can buy is a live construction site, with excavators, dump trucks and road rollers at work. Buy it and it opens right there, with jet bridges ready for planes.</p><ul class="ticks"><li>Construction crews on the next concourse and runway</li><li>Airport fire stations with fire engines on standby</li><li>Hotels, offices and traffic in every hub city</li></ul></div></div>
-
-<div class="feat"><div class="pic"><img src="assets/img/night.jpg" alt="The airport at night with runway lights and lit windows" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">A living airport</span><h2>Day, night, rain and radio</h2><p class="lead">Your airport runs around the clock, with radio chatter between the pilots and the tower and an original soundtrack that changes with the time of day.</p><ul class="ticks"><li>Day and night with runway lights and floodlights</li><li>Rain showers, rainbows and the rare golden jet</li><li>Cars drive in and out of the car park</li></ul></div></div>
-
-<div class="feat"><div class="pic"><img src="assets/img/hangar.jpg" alt="The maintenance hangar with an airliner inside" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Maintenance</span><h2>Open a maintenance hangar</h2><p class="lead">Airline jets are towed in for servicing. Add bays, train your crew and earn from every job, even while you are away.</p><ul class="ticks"><li>Jets towed in and out by tug</li><li>Engine and paint upgrades for bigger fees</li><li>Idle earnings keep coming while you are away</li></ul></div></div>
+<section style="padding-top:20px"><div class="wrap">
+<div class="feat"><div class="duo"><div class="pic"><img src="assets/img/bridges.jpg" alt="Moving jet bridges" loading="lazy" width="1600" height="900"></div><div class="pic"><img src="assets/img/helipad.jpg" alt="A helicopter on the terminal roof" loading="lazy" width="1600" height="900"></div></div><div><span class="eyebrow">Busy aprons</span><h2>Jet bridges and helipads</h2><p class="lead">Jet bridges swing out to every plane that parks, baggage trains run between the concourses, and charter helicopters land on the terminal roof.</p><ul class="ticks"><li>Moving jet bridges at every gate</li><li>Rooftop helipads that pay charter fares</li><li>Control towers, fuel farms and floodlights at night</li></ul></div></div>
+<div class="feat flip"><div class="pic"><img src="assets/img/inside.jpg" alt="Inside the terminal" loading="lazy" width="1600" height="900"></div><div><span class="eyebrow">Step inside</span><h2>Every terminal has its own interior</h2><p class="lead">Tap the terminal to watch passengers check in, clear security, shop and board. Bayview has an aquarium, Grand Continental a fountain and the Megahub an indoor garden.</p><ul class="ticks"><li>A new passenger model</li><li>Pinch to zoom in on the crowds</li><li>Upgrade every step to move more passengers</li></ul></div></div>
+<div class="feat"><div class="duo"><div class="pic"><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></div><div class="pic"><img src="assets/img/crosswind.jpg" alt="Crosswind landing mini-game" loading="lazy" width="1600" height="900"></div></div><div><span class="eyebrow">Emergencies</span><h2>MAYDAY! Can you handle it?</h2><p class="lead">Every few minutes a plane declares an emergency. Respond in time and play a quick mini-game to earn stars, cash and gems.</p><ul class="ticks"><li>Engine fire: tap the flames before the fire takes hold</li><li>Runway debris: clear the runway before the plane lands</li><li>Crosswind landing: steer the plane onto the centre line</li></ul></div></div>
 
 </div></section>
 
 <section id="metro" class="band"><div class="wrap">
   <div class="feat" style="margin:0"><div class="pic"><img src="assets/img/metro.jpg" alt="Skyport Metro: a city subway map with coloured lines, stations and trains" loading="lazy" width="1600" height="900"></div>
-  <div><span class="eyebrow">A second tycoon</span><h2>Skyport Metro</h2><p class="lead">Run the city's subway, now through a rebuilt city with real buildings and landmarks. Riders wait at stations and pay a fare when they board. Add trains, lengthen them, upgrade stations and handle the rush hours.</p>
+  <div><span class="eyebrow">Another tycoon</span><h2>Skyport Metro</h2><p class="lead">Run the city's subway. Riders wait at stations and pay a fare when they board. Add trains, lengthen them, upgrade stations and handle the rush hours.</p>
   <ul class="ticks"><li>14 stations and 6 lines to unlock, up to the Airport Express</li><li>Its own cash, and it keeps earning while you're at the airport</li><li>Milestones that pay gems as your riders add up</li></ul></div></div>
 </div></section>
 
 <section id="events" class="sky"><div class="wrap center">
   <span class="eyebrow">Seasonal events</span><h2>Celebrate at Skyport</h2><p class="lead">Limited-time events with bonus fares, daily gifts and things to spot.</p>
   <div class="cards" style="text-align:left">
-    <div class="card"><img src="assets/img/christmas.jpg" alt="The airport covered in snow with a Christmas tree and Santa's sleigh" loading="lazy"><div class="in"><h3>Christmas</h3><p>December 1–28: snow, decorations, +25% fares, Santa's sleigh to tap for presents and an advent calendar with a gift every day.</p></div></div>
+    <div class="card"><img src="assets/img/christmas.jpg" alt="Skyport covered in snow with Santa's sleigh" loading="lazy"><div class="in"><h3>Christmas</h3><p>December 1–28: snow, decorations, +25% fares, Santa's sleigh to tap for presents and an advent calendar with a gift every day.</p></div></div>
     <div class="card"><img src="assets/img/newyear.jpg" alt="Fireworks over the airport at night" loading="lazy"><div class="in"><h3>New Year</h3><p>December 29 – January 4: fireworks every night, a banner plane, +50% fares, a New Year gift and a midnight countdown.</p></div></div>
-    <div class="card"><img src="assets/img/gates.jpg" alt="Jets at the Megahub gates" loading="lazy"><div class="in"><h3>Every day</h3><p>Daily gifts, 200+ quests, special events, VIP flights, lost luggage and the rare golden jet.</p></div></div>
+    <div class="card"><img src="assets/img/world.jpg" alt="The world map" loading="lazy"><div class="in"><h3>Every day</h3><p>Daily gifts with a streak, 200+ quests, airline deals, fighter flypasts and the rare golden jet. Pop-ups tell you when rewards are ready.</p></div></div>
   </div>
 </div></section>
 
 <section class="center"><div class="wrap">
   <span class="eyebrow">Gallery</span><h2>Screenshots</h2>
-  <div class="gallery"><a href="assets/img/hero.jpg" data-lb><img src="assets/img/hero.jpg" alt="Skyport with the new signage look" loading="lazy" width="1600" height="900"></a><a href="assets/img/megahub.jpg" data-lb><img src="assets/img/megahub.jpg" alt="The Skyport Global Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/gates.jpg" data-lb><img src="assets/img/gates.jpg" alt="Jets at the Megahub gates" loading="lazy" width="1600" height="900"></a><a href="assets/img/cargo.jpg" data-lb><img src="assets/img/cargo.jpg" alt="A cargo freighter at the gate" loading="lazy" width="1600" height="900"></a><a href="assets/img/city.jpg" data-lb><img src="assets/img/city.jpg" alt="Bayview city and container port" loading="lazy" width="1600" height="900"></a><a href="assets/img/construction.jpg" data-lb><img src="assets/img/construction.jpg" alt="Building a new concourse" loading="lazy" width="1600" height="900"></a><a href="assets/img/firestation.jpg" data-lb><img src="assets/img/firestation.jpg" alt="An airport fire station" loading="lazy" width="1600" height="900"></a><a href="assets/img/inside.jpg" data-lb><img src="assets/img/inside.jpg" alt="Inside the terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/metro.jpg" data-lb><img src="assets/img/metro.jpg" alt="The rebuilt Metro city" loading="lazy" width="1600" height="900"></a><a href="assets/img/upgrades.jpg" data-lb><img src="assets/img/upgrades.jpg" alt="The upgrades menu" loading="lazy" width="1600" height="900"></a><a href="assets/img/stands.jpg" data-lb><img src="assets/img/stands.jpg" alt="Jets boarding at their stands" loading="lazy" width="1600" height="900"></a><a href="assets/img/hangar.jpg" data-lb><img src="assets/img/hangar.jpg" alt="The maintenance hangar" loading="lazy" width="1600" height="900"></a><a href="assets/img/fire.jpg" data-lb><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></a><a href="assets/img/crosswind.jpg" data-lb><img src="assets/img/crosswind.jpg" alt="Crosswind landing mini-game" loading="lazy" width="1600" height="900"></a><a href="assets/img/christmas.jpg" data-lb><img src="assets/img/christmas.jpg" alt="Christmas at Skyport" loading="lazy" width="1600" height="900"></a><a href="assets/img/newyear.jpg" data-lb><img src="assets/img/newyear.jpg" alt="New Year fireworks" loading="lazy" width="1600" height="900"></a></div>
+  <div class="gallery"><a href="assets/img/tower.jpg" data-lb><img src="assets/img/tower.jpg" alt="Skyport with the tower board and planes circling the airport" loading="lazy" width="1600" height="900"></a><a href="assets/img/space.jpg" data-lb><img src="assets/img/space.jpg" alt="A rocket lifting off from the Space Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/spacecenter.jpg" data-lb><img src="assets/img/spacecenter.jpg" alt="The Skyport Space Center with three launch pads" loading="lazy" width="1600" height="900"></a><a href="assets/img/cargocenter.jpg" data-lb><img src="assets/img/cargocenter.jpg" alt="The Skyport Cargo Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/megahub.jpg" data-lb><img src="assets/img/megahub.jpg" alt="The Skyport Global Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/grandcontinental.jpg" data-lb><img src="assets/img/grandcontinental.jpg" alt="Grand Continental concourses" loading="lazy" width="1600" height="900"></a><a href="assets/img/bayview.jpg" data-lb><img src="assets/img/bayview.jpg" alt="Bayview International" loading="lazy" width="1600" height="900"></a><a href="assets/img/helipad.jpg" data-lb><img src="assets/img/helipad.jpg" alt="A charter helicopter on the Megahub terminal roof" loading="lazy" width="1600" height="900"></a><a href="assets/img/bridges.jpg" data-lb><img src="assets/img/bridges.jpg" alt="Moving jet bridges at the Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/landmark.jpg" data-lb><img src="assets/img/landmark.jpg" alt="The Megahub city and its glass spire" loading="lazy" width="1600" height="900"></a><a href="assets/img/stands.jpg" data-lb><img src="assets/img/stands.jpg" alt="The Skyport pier terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/inside.jpg" data-lb><img src="assets/img/inside.jpg" alt="Inside the terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/airlines.jpg" data-lb><img src="assets/img/airlines.jpg" alt="Airline contracts and the logbook" loading="lazy" width="1600" height="900"></a><a href="assets/img/world.jpg" data-lb><img src="assets/img/world.jpg" alt="The world map" loading="lazy" width="1600" height="900"></a><a href="assets/img/night.jpg" data-lb><img src="assets/img/night.jpg" alt="Skyport at night" loading="lazy" width="1600" height="900"></a><a href="assets/img/christmas.jpg" data-lb><img src="assets/img/christmas.jpg" alt="Christmas at Skyport" loading="lazy" width="1600" height="900"></a><a href="assets/img/metro.jpg" data-lb><img src="assets/img/metro.jpg" alt="Skyport Metro" loading="lazy" width="1600" height="900"></a><a href="assets/img/fire.jpg" data-lb><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></a></div>
 </div></section>
 
 <section class="sky"><div class="wrap center">
-  <span class="eyebrow">Version 2.8</span><h2>What's new</h2>
+  <span class="eyebrow">Version 2.9</span><h2>What's new</h2>
   <div class="newlist" style="text-align:left">
-    <div><b>Hub airports</b><span>Three bigger airports with up to 4 runways, 4 concourses and 40 gates.</span></div>
-    <div><b>Cargo jets and rush hours</b><span>Freighters, small props, runway crossings and busy rush hours at the hubs.</span></div>
-    <div><b>Cities and ports</b><span>Hub cities, a container port, fire stations and construction crews.</span></div>
-    <div><b>All-new look</b><span>Airport-sign style menus, a new logo and a new app icon.</span></div>
+    <div><b>Skyport Space Center</b><span>Build, fuel and launch rockets, from weather satellites to Mars.</span></div>
+    <div><b>Cargo Center and the tower</b><span>Freighters with their own stands, and flights you clear as they circle the airport.</span></div>
+    <div><b>Airlines</b><span>Contracts, loyalty, a logbook and your own airline.</span></div>
+    <div><b>Rebuilt airports</b><span>A new Skyport, and redesigned hubs with jet bridges, helipads, landmarks and new interiors.</span></div>
   </div>
   <a class="btn dark" href="changelog.html">Read the full changelog</a>
 </div></section>
@@ -128,11 +130,12 @@
   <div class="center"><span class="eyebrow">FAQ</span><h2>Questions</h2></div>
   <div class="faq">
     <details><summary>Is Skyport Tycoon free?</summary><p>Yes. The game is free to play. There are optional in-app purchases (gem packs, the Airline Pass and a Starter Pack) and optional rewarded ads that only play when you choose to watch one.</p></details>
+    <details><summary>Why did my progress reset in 2.9?</summary><p>Skyport was rebuilt from the ground up for 2.9, with a new layout, the tower and certificates, so everyone starts a new airport. Your Airline Pass, Starter Pack and settings carry over, and every player gets 100 gems as a thank-you.</p></details>
+    <details><summary>How do I open the Space Center?</summary><p>Reach the International aircraft class at Skyport, then open the World map and tap the Space Center island.</p></details>
+    <details><summary>How do I unlock the hub airports?</summary><p>Reach the Intercontinental class at Skyport, then open Bayview International from the World map. Finish each hub to open the next one.</p></details>
     <details><summary>Can I play offline?</summary><p>Yes. Your airport runs and saves on your device without a connection. Rewarded ads and purchases need the internet.</p></details>
+    <details><summary>Does my airport keep earning when I close the game?</summary><p>Yes. When you come back you collect your earnings from Skyport, the Metro, the Space Center and every hub airport you've opened. You can also turn on reminders for when rewards are ready.</p></details>
     <details><summary>Is it on iPhone and iPad?</summary><p>Not yet. The iPhone and iPad version is coming soon. Join the Discord to hear first.</p></details>
-    <details><summary>Does my airport keep earning when I close the game?</summary><p>Yes. When you come back you collect your idle earnings from Skyport, the Metro and every hub airport you've opened.</p></details>
-    <details><summary>How do I unlock the hub airports?</summary><p>Unlock the Intercontinental aircraft class at Skyport. A Hubs button then appears in the menu. Finish each hub to open the next one.</p></details>
-    <details><summary>How do I move my progress to another phone?</summary><p>Open Settings, choose Export save, then Import save on the other device. Purchases are restored from your store account with Restore purchases in the Shop.</p></details>
     <details><summary>Where do I report a bug or suggest an idea?</summary><p>On our <a href="https://discord.gg/tg8KJkvxUn" rel="noopener">Discord server</a>. See the <a href="support.html">support page</a> for more help.</p></details>
   </div>
 </div></section>
@@ -144,16 +147,14 @@
 </main>
 <div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button aria-label="Close">×</button><img alt=""></div>
 <script>
-const v=document.getElementById('video');function playV(){v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/eGYEMgndXoo?autoplay=1&rel=0" title="Skyport Tycoon trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
-v.addEventListener('click',playV);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();playV()}});
 const lb=document.getElementById('lb'),li=lb.querySelector('img');document.querySelectorAll('[data-lb]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();li.src=a.href;li.alt=a.querySelector('img').alt;lb.classList.add('on')}));
 lb.addEventListener('click',e=>{if(e.target!==li)lb.classList.remove('on')});document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 </script>
 <footer>
   <div class="wrap">
     <div><a class="brand" href="./"><img src="assets/img/logo-192.png" alt="" width="40" height="40">Skyport Tycoon</a>
-      <p>A relaxing airport tycoon game by Underline Studio. Build your dream airport, then a network of giant hub airports.</p></div>
-    <div><h4>Game</h4><ul><li><a href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener">Google Play</a></li><li><a href="changelog.html">What's new</a></li><li><a href="press.html">Press kit</a></li><li><a href="https://youtu.be/eGYEMgndXoo" rel="noopener">Trailer</a></li></ul></div>
+      <p>A relaxing airport tycoon game by Underline Studio. Run the tower, build a network of airports and launch rockets.</p></div>
+    <div><h4>Game</h4><ul><li><a href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener">Google Play</a></li><li><a href="changelog.html">What's new</a></li><li><a href="press.html">Press kit</a></li><li><a href="./#trailer">Trailer</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="support.html">Support and FAQ</a></li><li><a href="https://discord.gg/tg8KJkvxUn" rel="noopener">Discord community</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="https://underline.one/" rel="noopener">Underline Studio</a></li></ul></div>
   </div>
   <div class="legal">© 2026 Underline Studio. Google Play is a trademark of Google LLC. App Store, iPhone and iPad are trademarks of Apple Inc.</div>
