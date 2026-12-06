@@ -32,6 +32,9 @@ if (stage === 'post') {
   let g = fs.readFileSync(bg, 'utf8');
   g = g.replace(/versionCode(\s*=?\s*)\d+/, `versionCode$1${cfg.versionCode}`)
        .replace(/versionName(\s*=?\s*)"[^"]*"/, `versionName$1"${cfg.versionName}"`);
+  // bundle native debug symbols (from the ads and billing libraries) into the release .aab,
+  // so Play Console can show readable native crash reports without a manual upload
+  if (!g.includes('debugSymbolLevel')) g = g.replace(/release\s*\{/, "release {\n            ndk { debugSymbolLevel 'SYMBOL_TABLE' }");
   fs.writeFileSync(bg, g);
   console.log(`Manifest patched, version ${cfg.versionName} (${cfg.versionCode})`);
 }
