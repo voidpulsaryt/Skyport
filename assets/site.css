@@ -160,3 +160,70 @@ footer .brand{color:#fff;margin-bottom:10px}
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:18px 0}
 .dl a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-weight:800;font-size:14px}
 .dl a img{aspect-ratio:16/9;object-fit:cover;width:100%}.dl a span{display:block;padding:10px 12px}
+
+/* ===== 2.8 rebrand: airport wayfinding signage ===== */
+:root{--blue:#111214;--blue2:#000;--navy:#111214;--ink:#16171a;--muted:#5b5f67;--sun:#ffc72c;--sun2:#f5b400;--sky:#f4f3ee;--line:#e2e0d8;--r:10px;--shadow:0 14px 34px rgba(0,0,0,.16)}
+body{background:#fbfaf6}
+h1,h2,h3{font-family:Overpass,system-ui,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.01em;line-height:1.02}
+h1{font-size:clamp(40px,6vw,74px)}h2{font-size:clamp(30px,4vw,46px)}
+.eyebrow{color:#16171a;background:var(--sun);padding:4px 10px 2px;border-radius:3px;font-size:12px}
+a{color:#16171a}
+.nav{background:#111214;border-bottom:4px solid var(--sun)}
+.nav .wrap{height:64px}
+.brand{color:#fff;font-family:Overpass,system-ui;font-weight:900;text-transform:uppercase;letter-spacing:.04em;font-size:19px}
+.brand img{border-radius:9px;box-shadow:none}
+.nav nav a{color:#f3f2ec;text-transform:uppercase;letter-spacing:.04em;font-size:13px}
+.nav nav a:hover{background:#2a2c31}
+.menu{background:var(--sun);color:#111}
+@media (max-width:900px){.nav nav{background:#111214;top:64px;border-bottom:4px solid var(--sun)}}
+.btn{border-radius:6px;text-transform:uppercase;letter-spacing:.04em}
+.btn.sun{background:var(--sun);color:#111214;box-shadow:0 5px 0 #a87b00,0 12px 24px rgba(0,0,0,.25)}
+.btn.sun:active{box-shadow:0 2px 0 #a87b00}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px var(--sun)}
+.btn.dark{background:#111214;color:var(--sun)}
+.hero{background:radial-gradient(900px 480px at 75% 20%,#2c2f35 0%,transparent 70%),#111214;padding-top:64px}
+.hero::before{background:none;animation:none}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;background:repeating-linear-gradient(135deg,#111214 0 18px,var(--sun) 18px 36px)}
+.hero h1{text-shadow:none}
+.hero h1 em{color:var(--sun)}
+.hero .lead{color:#d7d6cf}
+.hero .wordmark{width:min(420px,90%);margin:0 0 22px;border-radius:12px}
+@media (max-width:900px){.hero .wordmark{margin:0 auto 18px}}
+.hero .wave{display:none}
+.shot3d{padding-bottom:84px}
+.shot3d .frame{border-radius:10px;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 6px var(--sun)}
+.badge{border-radius:4px;text-transform:uppercase;letter-spacing:.03em;font-size:13px}
+.b1{background:#111214;color:#7ee2a4;border:2px solid var(--sun)}.b2{background:var(--sun);color:#111214}.b3{background:#fff;color:#111214}
+.soon b{border-radius:3px;background:#2a2c31}
+.stats{margin-top:34px}
+.stat{border-radius:8px;background:#111214;color:#fff;border-top:6px solid var(--sun)}
+.stat b{font-family:Overpass;font-weight:900;color:var(--sun);font-size:38px}
+.stat span{color:#d7d6cf;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.pic,.card,.video{border-radius:10px}
+.pic{box-shadow:0 0 0 4px #111214,var(--shadow)}
+.ticks li::before{border-radius:3px}
+.band{background:#111214}
+.band .eyebrow{color:#111214}
+.sky{background:#f1efe7}
+.newtag{background:var(--sun);color:#111214;border-radius:3px}
+.newlist div{border-radius:8px;border-left:6px solid var(--sun)}
+.faq details{border-radius:8px}
+.faq summary::after{color:#111214}
+.community{background:#111214;border-radius:12px;border-top:8px solid var(--sun)}
+.community .btn{background:var(--sun);color:#111214}
+.gallery a{border-radius:8px}
+.video button{background:var(--sun);border-radius:12px}
+footer{background:#111214;border-top:8px solid var(--sun)}
+.pagehead{background:#111214!important;color:#fff}
+.pagehead h1{color:#fff}
+/* hub airport cards */
+.hubs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:34px;text-align:left}
+.hub{background:#1b1d21;border-radius:10px;overflow:hidden;border-top:8px solid var(--hc)}
+.hub img{aspect-ratio:16/9;object-fit:cover;width:100%}
+.hub .in{padding:18px 20px 22px}
+.hub h3{color:#fff;font-size:22px;margin-bottom:8px}
+.hub .code{display:inline-block;background:var(--sun);color:#111214;font-weight:900;border-radius:3px;padding:2px 8px 0;font-size:13px;margin-bottom:10px}
+.hub ul{list-style:none;padding:0;margin:0;color:#d7d6cf;font-weight:700;font-size:15px}
+.hub li{padding:4px 0;border-top:1px solid #2c2f35}
+.hub li b{color:var(--sun)}
+@media (max-width:900px){.hubs{grid-template-columns:1fr}}
