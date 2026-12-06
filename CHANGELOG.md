@@ -1,5 +1,25 @@
 # Skyport Tycoon changelog
 
+## 2.8.0 (December 2026)
+
+### New
+- **Hub airports.** Once Skyport reaches the Intercontinental class, open a network of three bigger airports, each with its own cash:
+  - **Bayview International:** 2 runways, 2 concourses, 12 gates, and a container port.
+  - **Grand Continental:** 3 runways, 3 concourses, 24 gates.
+  - **Skyport Global Megahub:** 4 runways, 4 concourses, 40 gates.
+  Open runways and concourses, add gates one by one, unlock aircraft classes and level up approach control, ground crews, fares and shops. Finishing an airport pays 150 to 400 gems, opens the next one and adds +25% to Skyport's income for good.
+- **Busy hub traffic.** One-way taxi loops, runway crossings with hold-short, departures queueing at the runway, rush hours that double arrivals, the odd small prop or business jet, and cargo freighters with their own liveries and loaders.
+- **Hub cities.** Each hub has a city district with hotels, offices and shops, traffic on the boulevard, an airport fire station, and construction crews on the next concourse or runway you can build.
+- **Hub milestones.** Earn gems for flights handled at each hub, from 25 to 25,000 flights.
+- **New fire station at Skyport**, and a rebuilt Metro city with real buildings, landmarks at the stations and boats on the river.
+
+### Changed
+- **All-new look.** Airport-signage style: an overhead sign bar with split-flap counters, a signpost menu down the left, a flip-board departures board, and panels that slide in from the right.
+- **New logo and app icon.**
+
+### Fixed
+- The app icon on newer Android phones showed the default placeholder. It now shows the Skyport Tycoon icon on every launcher shape.
+
 ## 2.7.0 (December 2026)
 
 ### New

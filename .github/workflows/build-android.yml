@@ -37,7 +37,7 @@ jobs:
         run: |
           node scripts/configure-android.mjs pre
           npx cap add android
-          npx @capacitor/assets generate --android --iconBackgroundColor '#0b2a96' --iconBackgroundColorDark '#0b2a96' --splashBackgroundColor '#0b2a96' --splashBackgroundColorDark '#0b2a96'
+          npx @capacitor/assets generate --android --iconBackgroundColor '#ffc72c' --iconBackgroundColorDark '#ffc72c' --splashBackgroundColor '#111214' --splashBackgroundColorDark '#111214'
           npx cap sync android
           node scripts/configure-android.mjs post
           chmod +x android/gradlew

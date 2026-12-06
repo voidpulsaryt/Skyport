@@ -37,7 +37,7 @@ jobs:
         run: |
           node scripts/configure-ios.mjs pre
           npx cap add ios --packagemanager SPM
-          npx @capacitor/assets generate --ios --iconBackgroundColor '#0b2a96' --splashBackgroundColor '#0b2a96' --splashBackgroundColorDark '#0b2a96'
+          npx @capacitor/assets generate --ios --iconBackgroundColor '#ffc72c' --splashBackgroundColor '#111214' --splashBackgroundColorDark '#111214'
           npx cap sync ios
           IOS_BUILD_NUMBER=$((100 + ${{ github.run_number }})) node scripts/configure-ios.mjs post
 
