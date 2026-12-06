@@ -35,6 +35,8 @@ if (stage === 'post') {
   // bundle native debug symbols (from the ads and billing libraries) into the release .aab,
   // so Play Console can show readable native crash reports without a manual upload
   if (!g.includes('debugSymbolLevel')) g = g.replace(/release\s*\{/, "release {\n            ndk { debugSymbolLevel 'SYMBOL_TABLE' }");
+  // the NDK is needed to extract those symbols (installed by the workflow)
+  if (!g.includes('ndkVersion')) g = g.replace(/android\s*\{/, "android {\n    ndkVersion '27.0.12077973'");
   fs.writeFileSync(bg, g);
   console.log(`Manifest patched, version ${cfg.versionName} (${cfg.versionCode})`);
 }
