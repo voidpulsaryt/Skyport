@@ -18,7 +18,7 @@
 - **Also:** first steps for new players, a logbook of airlines and aircraft, a daily gift streak, an airport report, battery saver and interface size settings.
 
 ### Changed
-- **Fresh start.** Because Skyport was rebuilt, everyone starts a new airport in 2.9. Skypass, the starter pack and settings carry over, plus 100 gems as a thank-you.
+- **Fresh start.** Because Skyport was rebuilt, everyone starts a new airport in 2.9. The Airline Pass, the Starter Pack and settings carry over, plus 100 gems as a thank-you.
 
 ## 2.8.0 (December 2026)
 
