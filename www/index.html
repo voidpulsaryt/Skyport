@@ -626,7 +626,7 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
     <button id="playBtn" class="btn sig" hidden>Play</button>
     <div class="hint" id="introHint" hidden>Tap anywhere to start</div>
   </div>
-  <small class="ver">Version 2.9.4, Underline Studio</small>
+  <small class="ver">Version 2.9.5, Underline Studio</small>
 </div>
 <script>
 (()=>{
@@ -634,7 +634,19 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
 // ================= ERRORS AND DEBUG =================
 // Errors: caught everywhere, logged, the save is protected and the player gets a calm banner with a report code.
 // Debug: Settings, tap the version line 7 times. FPS overlay, device and WebView info, counts, error log, report.
-const APPV='2.9.4';
+const APPV='2.9.5';
+// ---------- graphics quality: Auto lowers the resolution on phones that struggle ----------
+const QSTEPS=[1,.8,.65,.5],Q={win:0,fr:0,slow:0,fast:0,told:false};
+function qMul(){return S.qual==='low'?.55:S.qual==='high'?1:QSTEPS[Math.min(QSTEPS.length-1,S.qStep||0)]}
+function rdpr(max){const b=Math.min(max,devicePixelRatio||1);return Math.max(Math.min(b,1),b*qMul())}
+function qApply(){try{resize()}catch(e){}for(const o of [MET,HUB,SPC,WM,MG])if(o)o.w=0}
+function qStep(dt){if(S.qual&&S.qual!=='auto')return;if(S.eco||document.hidden||S.stats.played<6)return;
+  Q.win+=dt;Q.fr++;if(Q.win<4)return;const fps=Q.fr/Q.win;Q.win=0;Q.fr=0;
+  if(fps<40){Q.slow++;Q.fast=0}else if(fps>57){Q.fast++;Q.slow=0}else{Q.slow=0;Q.fast=0}
+  const st=S.qStep||0;
+  if(Q.slow>=2&&st<QSTEPS.length-1){S.qStep=st+1;Q.slow=0;qApply();dbgLog('info',`Graphics lowered to ${Math.round(QSTEPS[S.qStep]*100)}% (${Math.round(fps)} fps)`);if(!Q.told){Q.told=true;toast('Graphics adjusted for smoother play. Change it in Settings')}}
+  else if(Q.fast>=15&&st>0){S.qStep=st-1;Q.fast=0;qApply();dbgLog('info',`Graphics raised to ${Math.round(QSTEPS[S.qStep]*100)}%`)}}
+
 const DBG={log:[],errs:[],fps:0,ms:0,fc:0,ft:0,acc:0,burst:[],bannerT:0,on:false,overlay:false,taps:0,tapT:0};
 try{DBG.on=localStorage.getItem('skyport-debug')==='1';DBG.overlay=DBG.on&&localStorage.getItem('skyport-fps')==='1';DBG.errs=JSON.parse(localStorage.getItem('skyport-errors')||'[]')}catch(e){}
 function dbgLog(level,msg){DBG.log.push({t:Date.now(),l:level,m:String(msg).slice(0,400)});if(DBG.log.length>200)DBG.log.splice(0,DBG.log.length-200)}
@@ -682,7 +694,7 @@ function openDebug(){panel=null;const r=reportData(),sv=(()=>{try{return (localS
   ${cnt('Game',()=>`${APPV}${DESK?' Steam':native()?' Android app':' browser'}`)}
   ${cnt('WebView / Chrome',()=>r.wv?`${r.wv}${r.wv<100?' (old: update Android System WebView)':''}`:'not Chrome')}
   ${cnt('Screen',()=>`${innerWidth} × ${innerHeight} at ${devicePixelRatio}x`)}
-  ${cnt('Settings',()=>`battery saver ${S.eco?'on':'off'}, interface ${({s:'small',l:'large'})[S.uisz]||'normal'}`)}
+  ${cnt('Settings',()=>`battery saver ${S.eco?'on':'off'}, interface ${({s:'small',l:'large'})[S.uisz]||'normal'}, graphics ${S.qual||'auto'} ${Math.round(qMul()*100)}%`)}
   <h5>Performance</h5>
   ${cnt('Frame rate',()=>`${Math.round(DBG.fps)} fps, ${DBG.ms.toFixed(1)} ms a frame`)}
   ${cnt('Skyport',()=>`${planes.length} planes, ${veh.length} vehicles, ${peds.length} people, ${helis.length} helicopters, ${TWR.stack.length} holding`)}
@@ -2058,7 +2070,7 @@ function carDraw(c,L,Wd,col,o){o=o||{};const hl=L/2,hw=Wd/2;
 
 /* ---------- rendering ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,cw=0,ch=0,sc=1,ox=0,oy=0;
-function resize(){const r={width:cv.clientWidth,height:cv.clientHeight};if(!r.width)return;dpr=Math.min(S.eco?1.25:2.5,window.devicePixelRatio||1);cw=r.width;ch=r.height;applyTilt();
+function resize(){const r={width:cv.clientWidth,height:cv.clientHeight};if(!r.width)return;dpr=rdpr(S.eco?1.25:2.5);cw=r.width;ch=r.height;applyTilt();
   cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr);
   // Fill the screen width; on short screens the map scrolls up and down instead of shrinking.
   const prev=sc;s0=Math.max(cw/W,(ch-PADT()-PADB())/H);sc=s0*zoom;
@@ -2572,7 +2584,7 @@ function mBg(){const cv=document.createElement('canvas');cv.width=W*2;cv.height=
   c.fillStyle='#cfd6dd';rr(c,1395,60,190,110,8);c.fill();c.fillStyle='#4a5364';c.fillRect(1405,78,170,16);c.fillStyle='#fff';for(let x=1410;x<1570;x+=14)c.fillRect(x,85,8,2);
   c.fillStyle='#e9eef3';rr(c,1430,112,120,30,4);c.fill();c.fillStyle='#14213d';c.font=F(900,10);c.textAlign='center';c.fillText('SKYPORT',1490,131);
   return cv}
-function mResize(){const cv=MET.cv,r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===MET.w&&r.height===MET.h&&MET.d===d)return;MET.w=r.width;MET.h=r.height;MET.d=d;cv.width=r.width*d;cv.height=r.height*d;
+function mResize(){const cv=MET.cv,r=cv.getBoundingClientRect(),d=rdpr(2);if(r.width===MET.w&&r.height===MET.h&&MET.d===d)return;MET.w=r.width;MET.h=r.height;MET.d=d;cv.width=r.width*d;cv.height=r.height*d;
   MET.fit=Math.min((r.width-20)/W,(r.height-58-14)/H);if(!MET.z)MET.z=Math.max(1,Math.min(2.2,(r.width-20)/W/MET.fit));if(MET.cx==null){MET.cx=W/2;MET.cy=H/2}mCam()}
 function mCam(){const top=58,bot=14,w=MET.w,h=MET.h;MET.z=Math.max(1,Math.min(3.2,MET.z));const s=MET.fit*MET.z;MET.s=s;
   const vw=w/s,vh=(h-top-bot)/s;MET.cx=vw>=W?W/2:Math.max(vw/2-10,Math.min(W-vw/2+10,MET.cx));MET.cy=vh>=H?H/2:Math.max(vh/2-10,Math.min(H-vh/2+10,MET.cy));
@@ -2774,7 +2786,7 @@ function spBg(){const K=Math.min(1.4,Math.sqrt(4.2e6/(SW*SH))*1.1),cv=document.c
   if(carsReady)for(let k=0;k<22;k++){if(R()<.35)continue;const top=k<11,j=top?k:k-11,x=271.5+j*23,y=top?851:909;c.save();c.translate(x,y);c.rotate(top?0:Math.PI);sprite(c,PARKSPR[(k*5)%PARKSPR.length],19);c.restore()}
   if(SEA==='xmas')snowify(cv);
   return cv}
-function sResize(){const cv=SPC.cv,r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width===SPC.w&&r.height===SPC.h&&SPC.d===d)return;SPC.w=r.width;SPC.h=r.height;SPC.d=d;cv.width=r.width*d;cv.height=r.height*d;SPC.top=r.height<=500?48:60;
+function sResize(){const cv=SPC.cv,r=cv.getBoundingClientRect(),d=rdpr(2);if(r.width===SPC.w&&r.height===SPC.h&&SPC.d===d)return;SPC.w=r.width;SPC.h=r.height;SPC.d=d;cv.width=r.width*d;cv.height=r.height*d;SPC.top=r.height<=500?48:60;
   SPC.fit=Math.min((r.width-16)/SW,(r.height-SPC.top-10)/SH);if(!SPC.z)SPC.z=Math.max(1,Math.min(2.4,r.width/SW/SPC.fit));if(SPC.cx==null){SPC.cx=SW*.55;SPC.cy=SH*.5}sCam()}
 function sCam(){SPC.z=Math.max(1,Math.min(4,SPC.z));const s=SPC.fit*SPC.z;SPC.s=s;const vw=SPC.w/s,vh=(SPC.h-SPC.top-10)/s;
   SPC.cx=vw>=SW?SW/2:Math.max(vw/2,Math.min(SW-vw/2,SPC.cx));SPC.cy=vh>=SH?SH/2:Math.max(vh/2,Math.min(SH-vh/2,SPC.cy));SPC.ox=SPC.w/2-SPC.cx*s;SPC.oy=SPC.top+(SPC.h-SPC.top-10)/2-SPC.cy*s}
@@ -3285,7 +3297,7 @@ function hCity(c,h,G,WW,st){const AH=G.AH,HH=G.HH,R1=mRnd(99+h.f),harb=h.k==='gc
   aSpr(c,'crane2',harb+(WW-harb)*.28,qy-2,74);aSpr(c,'crane1',harb+(WW-harb)*.55,qy-2,46);aSpr(c,'craneY',harb+(WW-harb)*.8,qy-4,62);
   aSpr(c,'ship4',harb+(WW-harb)*.36,qy+56,190);aSpr(c,'ship3',harb+(WW-harb)*.7,qy+120,170);aSpr(c,'tug1',harb+(WW-harb)*.12,qy+130,46);aSpr(c,'yacht1',harb+(WW-harb)*.48,HH-16,52);aSpr(c,'sail',harb+(WW-harb)*.22,HH-20,30);
   c.fillStyle='#8f8a7d';c.beginPath();c.ellipse(WW-46,HH-18,30,12,0,0,7);c.fill();aSpr(c,'lhBig',WW-46,HH-14,34)}
-function hResize(){const cv=HUB.cv,r=cv.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===HUB.w&&r.height===HUB.h&&HUB.d===d)return;HUB_TOP=r.height<=500?48:60;HUB.w=r.width;HUB.h=r.height;HUB.d=d;cv.width=r.width*d;cv.height=r.height*d;hFit()}
+function hResize(){const cv=HUB.cv,r=cv.getBoundingClientRect(),d=rdpr(2);if(r.width===HUB.w&&r.height===HUB.h&&HUB.d===d)return;HUB_TOP=r.height<=500?48:60;HUB.w=r.width;HUB.h=r.height;HUB.d=d;cv.width=r.width*d;cv.height=r.height*d;hFit()}
 function hFit(){const h=HUBS.find(x=>x.k===HUB.k);if(!h||!HUB.w)return;const G=hGeo(h);HUB.fit=Math.min((HUB.w-16)/G.WW,(HUB.h-HUB_TOP-HUB_BOT)/G.HH);if(!HUB.z)HUB.z=Math.max(1,Math.min(2.6,(HUB.h-HUB_TOP-HUB_BOT)/G.AH/HUB.fit*.98));if(HUB.cx==null){HUB.cx=G.WW*.42;HUB.cy=G.AH/2}hCam()}
 let HUB_TOP=60,HUB_BOT=12;
 function hCam(){const h=HUBS.find(x=>x.k===HUB.k);if(!h)return;const G=hGeo(h);HUB.z=Math.max(1,Math.min(4,HUB.z));const s=HUB.fit*HUB.z;HUB.s=s;const vw=HUB.w/s,vh=(HUB.h-HUB_TOP-HUB_BOT)/s;
@@ -3639,7 +3651,7 @@ function mgOpen(){const a=EMG.alert;if(!a)return;EMG.alert=null;$('#emgBtn').hid
   if(MG.type==='wind'){s.x=0;s.vx=0;s.err=0;s.n=0;s.g=0;s.rain=[];for(let i=0;i<70;i++)s.rain.push({x:Math.random(),y:Math.random(),l:.6+Math.random()*.8})}
   $('#mgTitle').textContent=EMG_T[MG.type].t;$('#mgTip').textContent={fire:'Tap the flames to spray foam on them. Don\'t let the fire take hold!',debris:'Tap every piece of debris and scare the birds off before the plane lands.',wind:'Hold your finger left or right of the plane to steer it onto the runway centre line.'}[MG.type];
   sfx('open')}
-function mgSize(){const cv=MG.cv,w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(w!==MG.w||h!==MG.h||d!==MG.d){MG.w=w;MG.h=h;MG.d=d;cv.width=w*d;cv.height=h*d}}
+function mgSize(){const cv=MG.cv,w=cv.clientWidth,h=cv.clientHeight,d=rdpr(2);if(w!==MG.w||h!==MG.h||d!==MG.d){MG.w=w;MG.h=h;MG.d=d;cv.width=w*d;cv.height=h*d}}
 function mgPlaneGeom(){const k=Math.min(MG.w*.78/84,(MG.h-150)*.95/88);return{k,cx:MG.w/2,cy:MG.h/2+28}}
 const FIRE_PTS=[[22,0],[8,0],[-8,0],[-24,0],[30,0],[2,-17],[2,17],[-6,-29],[-6,29],[14,-8],[14,8],[-14,-12],[-14,12]];
 function mgHit(x,y){const t=MG.t;MG.combo=t-MG.lastHit<.9?MG.combo+1:1;MG.lastHit=t;const w=MG.combo>=5?'Perfect!':MG.combo>=3?`Combo ×${MG.combo}`:MG.combo===2?'Nice!':'';if(w)MG.pop.push({x,y:y-30,t:0,txt:w,c:MG.combo>=5?'#7dffb0':'#ffd451'});buzz(6)}
@@ -3830,7 +3842,7 @@ function wNodeState(n){if(n.type==='sky')return{open:true,inc:C.total,label:`${T
   const i=HUBS.findIndex(h=>h.k===n.k),h=HUBS[i],st=S.hubs&&S.hubs[h.k]?hState(h):null,open=hubOpenAt(i);
   if(!st)return{open,inc:0,label:open?'Ready to build':i===0?'Needs Intercontinental class':`Finish ${HUBS[i-1].sh} first`,locked:!open};
   const tot=nRw(h)+h.T+2*h.g*h.T+4,have=st.rw+st.tm+hG(st)+st.routes;return{open:true,inc:st.ema||hEst(h,st).tot,cash:st.cash,label:st.done?'Complete':`${Math.round(have/tot*100)}% built`,pct:have/tot,done:st.done}}
-function wResize(){const r=WM.cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(r.width===WM.w&&r.height===WM.h&&d===WM.d)return;WM.w=r.width;WM.h=r.height;WM.d=d;WM.cv.width=r.width*d;WM.cv.height=r.height*d;
+function wResize(){const r=WM.cv.getBoundingClientRect(),d=rdpr(2);if(r.width===WM.w&&r.height===WM.h&&d===WM.d)return;WM.w=r.width;WM.h=r.height;WM.d=d;WM.cv.width=r.width*d;WM.cv.height=r.height*d;
   const top=r.height<=500?46:60;WM.s=Math.min(r.width/WMW,(r.height-top)/WMH);WM.ox=(r.width-WMW*WM.s)/2;WM.oy=top+(r.height-top-WMH*WM.s)/2;WM.bg=null}
 function wArc(a,b){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy);return{a,b,cx:mx-dy/L*L*.18,cy:my+dx/L*L*.18}}
 const wPt=(A,t)=>({x:(1-t)*(1-t)*A.a.x+2*(1-t)*t*A.cx+t*t*A.b.x,y:(1-t)*(1-t)*A.a.y+2*(1-t)*t*A.cy+t*t*A.b.y});
@@ -3908,7 +3920,7 @@ const ACH=[
   {k:'mb',n:'Full Service',d:'Open all 3 hangar bays at a hub',v:()=>hubAll(st=>(st.hb||0)>=3)?1:0,g:1,r:15,i:'hangar'},
   {k:'ls',n:'Stay and Park',d:'Open a car park and a hotel at a hub',v:()=>hubAll(st=>st.pks&&st.htr)?1:0,g:1,r:15,i:'hotel'}];
 ACH.push({k:'tw1',n:'Tower Voice',d:'Clear 100 flights from the tower',v:()=>S.clr||0,g:100,r:15,i:'tower'},{k:'tw2',n:'In the Zone',d:'Reach a tower streak of 10',v:()=>S.bestStreak||0,g:10,r:20,i:'bolt'},
-  {k:'al1',n:'Preferred Partner',d:'Reach loyalty level 5 with an airline',v:()=>Math.max(...AIRLINES.map((a,i)=>alLvl(i))),g:5,r:20,i:'plane'},{k:'cg1',n:'Freight Forwarder',d:'Handle 50 cargo flights at Skyport',v:()=>S.cgN||0,g:50,r:20,i:'case'},{k:'hl1',n:'Rotor Club',d:'Tip 25 helicopter crews',v:()=>S.heliN||0,g:25,r:15,i:'star'},{k:'ml1',n:'Government Contract',d:'Handle 20 military flights',v:()=>S.milN||0,g:20,r:20,i:'plane'},{k:'pr1',n:'Lifesaver',d:'Clear 10 priority flights in time',v:()=>S.prioN||0,g:10,r:20,i:'bolt'},{k:'lg1',n:'Plane Spotter',d:'Log 20 airline and class pairs',v:()=>Object.keys(S.log||{}).length,g:20,r:15,i:'plane'},{k:'ct1',n:'Deal Maker',d:'Complete 10 airline contracts',v:()=>S.ctrDone||0,g:10,r:25,i:'ticket'});
+  {k:'al1',n:'Preferred Partner',d:'Reach loyalty level 5 with an airline',v:()=>Math.max(...AIRLINES.map((a,i)=>alLvl(i))),g:5,r:20,i:'plane'},{k:'cg1',n:'Freight Forwarder',d:'Handle 50 cargo flights at Skyport',v:()=>S.cgN||0,g:50,r:20,i:'case'},{k:'sp1',n:'Liftoff',d:'Launch your first rocket',v:()=>S.space?S.space.launches:0,g:1,r:10,i:'rocket'},{k:'sp2',n:'Launch Director',d:'Make 25 perfect launches',v:()=>S.space?S.space.perfect||0:0,g:25,r:25,i:'rocket'},{k:'sp3',n:'Red Planet',d:'Unlock the Mars rover mission',v:()=>S.space?S.space.mis:0,g:5,r:50,i:'rocket'},{k:'hl1',n:'Rotor Club',d:'Tip 25 helicopter crews',v:()=>S.heliN||0,g:25,r:15,i:'star'},{k:'ml1',n:'Government Contract',d:'Handle 20 military flights',v:()=>S.milN||0,g:20,r:20,i:'plane'},{k:'pr1',n:'Lifesaver',d:'Clear 10 priority flights in time',v:()=>S.prioN||0,g:10,r:20,i:'bolt'},{k:'lg1',n:'Plane Spotter',d:'Log 20 airline and class pairs',v:()=>Object.keys(S.log||{}).length,g:20,r:15,i:'plane'},{k:'ct1',n:'Deal Maker',d:'Complete 10 airline contracts',v:()=>S.ctrDone||0,g:10,r:25,i:'ticket'});
 const achDone=a=>!!(S.ach&&S.ach[a.k]),achOk=a=>!achDone(a)&&a.v()>=a.g,achReady=()=>ACH.some(achOk);
 const achSig=()=>ACH.map(a=>achDone(a)?2:achOk(a)?1:0).join('');
 function achHTML(){const n=ACH.filter(achDone).length;
@@ -4208,6 +4220,7 @@ function openSettings(){panel=null;const v=k=>Math.round(S[k]*100);modal(`<div c
   <h5>Game</h5>
   <div class="tog">Battery saver <small style="opacity:.6">(30 fps, lower detail)</small><button class="sw ${S.eco?'on':''}" data-tg="eco" aria-label="Battery saver"></button></div>
   <div class="tog">Interface size<select class="sel" data-uisz aria-label="Interface size"><option value="s" ${S.uisz==='s'?'selected':''}>Small</option><option value="m" ${!S.uisz||S.uisz==='m'?'selected':''}>Normal</option><option value="l" ${S.uisz==='l'?'selected':''}>Large</option></select></div>
+  <div class="tog">Graphics<select class="sel" data-qual aria-label="Graphics quality"><option value="auto" ${!S.qual||S.qual==='auto'?'selected':''}>Auto${(S.qStep||0)>0?` (${Math.round(QSTEPS[S.qStep]*100)}%)`:''}</option><option value="high" ${S.qual==='high'?'selected':''}>High</option><option value="low" ${S.qual==='low'?'selected':''}>Low (smoother)</option></select></div>
   <div class="tog">Day, night and rain<button class="sw ${S.dn?'on':''}" data-tg="dn" aria-label="Day, night and rain"></button></div>
   <div class="tog">Vibration<button class="sw ${S.vib?'on':''}" data-tg="vib" aria-label="Vibration"></button></div>
   <div class="tog">Reward pop-ups<button class="sw ${S.nAlert!==false?'on':''}" data-tg="nAlert" aria-label="Reward pop-ups"></button></div>
@@ -4271,7 +4284,7 @@ $('#modal').addEventListener('click',e=>{
 });
 $('#modal').addEventListener('input',e=>{const r=e.target.closest('[data-vol]');if(!r)return;const k=r.dataset.vol;S[k]=r.value/100;r.nextElementSibling.textContent=r.value+'%';
   if(k==='musVol'){if(S.musVol>0){musicStart();if(MUS.gain&&AC)MUS.gain.gain.setTargetAtTime(.85*S.musVol,AC.currentTime,.08)}else musicStop()}save();hudIcons()});
-$('#modal').addEventListener('change',e=>{if(e.target.dataset&&'uisz' in e.target.dataset){S.uisz=e.target.value;uiSize();save();return}if(e.target.dataset&&'track' in e.target.dataset){S.track=e.target.value;save();if(MUS.timer)musicNudge();else musicStart();const k=pickTrack();toast(`Now playing: ${TRACKS[k].n}`);return}if(e.target.dataset&&e.target.dataset.vol==='sfxVol'){audio();sfx('buy')}});
+$('#modal').addEventListener('change',e=>{if(e.target.dataset&&'uisz' in e.target.dataset){S.uisz=e.target.value;uiSize();save();return}if(e.target.dataset&&'qual' in e.target.dataset){S.qual=e.target.value;if(S.qual==='auto')S.qStep=0;qApply();save();return}if(e.target.dataset&&'track' in e.target.dataset){S.track=e.target.value;save();if(MUS.timer)musicNudge();else musicStart();const k=pickTrack();toast(`Now playing: ${TRACKS[k].n}`);return}if(e.target.dataset&&e.target.dataset.vol==='sfxVol'){audio();sfx('buy')}});
 $('#musBtn').addEventListener('click',()=>{S.musVol=S.musVol>0?0:.6;if(S.musVol>0){S.mute=false;musicStart()}else musicStop();save();hudIcons()});
 $('#sfxBtn').addEventListener('click',()=>{S.sfxVol=S.sfxVol>0?0:.8;if(S.sfxVol>0){S.mute=false;audio();sfx('tap')}save();hudIcons()});
 
@@ -4657,7 +4670,7 @@ function inFeatFx(c,L){const th=L.th,f=th.feat,x0=716,x1=1044,y0=318,y1=438,cx=(
 }
 // moving parts of the terminal and everything with height, sorted back to front with the people
 function drawInside(){
-  const c=INS.c,cv=INS.cv;if(!c)return;const L=inEnsure(),th=L.th,w=cv.clientWidth,hh=cv.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
+  const c=INS.c,cv=INS.cv;if(!c)return;const L=inEnsure(),th=L.th,w=cv.clientWidth,hh=cv.clientHeight,dpr=rdpr(3);
   if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(hh*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr)}
   const top=hh<500?44:56,base=Math.min(w/IW,(hh-top-6)/IH),z=INS.z||1,sc=base*z,vw=w/sc,vh=(hh-top)/sc;
   let cx=INS.cx??IW/2,cy=INS.cy??IH/2;const hx2=Math.min(vw/2,IW/2),hy2=Math.min(vh/2,IH/2);cx=Math.max(hx2,Math.min(IW-hx2,cx));cy=Math.max(hy2,Math.min(IH-hy2,cy));
@@ -4756,7 +4769,7 @@ function loop(now){
   uiT+=dt;saveT+=dt;
   if(uiT>.2){uiT=0;C=calc();hud();mHud();hHud();spHud();document.body.classList.toggle('mopen',$('#modal').classList.contains('on'));hubDock();wHud();updCard();if((skyT-=1)<=0){skyT=10;skyBg()}if(Math.random()<.1)ambLevel();renderPanel(false);updInsideHud();nbTick();fsTick();steamTick(.2)}
   if(saveT>5){saveT=0;save()}
-  dbgFrame(dt);
+  dbgFrame(dt);qStep(dt);
   }catch(err){reportErr(err,'loop:'+scrName())}
   requestAnimationFrame(loop);
 }

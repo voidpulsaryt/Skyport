@@ -1,5 +1,11 @@
 # Skyport Tycoon changelog
 
+## 2.9.5 (December 2026)
+
+### New
+- **Graphics setting.** Auto, High or Low. On Auto the game lowers its drawing resolution step by step if a phone can't keep up, and raises it again when it can, so older phones play more smoothly.
+- **Space Center trophies.** Liftoff (first launch), Launch Director (25 perfect launches) and Red Planet (unlock the Mars rover mission).
+
 ## 2.9.4 (December 2026)
 
 ### New
