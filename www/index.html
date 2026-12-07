@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Skyport Tycoon</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Overpass:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Overpass';src:url(fonts/Overpass.ttf) format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Lilita One';src:url(fonts/LilitaOne-Regular.ttf) format('truetype');font-display:swap}
+</style>
 <style>
 :root{
   --bg:#2e5d33;--ink:#ffffff;--muted:#a9b8d6;--panel:#1b2a45;--card:#24375a;--card2:#2c4370;--line:#38507e;
@@ -4926,5 +4927,6 @@ $('#intro').addEventListener('click',()=>{if($('#playBtn').hidden)return;audio()
 })();
 
 </script>
+<script src="skyport-native.js"></script>
 </body>
 </html>

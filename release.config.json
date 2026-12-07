@@ -1,8 +1,8 @@
 {
   "appId": "app.skyport.tycoon",
   "appName": "Skyport Tycoon",
-  "versionCode": 27,
-  "versionName": "2.9.1",
+  "versionCode": 28,
+  "versionName": "2.9.2",
   "admobAppId": "ca-app-pub-4211552204137638~2946894746",
   "ios": {
     "bundleId": "app.skyport.tycoon",

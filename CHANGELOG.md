@@ -1,5 +1,12 @@
 # Skyport Tycoon changelog
 
+## 2.9.2 (December 2026)
+
+### Fixed
+- **Ads and purchases work again.** 2.9.0 and 2.9.1 left out the link to the phone's ad and billing system, so ads showed a placeholder and purchases ran in preview mode.
+- **Full screen.** The game now hides the status and navigation bars (swipe from the edge to show them) and stays clear of camera cutouts, so nothing is covered by the home buttons.
+- **Fonts** load from the app again instead of the internet, so they show offline too.
+
 ## 2.9.1 (December 2026)
 
 ### Changed
