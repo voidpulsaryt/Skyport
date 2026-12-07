@@ -1,5 +1,10 @@
 # Skyport Tycoon changelog
 
+## 2.9.3 (December 2026)
+
+### Fixed
+- **Panels scroll on older phones.** On phones with an older Android System WebView (for example the OnePlus 5), the Upgrades, Staff and other side panels ran off the bottom of the screen and could not be scrolled.
+
 ## 2.9.2 (December 2026)
 
 ### Fixed

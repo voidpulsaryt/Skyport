@@ -121,7 +121,7 @@ body.photo .radio,body.photo .emg{display:none!important}
   body .nbpop .nbt b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);transform:translate(-50%,240px);max-width:min(64vw,560px);white-space:normal;text-align:center;line-height:1.25}
   body #toast.on,body.nbon #toast.on{transform:translate(-50%,0)}}
-body:has(#modal.on) .nbpop{display:none}
+body.mopen .nbpop{display:none}
 @media (max-width:1100px){.nbpop .nbi{width:30px;height:30px}.nbpop .nbgo{padding:6px 9px 4px;font-size:12px}
 }
 @media (max-height:500px){.sgo{padding:6px 10px 8px;gap:4px}.sgo .btn{min-width:150px;font-size:16px;padding:8px 12px}.swin{width:160px}}
@@ -382,7 +382,7 @@ body.photo .gantry{display:none}
 .mdock .db.c-yh{background:var(--sign)!important;color:var(--blk)!important}.mdock .db.c-yh .ico{color:var(--blk)}
 /* panels: a sheet that slides in from the right */
 .modal{background:rgba(0,0,0,.55)}
-.modal:has(.mbox.wide){place-items:stretch end;padding:0}
+.modal{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}.modal.mw{place-items:stretch end;padding:0}.mbox{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .mbox{background:var(--panel);border:2px solid #2a2d33;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.55)}
 .mbox.wide{max-width:min(760px,96vw);height:100%;max-height:none;border-radius:0;border-width:0 0 0 4px;border-color:var(--sign);animation:slide .22s ease-out}
 @keyframes slide{from{transform:translateX(40px);opacity:0}}
@@ -3683,8 +3683,8 @@ function mgEnd(stars){if(MG.done)return;MG.done=true;const hk=MG.hub,hh=hk&&HUBS
 
 /* ---------- dialogs ---------- */
 const mq=[];
-function modal(h,q,wide){const m=$('#modal');if(q&&m.classList.contains('on')){mq.push([h,wide]);return}$('#mbox').className='mbox'+(wide?' wide':'');$('#mbox').innerHTML=h;m.classList.add('on')}
-function closeModal(){panel=null;if(mq.length){const it=mq.shift(),[h,w]=Array.isArray(it)?it:[it,false];$('#mbox').className='mbox'+(w?' wide':'');$('#mbox').innerHTML=h;return}$('#modal').classList.remove('on')}
+function modal(h,q,wide){const m=$('#modal');if(q&&m.classList.contains('on')){mq.push([h,wide]);return}$('#mbox').className='mbox'+(wide?' wide':'');m.classList.toggle('mw',!!wide);$('#mbox').innerHTML=h;m.classList.add('on')}
+function closeModal(){panel=null;if(mq.length){const it=mq.shift(),[h,w]=Array.isArray(it)?it:[it,false];$('#mbox').className='mbox'+(w?' wide':'');$('#modal').classList.toggle('mw',!!w);$('#mbox').innerHTML=h;return}$('#modal').classList.remove('on')}
 let toastT=0;const TQ=[],NB={seen:new Set(),q:[],cur:null,t:0,dur:6,bulk:false,n:0};
 // toasts queue up so a burst of messages is readable instead of each one replacing the last
 function toast(t){if(NB.bulk)return;if(TQ[TQ.length-1]===t)return;TQ.push(t);if(TQ.length>3)TQ.splice(0,TQ.length-3);if(!toastT)toastNext()}
@@ -4663,7 +4663,7 @@ function loop(now){
   step(sdt);metroStep(sdt);hubStep(sdt);spStep(sdt);S.stats.played+=dt;
   camStep(dt);if(MG.open){mgStep(dt);mgDraw()}else if(INS.open){inStep(sdt);drawInside()}else if(WM.open)drawWorld();else if(SPC.open)drawSpace();else if(MET.open)drawMetro();else if(HUB.open)drawHub();else if(cw)draw();
   uiT+=dt;saveT+=dt;
-  if(uiT>.2){uiT=0;C=calc();hud();mHud();hHud();spHud();hubDock();wHud();updCard();if((skyT-=1)<=0){skyT=10;skyBg()}if(Math.random()<.1)ambLevel();renderPanel(false);updInsideHud();nbTick();fsTick();steamTick(.2)}
+  if(uiT>.2){uiT=0;C=calc();hud();mHud();hHud();spHud();document.body.classList.toggle('mopen',$('#modal').classList.contains('on'));hubDock();wHud();updCard();if((skyT-=1)<=0){skyT=10;skyBg()}if(Math.random()<.1)ambLevel();renderPanel(false);updInsideHud();nbTick();fsTick();steamTick(.2)}
   if(saveT>5){saveT=0;save()}
   requestAnimationFrame(loop);
 }
