@@ -1,5 +1,13 @@
 # Skyport Tycoon changelog
 
+## 2.9.4 (December 2026)
+
+### New
+- **Error protection.** If something goes wrong, the game keeps running, saves your airport and shows a short notice with a Report button. If errors keep repeating, a screen offers to restart the game.
+- **Report a problem.** Settings has a new button that makes a report code (game version, device, recent errors, nothing personal) to paste in our Discord.
+- **Debug tools.** Tap the version line in Settings 7 times: frame rate counter, device and WebView details, live counts, the error log and recent events.
+- **WebView check.** Phones with a very old Android System WebView get a one-time tip to update it.
+
 ## 2.9.3 (December 2026)
 
 ### Fixed

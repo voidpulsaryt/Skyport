@@ -112,6 +112,13 @@ body.photo .radio,body.photo .emg{display:none!important}
 /* panels and dialogs */
 .inside{position:fixed;inset:0;z-index:19;background:#0f1626;display:none}
 .inside.on{display:block}
+#errbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-160%);transition:transform .25s;z-index:70;display:flex;align-items:center;gap:8px;background:#2a1416;border:2px solid #e5484d;border-radius:10px;padding:6px 8px 6px 12px;color:#fff;font:800 13px Overpass,system-ui,sans-serif;max-width:calc(100vw - 24px)}
+#errbar.on{transform:translate(-50%,0)}#errbar button{border:0;border-radius:7px;padding:6px 10px 4px;font:900 12px Overpass,system-ui,sans-serif;background:#ffc72c;color:#14161b;cursor:pointer}#errbar button[data-e=x]{background:transparent;color:#fff}
+#crashbox{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(8,10,14,.92);padding:16px}#crashbox>div{max-width:440px;background:#1c1f26;border:2px solid #e5484d;border-radius:12px;padding:18px;color:#e7eefb;text-align:center}#crashbox h3{margin:0 0 8px;font:900 20px Overpass,system-ui,sans-serif}#crashbox small{opacity:.6}
+#fpsov{position:fixed;left:calc(env(safe-area-inset-left,0px) + 6px);bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:75;background:rgba(0,0,0,.7);color:#7dffb0;font:800 11px ui-monospace,monospace;padding:3px 6px;border-radius:5px;pointer-events:none}#fpsov.meh{color:#ffd451}#fpsov.bad{color:#ff6b6b}
+.dbg{text-align:left}.dbr{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}.dbr b{color:#9aa3b2;font-weight:800}.dbr span{text-align:right}
+.dbe{background:#2a1416;border-radius:8px;padding:8px;margin:6px 0;font-size:12px}.dbe b{display:block;color:#ffb4b4}.dbe pre,.dbl{white-space:pre-wrap;word-break:break-word;font:11px/1.35 ui-monospace,monospace;color:#c9d6f0;margin:4px 0 0;max-height:150px;overflow:auto}
+[data-vertap]{cursor:default;-webkit-user-select:none;user-select:none}
 /* phones: keep headers on one line, keep the inbox pop-up clear of the side menu and the tower board */
 .ihead h3,.ihead .hname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex-shrink:1}
 @media (max-width:900px){.lgw{display:none}.ichip.opt{display:none}#stars{display:none}}
@@ -619,10 +626,88 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
     <button id="playBtn" class="btn sig" hidden>Play</button>
     <div class="hint" id="introHint" hidden>Tap anywhere to start</div>
   </div>
-  <small class="ver">Version 2.8.0, Underline Studio</small>
+  <small class="ver">Version 2.9.4, Underline Studio</small>
 </div>
 <script>
 (()=>{
+
+// ================= ERRORS AND DEBUG =================
+// Errors: caught everywhere, logged, the save is protected and the player gets a calm banner with a report code.
+// Debug: Settings, tap the version line 7 times. FPS overlay, device and WebView info, counts, error log, report.
+const APPV='2.9.4';
+const DBG={log:[],errs:[],fps:0,ms:0,fc:0,ft:0,acc:0,burst:[],bannerT:0,on:false,overlay:false,taps:0,tapT:0};
+try{DBG.on=localStorage.getItem('skyport-debug')==='1';DBG.overlay=DBG.on&&localStorage.getItem('skyport-fps')==='1';DBG.errs=JSON.parse(localStorage.getItem('skyport-errors')||'[]')}catch(e){}
+function dbgLog(level,msg){DBG.log.push({t:Date.now(),l:level,m:String(msg).slice(0,400)});if(DBG.log.length>200)DBG.log.splice(0,DBG.log.length-200)}
+const _cw=console.warn.bind(console),_ce=console.error.bind(console);
+console.warn=(...a)=>{dbgLog('warn',a.join(' '));_cw(...a)};console.error=(...a)=>{dbgLog('error',a.join(' '));_ce(...a)};
+function wvVersion(){const m=/Chrome\/(\d+)/.exec(navigator.userAgent);return m?+m[1]:0}
+function scrName(){try{return MG.open?'minigame':INS.open?'inside':WM.open?'world':SPC.open?'space':MET.open?'metro':HUB.open?'hub:'+HUB.k:'skyport'}catch(e){return '?'}}
+function reportErr(err,src){
+  const msg=String((err&&(err.message||err.reason))||err||'Unknown error').slice(0,300),stack=String((err&&err.stack)||'').split('\n').slice(0,6).join('\n');
+  const now=Date.now(),last=DBG.errs[DBG.errs.length-1];
+  if(last&&last.m===msg&&now-last.t<5000){last.n=(last.n||1)+1}else{DBG.errs.push({t:now,m:msg,s:stack,src,scr:scrName(),v:APPV});if(DBG.errs.length>30)DBG.errs.splice(0,DBG.errs.length-30)}
+  dbgLog('error',`[${src}] ${msg}`);try{localStorage.setItem('skyport-errors',JSON.stringify(DBG.errs.slice(-20)))}catch(e){}
+  DBG.burst=DBG.burst.filter(t=>now-t<10000);DBG.burst.push(now);
+  if(DBG.burst.length>=25&&!DBG.crashShown){DBG.crashShown=true;crashScreen();return}
+  if(now-DBG.bannerT>60000){DBG.bannerT=now;errBanner()}}
+window.addEventListener('error',e=>{if(e&&e.target&&e.target!==window&&e.target.tagName){dbgLog('warn',`Could not load ${e.target.tagName.toLowerCase()} ${e.target.src||e.target.href||''}`);return}reportErr(e.error||e.message,'error')},true);
+window.addEventListener('unhandledrejection',e=>reportErr(e.reason,'promise'));
+function errBanner(){let b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';document.body.appendChild(b);
+    b.addEventListener('click',e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.e==='rep')openReport();b.classList.remove('on')})}
+  b.innerHTML=`<span>Something went wrong, but your progress is safe.</span><button data-e="rep">Report</button><button data-e="x" aria-label="Dismiss">✕</button>`;b.classList.add('on');clearTimeout(DBG.bt);DBG.bt=setTimeout(()=>b.classList.remove('on'),9000)}
+function crashScreen(){try{save()}catch(e){}
+  let c=document.getElementById('crashbox');if(c)return;c=document.createElement('div');c.id='crashbox';
+  c.innerHTML=`<div><h3>The game hit a problem</h3><p>Your airport was saved. Restarting usually fixes it. If it keeps happening, send us the report on Discord so we can fix it.</p><div class="btns"><button class="btn sig" data-c="reload">Restart the game</button><button class="btn ghost" data-c="copy">Copy report</button><button class="btn ghost" data-c="discord">Discord</button></div><small>Report code is copied with the button above.</small></div>`;
+  c.addEventListener('click',async e=>{const k=e.target.closest('button');if(!k)return;if(k.dataset.c==='reload')location.reload();else if(k.dataset.c==='copy'){await copyText(reportCode());k.textContent='Copied!'}else window.open(SUPPORT_URL,'_blank')});document.body.appendChild(c)}
+function reportData(){const pc=v=>{try{return v()}catch(e){return null}};
+  return{v:APPV,at:new Date().toISOString(),ua:navigator.userAgent,wv:wvVersion(),native:pc(()=>native()),desk:!!DESK,scr:scrName(),
+    view:[innerWidth,innerHeight,devicePixelRatio],eco:!!S.eco,ui:S.uisz||'m',tier:S.tier,cash:Math.round(S.cash),
+    fps:Math.round(DBG.fps),planes:pc(()=>planes.length),errs:DBG.errs.slice(-8),log:DBG.log.slice(-25).map(x=>`${new Date(x.t).toISOString().slice(11,19)} ${x.l} ${x.m}`)}}
+function reportCode(){const j=JSON.stringify(reportData());return 'SKYERR.'+b64e(j)}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e2){}a.remove();return ok}}
+function openReport(){panel=null;const n=DBG.errs.length;modal(`<div class="ph h-set" style="margin:-20px -20px 10px;border-radius:20px 20px 0 0"><h3>${I.gear}Report a problem</h3><button class="x" data-close aria-label="Close">${I.x}</button></div>
+  <p>Copy the report and paste it in our Discord with a few words about what happened. It contains your device, game version and ${n?`the last ${Math.min(n,8)} error${n>1?'s':''}`:'recent events'}, and nothing personal.</p>
+  <textarea class="savebox" readonly rows="4">${reportCode()}</textarea>
+  <div class="btns"><button class="btn sig" data-dbgc="copy">Copy report</button><button class="btn ghost" data-link="support">Open Discord</button><button class="btn" data-close>Close</button></div>`)}
+function dbgFrame(dt){DBG.fc++;DBG.acc+=dt;DBG.ft+=dt;if(DBG.acc>=.5){DBG.fps=DBG.fc/DBG.acc;DBG.ms=DBG.acc/DBG.fc*1000;DBG.fc=0;DBG.acc=0;
+    let o=document.getElementById('fpsov');if(DBG.overlay){if(!o){o=document.createElement('div');o.id='fpsov';document.body.appendChild(o)}o.textContent=`${Math.round(DBG.fps)} fps · ${DBG.ms.toFixed(1)} ms${DBG.errs.length?` · ${DBG.errs.length} err`:''}`;o.className=DBG.fps<30?'bad':DBG.fps<50?'meh':''}else if(o)o.remove()}}
+function dbgVerTap(){const now=Date.now();if(now-DBG.tapT>1500)DBG.taps=0;DBG.tapT=now;DBG.taps++;
+  if(DBG.taps>=7){DBG.taps=0;DBG.on=!DBG.on;try{localStorage.setItem('skyport-debug',DBG.on?'1':'0')}catch(e){}toast(DBG.on?'Debug tools are on. Find them in Settings':'Debug tools are off');if(!DBG.on)DBG.overlay=false;openSettings()}
+  else if(DBG.taps===4)toast(`3 more taps for debug tools`)}
+function openDebug(){panel=null;const r=reportData(),sv=(()=>{try{return (localStorage.getItem(KEY)||'').length}catch(e){return 0}})(),cnt=(n,v)=>{try{return `<div class="dbr"><b>${n}</b><span>${v()}</span></div>`}catch(e){return ''}};
+  const sa=['top','right','bottom','left'].map(k=>getComputedStyle(document.documentElement).getPropertyValue('--sa-'+k)||'').join(' ');
+  modal(`<div class="ph h-set" style="margin:-20px -20px 10px;border-radius:20px 20px 0 0"><h3>${I.gear}Debug</h3><button class="x" data-close aria-label="Close">${I.x}</button></div>
+  <div class="dbg">
+  <h5>Device</h5>
+  ${cnt('Game',()=>`${APPV}${DESK?' Steam':native()?' Android app':' browser'}`)}
+  ${cnt('WebView / Chrome',()=>r.wv?`${r.wv}${r.wv<100?' (old: update Android System WebView)':''}`:'not Chrome')}
+  ${cnt('Screen',()=>`${innerWidth} × ${innerHeight} at ${devicePixelRatio}x`)}
+  ${cnt('Settings',()=>`battery saver ${S.eco?'on':'off'}, interface ${({s:'small',l:'large'})[S.uisz]||'normal'}`)}
+  <h5>Performance</h5>
+  ${cnt('Frame rate',()=>`${Math.round(DBG.fps)} fps, ${DBG.ms.toFixed(1)} ms a frame`)}
+  ${cnt('Skyport',()=>`${planes.length} planes, ${veh.length} vehicles, ${peds.length} people, ${helis.length} helicopters, ${TWR.stack.length} holding`)}
+  ${cnt('Screen open',()=>scrName())}
+  ${cnt('Save size',()=>`${(sv/1024).toFixed(1)} KB`)}
+  ${cnt('Played',()=>fmtT(S.stats.played||0))}
+  <div class="tog">FPS counter<button class="sw ${DBG.overlay?'on':''}" data-dbgc="fps" aria-label="FPS counter"></button></div>
+  <h5>Errors (${DBG.errs.length})</h5>
+  ${DBG.errs.length?DBG.errs.slice(-10).reverse().map(e=>`<div class="dbe"><b>${new Date(e.t).toLocaleTimeString()} · ${e.scr}${e.n>1?` · ×${e.n}`:''}</b><span>${e.m.replace(/</g,'&lt;')}</span>${e.s?`<pre>${e.s.replace(/</g,'&lt;')}</pre>`:''}</div>`).join(''):'<p class="rt">No errors. 🎉</p>'}
+  <h5>Recent events</h5>
+  <pre class="dbl">${DBG.log.slice(-15).map(x=>`${new Date(x.t).toLocaleTimeString()} ${x.l} ${x.m}`.replace(/</g,'&lt;')).join('\n')||'Nothing yet'}</pre>
+  <div class="btns" style="justify-content:flex-start"><button class="btn sig" data-dbgc="copy">Copy report</button><button class="btn ghost" data-dbgc="save">Save now</button><button class="btn ghost" data-dbgc="clear">Clear errors</button><button class="btn ghost" data-dbgc="test">Test an error</button><button class="btn ghost" data-dbgc="reload">Restart</button><button class="btn ghost" data-backset>Back to settings</button></div>
+  </div>`)}
+async function dbgAction(k,btn){
+  if(k==='copy'){const ok=await copyText(reportCode());btn.textContent=ok?'Copied!':'Copy failed';sfx('tap')}
+  else if(k==='fps'){DBG.overlay=!DBG.overlay;try{localStorage.setItem('skyport-fps',DBG.overlay?'1':'0')}catch(e){}btn.classList.toggle('on',DBG.overlay)}
+  else if(k==='save'){save();toast('Saved')}
+  else if(k==='clear'){DBG.errs=[];try{localStorage.removeItem('skyport-errors')}catch(e){}openDebug()}
+  else if(k==='test'){setTimeout(()=>{throw new Error('Test error from the debug panel')},0);setTimeout(openDebug,200)}
+  else if(k==='reload'){save();location.reload()}}
+// players on a very old WebView get a one-time tip to update it
+function wvCheck(){const v=wvVersion();if(!native()||!v||v>=100||S.wvTip===v)return;S.wvTip=v;save();
+  setTimeout(()=>modal(`<div class="flow">${I.gear}</div><h3 class="t">Update Android System WebView</h3><p>Skyport Tycoon runs on your phone's built-in web engine, and yours is quite old (version ${v}). Updating it from the Play Store makes the game smoother and fixes display problems.</p><div class="btns"><button class="btn sig" data-wvup>Open the Play Store</button><button class="btn" data-close>Later</button></div>`,true),4000)}
+dbgLog('info',`Started ${APPV} · ${innerWidth}×${innerHeight} · WebView ${wvVersion()||'n/a'}`);
+
 const $=s=>document.querySelector(s);
 const W=1920,H=900,KEY='skyport-tycoon-v4';
 const OLD_KEYS=['skyport-tycoon-v1','skyport-tycoon-v2','skyport-tycoon-v3'];
@@ -4132,8 +4217,8 @@ function openSettings(){panel=null;const v=k=>Math.round(S[k]*100);modal(`<div c
   <h5>Save data</h5>
   <div class="btns" style="justify-content:flex-start"><button class="btn ghost" data-exp>Export save</button><button class="btn ghost" data-imp>Import save</button><button class="btn ghost" data-reset>Reset progress</button></div>
   <h5>Help and privacy</h5>
-  <div class="btns" style="justify-content:flex-start"><button class="btn ghost" data-link="support">Support on Discord</button><button class="btn ghost" data-link="privacy">Privacy policy</button>${DESK?'<button class="btn ghost" data-desk="quit">Quit to desktop</button>':''}${native()&&window.SkyportNative.adPrivacyRequired?'<button class="btn ghost" data-adprivacy>Ad privacy choices</button>':''}</div></div>
-  <p class="foot">Skyport Tycoon, version 2.8.0${DESK?' (Steam)':''}<br>Made by Underline Studio<br><small>Radio voices made with Piper. Voices: Joe (CC0); Kristin, Bryce and John (public domain); Cori (CC BY 4.0, NVIDIA Hi-Fi TTS dataset).</small></p>`)}
+  <div class="btns" style="justify-content:flex-start"><button class="btn ghost" data-link="support">Support on Discord</button><button class="btn ghost" data-report>Report a problem</button>${DBG.on?'<button class="btn ghost" data-debug>Debug tools</button>':''}<button class="btn ghost" data-link="privacy">Privacy policy</button>${DESK?'<button class="btn ghost" data-desk="quit">Quit to desktop</button>':''}${native()&&window.SkyportNative.adPrivacyRequired?'<button class="btn ghost" data-adprivacy>Ad privacy choices</button>':''}</div></div>
+  <p class="foot"><span data-vertap>Skyport Tycoon, version ${APPV}${DESK?' (Steam)':''}</span><br>Made by Underline Studio<br><small>Radio voices made with Piper. Voices: Joe (CC0); Kristin, Bryce and John (public domain); Cori (CC BY 4.0, NVIDIA Hi-Fi TTS dataset).</small></p>`)}
 $('#setBtn').addEventListener('click',()=>{sfx('tap');openSettings()});
 let pendingImport=null;
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')};
@@ -4165,6 +4250,11 @@ $('#modal').addEventListener('click',e=>{
   {const oa=e.target.closest('[data-offad]');if(oa){const g=+oa.dataset.offad;closeModal();Monet.rewarded('offline','Watch a short ad to double your offline earnings').then(ok=>{if(!ok)return;S.cash+=g;S.stats.earned+=g;toast(`Doubled: +${$$(g)}`);sfx('gem');save()});return}}
   if(e.target.closest('[data-adprivacy]')){if(native()&&window.SkyportNative.showAdPrivacyOptions)window.SkyportNative.showAdPrivacyOptions();return}
   if(e.target.closest('[data-exp]')){openExport();return}
+  if(e.target.closest('[data-vertap]')){dbgVerTap();return}
+  if(e.target.closest('[data-report]')){openReport();return}
+  if(e.target.closest('[data-debug]')){openDebug();return}
+  {const d=e.target.closest('[data-dbgc]');if(d){dbgAction(d.dataset.dbgc,d);return}}
+  if(e.target.closest('[data-wvup]')){window.open('https://play.google.com/store/apps/details?id=com.google.android.webview','_blank');return}
   if(e.target.closest('[data-imp]')){openImport();return}
   if(e.target.closest('[data-copyexp]')){const t=$('#expCode');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Save code copied'),()=>{try{document.execCommand('copy');toast('Save code copied')}catch(_){toast('Select the code and copy it')}});return}
   if(e.target.closest('[data-doimp]')){const r=decodeSave($('#impCode').value);if(!r.ok){$('#impErr').textContent=r.err;return}pendingImport=r.data;
@@ -4657,6 +4747,7 @@ function updInsideHud(){if(!INS.open)return;const L=INS.L||inCfg();
   else{setB($('#iCk'),`Check-in <b>${L.nd}</b> desks`);setB($('#iSec'),`Security <b>${L.nl}</b> lane${L.nl>1?'s':''}`);setB($('#iGate'),`Concourse A <b>${L.open}</b> of 6 gates`)}}
 function loop(now){
   if(S.eco&&now-lastT<30){requestAnimationFrame(loop);return}
+  try{
   let dt=(now-lastT)/1000;lastT=now;
   if(dt>2){const g=C.total*Math.min(dt,8*3600)*.5;if(g>0){S.cash+=g;S.stats.earned+=g;toast(`While you were away: +${$$(g)}`)}if(M&&M.intro){const mg=mEst().tot*Math.min(dt,8*3600)*.5;M.cash+=mg;M.earned+=mg}hubOffline(Math.min(dt,8*3600));dt=.016}
   dt=Math.min(dt,.05);const sdt=dt*(spdOn()?2:1);
@@ -4665,6 +4756,8 @@ function loop(now){
   uiT+=dt;saveT+=dt;
   if(uiT>.2){uiT=0;C=calc();hud();mHud();hHud();spHud();document.body.classList.toggle('mopen',$('#modal').classList.contains('on'));hubDock();wHud();updCard();if((skyT-=1)<=0){skyT=10;skyBg()}if(Math.random()<.1)ambLevel();renderPanel(false);updInsideHud();nbTick();fsTick();steamTick(.2)}
   if(saveT>5){saveT=0;save()}
+  dbgFrame(dt);
+  }catch(err){reportErr(err,'loop:'+scrName())}
   requestAnimationFrame(loop);
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();musicStop();nbRemind(true)}else{nbRemind(false);if(AC)musicStart()}});
@@ -4921,6 +5014,7 @@ else if(gap>60&&C.total>0){const g=C.total*gap*.5;S.cash+=g;S.stats.earned+=g;
 if(S.rebuilt){delete S.rebuilt;save();modal(`<div class="flow">${I.plane}</div><h3 class="t">Welcome to the new Skyport</h3><p>Skyport has been rebuilt from the ground up: a new pier terminal, an angled runway, a control tower you run yourself, airline contracts and certificates. Everyone starts fresh with this update.</p><p class="rt">${S.pass?'Your Airline Pass is still active. ':''}Purchases and settings are kept, and here are <b>100 gems</b> to thank you for flying with us.</p><div class="btns"><button class="btn sig" data-close>Start building</button></div>`,true)}
 seaWelcome();
 requestAnimationFrame(t=>{lastT=t;requestAnimationFrame(loop)});
+try{wvCheck()}catch(e){reportErr(e,'wvCheck')}
 setTimeout(()=>{$('#playBtn').hidden=false;$('#introHint').hidden=false},900);
 if(DESK){const v=document.querySelector('#intro .ver');if(v)v.textContent+=' · Steam edition'}
 $('#intro').addEventListener('click',()=>{if($('#playBtn').hidden)return;audio();musicStart();sfx('takeoff');buzz(20);const el=$('#intro');el.classList.add('out');setTimeout(()=>el.remove(),480)});
