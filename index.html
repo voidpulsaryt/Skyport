@@ -22,7 +22,7 @@
 "description":"A relaxing airport idle tycoon game. Run the tower, build your dream airport and a network of hub airports, then launch rockets from your own space center.","url":"https://voidpulsaryt.github.io/Skyport/",
 "image":"https://voidpulsaryt.github.io/Skyport/assets/img/og.jpg","genre":["Simulation","Idle","Tycoon"],"gamePlatform":"Android","operatingSystem":"Android","applicationCategory":"GameApplication",
 "author":{"@type":"Organization","name":"Underline Studio","url":"https://underline.one/"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
-"softwareVersion":"2.9.0","trailer":{"@type":"VideoObject","name":"Skyport Tycoon 2.9 trailer","description":"Skyport Tycoon update 2.9: Space Center, Cargo Center and redesigned airports","contentUrl":"https://voidpulsaryt.github.io/Skyport/assets/video/trailer-2.9.mp4","thumbnailUrl":"https://voidpulsaryt.github.io/Skyport/assets/img/trailer-poster.jpg","uploadDate":"2026-12-06"}}</script>
+"softwareVersion":"2.9.0","trailer":{"@type":"VideoObject","name":"Skyport Tycoon – Official Trailer | Update 2.9","description":"Skyport Tycoon update 2.9: Space Center, Cargo Center and rebuilt airports","embedUrl":"https://www.youtube.com/embed/BoDgYaePiYg","thumbnailUrl":"https://i.ytimg.com/vi/BoDgYaePiYg/maxresdefault.jpg","uploadDate":"2026-12-07"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,18 +30,18 @@
   <a class="brand" href="./"><img src="assets/img/logo-192.png" alt="" width="40" height="40">Skyport Tycoon</a>
   <button class="menu" aria-label="Menu" aria-expanded="false" onclick="const n=document.getElementById('nl');n.classList.toggle('open');this.setAttribute('aria-expanded',n.classList.contains('open'))">☰</button>
   <nav id="nl" aria-label="Main">
-    <a href="./#space">Space Center</a><a href="./#tower">Features</a><a href="./#hubs">Airports</a><a href="changelog.html">What's new</a><a href="support.html">Support</a>
+    <a href="./#space">Space Center</a><a href="./#tower">Features</a><a href="./#hubs">Airports</a><a href="https://discord.gg/tg8KJkvxUn" rel="noopener">Discord</a><a href="changelog.html">What's new</a><a href="support.html">Support</a>
   </nav>
   <a class="btn sun small" href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l14.5-8.5z" fill="currentColor"/></svg>Play free</a>
 </div></header>
 <main id="main">
-<section class="hero" style="padding-bottom:0">
+<section class="hero" style="padding-bottom:36px">
   <div class="wrap">
     <div>
       <img class="wordmark" src="assets/img/wordmark.png" alt="Skyport Tycoon" width="900" height="280">
       <h1>Run the tower. <em>Then launch rockets.</em></h1>
       <p class="lead">Clear flights as they circle your airport, grow one small runway into a world network of giant hubs, and now build a space center that sends rockets all the way to Mars.</p>
-      <div class="cta"><a class="btn sun" href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l14.5-8.5z" fill="currentColor"/></svg><span class="two"><small>Get it free on</small>Google Play</span></a><a class="btn ghost" href="#trailer">Watch the trailer</a></div>
+      <div class="cta"><a class="btn sun" href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.5v17l14.5-8.5z" fill="currentColor"/></svg><span class="two"><small>Get it free on</small>Google Play</span></a><a class="btn ghost" href="#trailer">Watch the trailer</a><a class="btn ghost" href="https://discord.gg/tg8KJkvxUn" rel="noopener">Join the Discord</a></div>
       <div class="soon"><b>Coming soon</b> iPhone and iPad</div>
     </div>
     <div class="shot3d" style="position:relative">
@@ -58,7 +58,10 @@
 <section id="trailer" class="center"><div class="wrap">
   <span class="eyebrow">Trailer</span><h2>See it in action</h2>
   <p class="lead">Rocket launches, a cargo center, rebuilt airports with moving jet bridges and rooftop helipads.</p>
-  <div class="video"><video controls preload="none" playsinline poster="assets/img/trailer-poster.jpg" style="position:absolute;inset:0;width:100%;height:100%;background:#000"><source src="assets/video/trailer-2.9.mp4" type="video/mp4"></video></div>
+  <div class="video" id="video" role="button" tabindex="0" aria-label="Play the Skyport Tycoon trailer">
+    <img src="https://i.ytimg.com/vi/BoDgYaePiYg/maxresdefault.jpg" alt="" loading="lazy" onerror="this.src='assets/img/trailer-poster.jpg'">
+    <button aria-label="Play the trailer"><svg viewBox="0 0 24 24"><path d="M5 3l15 9-15 9z" fill="#0d1b3d"/></svg></button>
+  </div>
 </div></section>
 
 <section id="space" class="band"><div class="wrap">
@@ -112,7 +115,7 @@
 
 <section class="center"><div class="wrap">
   <span class="eyebrow">Gallery</span><h2>Screenshots</h2>
-  <div class="gallery"><a href="assets/img/tower.jpg" data-lb><img src="assets/img/tower.jpg" alt="Skyport with the tower board and planes circling the airport" loading="lazy" width="1600" height="900"></a><a href="assets/img/space.jpg" data-lb><img src="assets/img/space.jpg" alt="A rocket lifting off from the Space Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/spacecenter.jpg" data-lb><img src="assets/img/spacecenter.jpg" alt="The Skyport Space Center with three launch pads" loading="lazy" width="1600" height="900"></a><a href="assets/img/cargocenter.jpg" data-lb><img src="assets/img/cargocenter.jpg" alt="The Skyport Cargo Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/megahub.jpg" data-lb><img src="assets/img/megahub.jpg" alt="The Skyport Global Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/grandcontinental.jpg" data-lb><img src="assets/img/grandcontinental.jpg" alt="Grand Continental concourses" loading="lazy" width="1600" height="900"></a><a href="assets/img/bayview.jpg" data-lb><img src="assets/img/bayview.jpg" alt="Bayview International" loading="lazy" width="1600" height="900"></a><a href="assets/img/helipad.jpg" data-lb><img src="assets/img/helipad.jpg" alt="A charter helicopter on the Megahub terminal roof" loading="lazy" width="1600" height="900"></a><a href="assets/img/bridges.jpg" data-lb><img src="assets/img/bridges.jpg" alt="Moving jet bridges at the Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/landmark.jpg" data-lb><img src="assets/img/landmark.jpg" alt="The Megahub city and its glass spire" loading="lazy" width="1600" height="900"></a><a href="assets/img/stands.jpg" data-lb><img src="assets/img/stands.jpg" alt="The Skyport pier terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/inside.jpg" data-lb><img src="assets/img/inside.jpg" alt="Inside the terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/airlines.jpg" data-lb><img src="assets/img/airlines.jpg" alt="Airline contracts and the logbook" loading="lazy" width="1600" height="900"></a><a href="assets/img/world.jpg" data-lb><img src="assets/img/world.jpg" alt="The world map" loading="lazy" width="1600" height="900"></a><a href="assets/img/night.jpg" data-lb><img src="assets/img/night.jpg" alt="Skyport at night" loading="lazy" width="1600" height="900"></a><a href="assets/img/christmas.jpg" data-lb><img src="assets/img/christmas.jpg" alt="Christmas at Skyport" loading="lazy" width="1600" height="900"></a><a href="assets/img/metro.jpg" data-lb><img src="assets/img/metro.jpg" alt="Skyport Metro" loading="lazy" width="1600" height="900"></a><a href="assets/img/fire.jpg" data-lb><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></a></div>
+  <div class="gallery"><a href="assets/img/tower.jpg" data-lb><img src="assets/img/tower.jpg" alt="Skyport with the tower board and planes circling the airport" loading="lazy" width="1600" height="900"></a><a href="assets/img/space.jpg" data-lb><img src="assets/img/space.jpg" alt="A rocket lifting off from the Space Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/spacecenter.jpg" data-lb><img src="assets/img/spacecenter.jpg" alt="The Skyport Space Center with three launch pads" loading="lazy" width="1600" height="900"></a><a href="assets/img/cargocenter.jpg" data-lb><img src="assets/img/cargocenter.jpg" alt="The Skyport Cargo Center" loading="lazy" width="1600" height="900"></a><a href="assets/img/megahub.jpg" data-lb><img src="assets/img/megahub.jpg" alt="The Skyport Global Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/grandcontinental.jpg" data-lb><img src="assets/img/grandcontinental.jpg" alt="Grand Continental concourses" loading="lazy" width="1600" height="900"></a><a href="assets/img/bayview.jpg" data-lb><img src="assets/img/bayview.jpg" alt="Bayview International" loading="lazy" width="1600" height="900"></a><a href="assets/img/helipad.jpg" data-lb><img src="assets/img/helipad.jpg" alt="A charter helicopter on the Megahub terminal roof" loading="lazy" width="1600" height="900"></a><a href="assets/img/bridges.jpg" data-lb><img src="assets/img/bridges.jpg" alt="Moving jet bridges at the Megahub" loading="lazy" width="1600" height="900"></a><a href="assets/img/landmark.jpg" data-lb><img src="assets/img/landmark.jpg" alt="The Megahub city and its glass spire" loading="lazy" width="1600" height="900"></a><a href="assets/img/terminal.jpg" data-lb><img src="assets/img/terminal.jpg" alt="The new Skyport terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/helipad-skyport.jpg" data-lb><img src="assets/img/helipad-skyport.jpg" alt="An air ambulance landing at Skyport" loading="lazy" width="1600" height="900"></a><a href="assets/img/stands.jpg" data-lb><img src="assets/img/stands.jpg" alt="The Skyport pier terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/inside.jpg" data-lb><img src="assets/img/inside.jpg" alt="Inside the terminal" loading="lazy" width="1600" height="900"></a><a href="assets/img/airlines.jpg" data-lb><img src="assets/img/airlines.jpg" alt="Airline contracts and the logbook" loading="lazy" width="1600" height="900"></a><a href="assets/img/world.jpg" data-lb><img src="assets/img/world.jpg" alt="The world map" loading="lazy" width="1600" height="900"></a><a href="assets/img/night.jpg" data-lb><img src="assets/img/night.jpg" alt="Skyport at night" loading="lazy" width="1600" height="900"></a><a href="assets/img/christmas.jpg" data-lb><img src="assets/img/christmas.jpg" alt="Christmas at Skyport" loading="lazy" width="1600" height="900"></a><a href="assets/img/metro.jpg" data-lb><img src="assets/img/metro.jpg" alt="Skyport Metro" loading="lazy" width="1600" height="900"></a><a href="assets/img/fire.jpg" data-lb><img src="assets/img/fire.jpg" alt="Engine fire mini-game" loading="lazy" width="1600" height="900"></a></div>
 </div></section>
 
 <section class="sky"><div class="wrap center">
@@ -147,6 +150,9 @@
 </main>
 <div class="lightbox" id="lb" role="dialog" aria-modal="true" aria-label="Screenshot"><button aria-label="Close">×</button><img alt=""></div>
 <script>
+const v=document.getElementById('video');function playV(){v.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/BoDgYaePiYg?autoplay=1&rel=0" title="Skyport Tycoon trailer" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'}
+v.addEventListener('click',playV);v.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();playV()}});
+
 const lb=document.getElementById('lb'),li=lb.querySelector('img');document.querySelectorAll('[data-lb]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();li.src=a.href;li.alt=a.querySelector('img').alt;lb.classList.add('on')}));
 lb.addEventListener('click',e=>{if(e.target!==li)lb.classList.remove('on')});document.addEventListener('keydown',e=>{if(e.key==='Escape')lb.classList.remove('on')});
 </script>
@@ -154,7 +160,7 @@ lb.addEventListener('click',e=>{if(e.target!==li)lb.classList.remove('on')});doc
   <div class="wrap">
     <div><a class="brand" href="./"><img src="assets/img/logo-192.png" alt="" width="40" height="40">Skyport Tycoon</a>
       <p>A relaxing airport tycoon game by Underline Studio. Run the tower, build a network of airports and launch rockets.</p></div>
-    <div><h4>Game</h4><ul><li><a href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener">Google Play</a></li><li><a href="changelog.html">What's new</a></li><li><a href="press.html">Press kit</a></li><li><a href="./#trailer">Trailer</a></li></ul></div>
+    <div><h4>Game</h4><ul><li><a href="https://play.google.com/store/apps/details?id=app.skyport.tycoon" rel="noopener">Google Play</a></li><li><a href="changelog.html">What's new</a></li><li><a href="press.html">Press kit</a></li><li><a href="https://youtu.be/BoDgYaePiYg" rel="noopener">Trailer</a></li></ul></div>
     <div><h4>Help</h4><ul><li><a href="support.html">Support and FAQ</a></li><li><a href="https://discord.gg/tg8KJkvxUn" rel="noopener">Discord community</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="https://underline.one/" rel="noopener">Underline Studio</a></li></ul></div>
   </div>
   <div class="legal">© 2026 Underline Studio. Google Play is a trademark of Google LLC. App Store, iPhone and iPad are trademarks of Apple Inc.</div>
