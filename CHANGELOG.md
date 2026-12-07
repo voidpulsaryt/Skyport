@@ -1,5 +1,17 @@
 # Skyport Tycoon changelog
 
+## 2.9.7 (December 2026)
+
+### New
+- **3D planes.** Every airliner, freighter, VIP jet and military plane is now a lit 3D model in its airline's colours, with cockpit glass, cabin windows, doors, flap lines, engine fans, airline names along the top and glowing navigation and beacon lights.
+- **3D helicopters.** Air ambulance, police, news, charter and military helicopters are 3D models with a motion-blurred four-blade rotor that slows down after landing.
+- **3D airports.** New 3D control towers at Skyport and every hub, 3D fuel tanks, taller terminal and concourse buildings with lit walls and windows, curved roofs at Bayview and softer shadows everywhere.
+- **New world map.** Drag to pan, pinch, scroll or use the + and − buttons to zoom. The islands have beaches, shallow water, snowy mountains, forests, farms, rivers, towns and roads, each airport has a little runway under its pin, locked islands sit under cloud, and ships and clouds drift past.
+- **New Skyport events.** Airshows (an aerobatic team loops over the airport trailing coloured smoke: fares +25% and tap the jets for gems), Diversions (four extra flights at double fare) and Celebrity arrivals (a star's private jet that pays 10× fare).
+
+### Improved
+- **Smaller download.** Game images are stored in a much smaller format and the code is compressed, so the app is about a third smaller.
+
 ## 2.9.6 (December 2026)
 
 ### New
