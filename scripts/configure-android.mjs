@@ -44,6 +44,27 @@ if (stage === 'post') {
   if (!g.includes('debugSymbolLevel')) g = g.replace(/release\s*\{/, "release {\n            ndk { debugSymbolLevel 'SYMBOL_TABLE' }");
   // the NDK is needed to extract those symbols (installed by the workflow)
   if (!g.includes('ndkVersion')) g = g.replace(/android\s*\{/, "android {\n    ndkVersion '27.0.12077973'");
+  // shrink the release build with R8 (set "minify": false in release.config.json to turn it off)
+  if (cfg.minify !== false) {
+    g = g.replace(/minifyEnabled\s+false/, 'minifyEnabled true\n            shrinkResources true');
+    const pr = 'android/app/proguard-rules.pro';
+    let rules = fs.existsSync(pr) ? fs.readFileSync(pr, 'utf8') : '';
+    if (!rules.includes('# skyport keep rules')) rules += `
+# skyport keep rules: plugins are found by reflection, so keep them whole
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
+-keep class com.getcapacitor.community.** { *; }
+-keep class org.apache.cordova.** { *; }
+-keep class cc.fovea.** { *; }
+-keep class com.capacitorjs.** { *; }
+-keep class ${cfg.appId}.** { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
+-dontwarn org.apache.cordova.**
+-dontwarn com.getcapacitor.**
+`;
+    fs.writeFileSync(pr, rules);
+  }
   fs.writeFileSync(bg, g);
 
   // the app must load the native bridge, or ads and purchases fall back to the browser preview
