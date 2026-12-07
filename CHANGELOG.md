@@ -1,5 +1,12 @@
 # Skyport Tycoon changelog
 
+## 2.9.6 (December 2026)
+
+### New
+- **Launch contracts.** Six space companies offer contracts at the Space Center: launch a set number of a mission before the clock runs out for cash and gems. The clock only runs while you're at the Space Center.
+- **Perfect-launch streak.** Each perfect launch in a row adds 10% on top of the double pay, up to +50%. A missed window resets it. The streak shows in the header and on the launch box.
+- **New trophy:** Hot Streak, chain 5 perfect launches.
+
 ## 2.9.5 (December 2026)
 
 ### New

@@ -607,7 +607,7 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
 <div class="hboard"><button class="pill bh" id="hBoardBtn"></button><div class="board" id="hBoardL"></div></div>
 <div class="mdock dock" id="hdock"><button class="db c-ya" data-y="ya"><span data-i="runway"></span>Airfield<i class="dot" id="hDot_ya" hidden></i></button><button class="db c-yg" data-y="yg"><span data-i="gate"></span>Gates<i class="dot" id="hDot_yg" hidden></i></button><button class="db c-yo" data-y="yo"><span data-i="crew"></span>Operations<i class="dot" id="hDot_yo" hidden></i></button><button class="db c-yl" data-y="yl"><span data-i="park"></span>Landside<i class="dot" id="hDot_yl" hidden></i></button><button class="db c-yg" data-yt><span data-i="case"></span>Terminal</button><button class="db c-yh" data-y="yh"><span data-i="globe"></span>World</button></div></div>
 <div class="inside metro space" id="space"><canvas id="scv"></canvas>
-<div class="ihead"><button class="mback" id="sBack" aria-label="Back to the world map"></button><h3><span class="lgw">Skyport </span>Space Center</h3><span class="ichip mcash flap" id="sCash"></span><span class="ichip" id="sRate"></span><span class="ichip" id="sGems"></span><button class="nbell ih" aria-label="Inbox" data-i="bell"><i class="nbc" hidden></i></button><span class="sp"></span><span class="ichip opt" id="sLn"></span><span class="ichip opt" id="sPd"></span></div>
+<div class="ihead"><button class="mback" id="sBack" aria-label="Back to the world map"></button><h3><span class="lgw">Skyport </span>Space Center</h3><span class="ichip mcash flap" id="sCash"></span><span class="ichip" id="sRate"></span><span class="ichip" id="sGems"></span><button class="nbell ih" aria-label="Inbox" data-i="bell"><i class="nbc" hidden></i></button><span class="sp"></span><span class="ichip opt" id="sLn"></span><span class="ichip opt" id="sPd"></span><span class="ichip" id="sCt" hidden></span></div>
 <div class="sgo" id="sGo" hidden><b id="sGoT"></b><div class="swin"><i id="sWinM"></i></div><button class="btn sig">LAUNCH</button></div>
 <div class="mdock dock" id="sdock"><button class="db c-ya" data-z="zr"><span data-i="rocket"></span>Rockets<i class="dot" id="sDot_zr" hidden></i></button><button class="db c-yg" data-z="zp"><span data-i="target"></span>Pads<i class="dot" id="sDot_zp" hidden></i></button><button class="db c-yo" data-z="zv"><span data-i="crew"></span>Visitors<i class="dot" id="sDot_zv" hidden></i></button><button class="db c-yl" data-z="zm"><span data-i="globe"></span>Missions<i class="dot" id="sDot_zm" hidden></i></button></div></div>
 <div class="inside metro world" id="world"><canvas id="wcv"></canvas>
@@ -626,7 +626,7 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
     <button id="playBtn" class="btn sig" hidden>Play</button>
     <div class="hint" id="introHint" hidden>Tap anywhere to start</div>
   </div>
-  <small class="ver">Version 2.9.5, Underline Studio</small>
+  <small class="ver">Version 2.9.6, Underline Studio</small>
 </div>
 <script>
 (()=>{
@@ -634,7 +634,7 @@ body.ui-l .hud,body.ui-l .nbpop,body.ui-l .pcard,body.ui-l #toast{zoom:1.15}body
 // ================= ERRORS AND DEBUG =================
 // Errors: caught everywhere, logged, the save is protected and the player gets a calm banner with a report code.
 // Debug: Settings, tap the version line 7 times. FPS overlay, device and WebView info, counts, error log, report.
-const APPV='2.9.5';
+const APPV='2.9.6';
 // ---------- graphics quality: Auto lowers the resolution on phones that struggle ----------
 const QSTEPS=[1,.8,.65,.5],Q={win:0,fr:0,slow:0,fast:0,told:false};
 function qMul(){return S.qual==='low'?.55:S.qual==='high'?1:QSTEPS[Math.min(QSTEPS.length-1,S.qStep||0)]}
@@ -2696,13 +2696,28 @@ function spEarn(v,x,y,txt,col){SP.cash+=v;SP.earned+=v;SPC.inc+=v;if(SPC.open&&x
 // ---------- simulation ----------
 function spPad(i){return SPC.pads[i]||(SPC.pads[i]={ph:'build',t:zBuild(SP.asm)*(.3+i*.25),m:0,x:VAB.x+VAB.w,y:CRAWL[0].y,path:null,u:0})}
 function spPick(){const top=SP.mis-1;return top>0&&Math.random()<.28?Math.floor(Math.random()*top):top}
-function spLaunch(i,perfect){const p=SPC.pads[i];if(!p||p.ph!=='ready')return;p.ph='launch';p.t=0;p.T=0;p.alt=0;p.perfect=perfect;p.paid=false;p.sep=false;
+
+// ---------- launch contracts and the perfect-launch streak ----------
+const ZCL=[{n:'Polar Weather Co.',col:'#3fb6ff'},{n:'Orbital Link',col:'#ffc72c'},{n:'StarPost Logistics',col:'#3cd17f'},{n:'Lunar Labs',col:'#c9ccd6'},{n:'Red Dust Initiative',col:'#ff7a3d'},{n:'Aurora Telecom',col:'#8b5cf6'}];
+const zStrMul=()=>1+Math.min(5,SP.str||0)*.1;
+function zCtrGen(){const top=SP.mis-1,o=[];for(let k=0;k<2;k++){const m=Math.max(0,top-(Math.random()<.4?1:0)),n=2+Math.floor(Math.random()*3+SP.pads/2),cyc=spEst().ct/Math.max(1,SP.pads);
+    o.push({c:Math.floor(Math.random()*ZCL.length),m,n,t:Math.round(n*cyc*1.7/Math.max(1,(m===top?1:1.2))+30),cash:Math.round(zPay(m)*n*1.6),gems:4+n*2+m*2})}
+  return o}
+function zCtr(){if(!SP.ctr)SP.ctr={offers:[],act:null,gen:0};if(!SP.ctr.offers.length&&!SP.ctr.act)SP.ctr.offers=zCtrGen();return SP.ctr}
+function zCtrSign(i){const C=zCtr(),o=C.offers[i];if(!o||C.act)return;C.act=Object.assign({},o,{got:0,left:o.t});C.offers=[];sfx('buy');buzz(10);toast(`Signed with ${ZCL[o.c].n}: ${o.n} ${MIS[o.m].n} launches`);save();renderPanel(true)}
+function zCtrLaunch(m){const C=zCtr(),a=C.act;if(!a||m!==a.m)return;a.got++;if(a.got>=a.n){spEarn(a.cash,null,null);S.gems+=a.gems;sfx('fanfare');confetti(60);toast(`${ZCL[a.c].n} contract complete: +${$$(a.cash)} and ${a.gems} gems`);C.act=null;C.offers=zCtrGen();save()}}
+function zCtrStep(dt){const C=SP.ctr;if(!C||!C.act)return;C.act.left-=dt;if(C.act.left<=0){toast(`${ZCL[C.act.c].n} contract ran out of time`);sfx('tap');C.act=null;C.offers=zCtrGen();save()}}
+function zCtrHTML(){const C=zCtr(),a=C.act;let h=`<h5>Launch contracts</h5>`;
+  if(a)h+=`<div class="qrow"><span class="uic" style="background:${ZCL[a.c].col};color:#14161b">${I.rocket}</span><div class="qi"><b>${ZCL[a.c].n}: ${a.n} × ${MIS[a.m].n}</b><small>${a.got} of ${a.n} launched · ${fmtT(Math.max(0,a.left))} left · pays ${$$(a.cash)} and ${a.gems} gems</small><div class="pbar"><i style="width:${a.got/a.n*100}%"></i></div></div><span class="lvl">ACTIVE</span></div><p class="rt">The contract clock only runs while you're at the Space Center.</p>`;
+  else h+=C.offers.map((o,i)=>`<div class="qrow"><span class="uic" style="background:${ZCL[o.c].col};color:#14161b">${I.rocket}</span><div class="qi"><b>${ZCL[o.c].n}: ${o.n} × ${MIS[o.m].n}</b><small>${fmtT(o.t)} to launch them · pays ${$$(o.cash)} and ${o.gems} gems</small></div><button class="btn sig" data-zctr="${i}">Sign</button></div>`).join('');
+  return h}
+function spLaunch(i,perfect){const p=SPC.pads[i];if(!p||p.ph!=='ready')return;p.ph='launch';p.t=0;p.T=0;p.alt=0;p.perfect=perfect;p.paid=false;p.sep=false;SP.str=perfect?(SP.str||0)+1:0;SP.bestStr=Math.max(SP.bestStr||0,SP.str);p.sm=zStrMul();
   if(perfect){SP.perfect=(SP.perfect||0)+1}sfx('jet');setTimeout(()=>SPC.open&&sfx('takeoff'),900);buzz([20,40,60]);
   radioAdd([{who:'tower',text:`${MIS[p.m].n}, T minus three, two, one, ignition. Liftoff!`}],true)}
 function spStep(dt){if(!SP)return;if(S.tier>=3&&!S.spAnn){S.spAnn=1;toast('New on the world map: the Skyport Space Center. Build rockets and launch them!')}
   if(!SP.intro)return;SPC.t+=dt;SPC.incT+=dt;if(SPC.incT>=5){SP.ema=SP.ema?SP.ema*.7+SPC.inc/SPC.incT*.3:SPC.inc/SPC.incT;SPC.inc=0;SPC.incT=0}
   if(!SPC.open){const e=spEst();SP.cash+=e.tot*dt;SP.earned+=e.tot*dt;SPC.inc+=e.tot*dt;SPC.pads.length=0;SPC.bst.length=0;SPC.sm.length=0;return}
-  spEarn(zVis()*dt);
+  spEarn(zVis()*dt);zCtrStep(dt);
   for(let i=0;i<SP.pads;i++){const p=spPad(i),P=PADS[i];p.t-=dt;
     if(p.ph==='build'){if(p.t<=0){p.m=spPick();p.ph='roll';p.path=zPath(i);p.x=VAB.x+VAB.w-20;p.y=CRAWL[0].y;sfx('tap')}}
     else if(p.ph==='roll'){const q=p.path[0],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),v=42*(1+.03*SP.asm)*dt;if(d<=v){p.x=q.x;p.y=q.y;p.path.shift();if(!p.path.length){p.ph='fuel';p.t=zFuel(SP.fuel)}}else{p.x+=dx/d*v;p.y+=dy/d*v}}
@@ -2712,8 +2727,8 @@ function spStep(dt){if(!SP)return;if(S.tier>=3&&!S.spAnn){S.spAnn=1;toast('New o
       const alt=T<1.2?0:Math.pow(T-1.2,2)*15;if(alt>20&&alt<1600&&Math.random()<.8)SPC.sm.push({x:P.x+alt*.12+(Math.random()-.5)*3,y:P.y-alt+8*(1-Math.min(.55,alt/900)),r:3,vx:(Math.random()-.5)*6,vy:6,t:0,life:5,a:.55,g:.4});p.alt=alt;p.x=P.x+alt*.12;p.y=P.y-alt;
       if(alt<220){const n=T<1.2?4:3;for(let k=0;k<n;k++)SPC.sm.push({x:P.x+(Math.random()-.5)*20,y:P.y+4,r:8+Math.random()*6,vx:(Math.random()<.5?-1:1)*(40+Math.random()*90),vy:(Math.random()-.5)*26,t:0,life:3+Math.random()*2.5,a:.6})}
       if(T>4.2&&!p.sep&&SP.reuse&&p.m>=0){p.sep=true;SPC.bst.push({x:LZ.x,y:-260,t:0,ph:'down',m:p.m})}
-      if(T>6&&!p.paid){p.paid=true;const v=zPay(p.m)*(p.perfect?2:1);spEarn(v,P.x,P.y-140,`+${$$(v)} ${MIS[p.m].n}${p.perfect?' · PERFECT':''}`,p.perfect?'#7dffb0':'#ffd451');
-        SP.launches++;sfx(p.perfect?'reward':'coin');if(p.perfect)SPC.fl.push({x:P.x,y:P.y-180,t:0,txt:'PERFECT WINDOW ×2',c:'#7dffb0'})}
+      if(T>6&&!p.paid){p.paid=true;const v=zPay(p.m)*(p.perfect?2*(p.sm||1):1);spEarn(v,P.x,P.y-140,`+${$$(v)} ${MIS[p.m].n}${p.perfect?' · PERFECT':''}`,p.perfect?'#7dffb0':'#ffd451');zCtrLaunch(p.m);
+        SP.launches++;sfx(p.perfect?'reward':'coin');if(p.perfect)SPC.fl.push({x:P.x,y:P.y-180,t:0,txt:(p.sm||1)>1?`PERFECT ×2 · STREAK ×${(p.sm).toFixed(1)}`:'PERFECT WINDOW ×2',c:'#7dffb0'})}
       if(T>11){p.ph='cool';p.t=4}}
     else if(p.ph==='cool'){if(p.t<=0){p.ph='build';p.t=zBuild(SP.asm);p.x=VAB.x+VAB.w-20;p.y=CRAWL[0].y}}}
   for(let i=SPC.bst.length-1;i>=0;i--){const b=SPC.bst[i];b.t+=dt;if(b.ph==='down'){const k=Math.min(1,b.t/6);b.y=-260+(LZ.y+260)*(1-Math.pow(1-k,2));if(k>=1){b.ph='land';b.t=0;spEarn(zPay(b.m)*.1,LZ.x,LZ.y-80,'Booster recovered +'+$$(zPay(b.m)*.1),'#8fd3ff');for(let k2=0;k2<10;k2++)SPC.sm.push({x:LZ.x,y:LZ.y,r:5,vx:(Math.random()-.5)*80,vy:(Math.random()-.5)*20,t:0,life:2,a:.6})}}
@@ -2820,10 +2835,10 @@ function spDrawRocket(c,p,P){if(p.ph==='roll'){c.fillStyle='rgba(0,0,0,.2)';rr(c
   if(p.ph==='launch'){const T=p.T||0,fl=T<.6?T/.6*.5:1+(T>1.2?.3:0);c.save();if(p.alt>0){c.translate(p.x,p.y);c.rotate(Math.min(.25,p.alt*.0006));c.translate(-p.x,-p.y)}zRocket(c,p.x,p.y,p.m,1-Math.min(.55,p.alt/900),{flame:fl*(1+Math.min(.6,p.alt/400)),noShadow:p.alt>10});c.restore();return}
   zRocket(c,P.x,P.y,p.m,1)}
 // ---------- screen ----------
-function spHud(){if(!SPC.open)return;flap($('#sCash'),$$(SP.cash));setB($('#sRate'),`+${$$(SP.ema||spEst().tot)}/s`);setB($('#sGems'),`${I.gem} ${fmt(S.gems)}`);setB($('#sLn'),`${I.rocket}<b>${fmt(SP.launches)}</b> launches`);setB($('#sPd'),`${I.target}${SP.pads}/3 pads`);
+function spHud(){if(!SPC.open)return;{const a=SP.ctr&&SP.ctr.act,el=$('#sCt');el.hidden=!a&&!(SP.str>1);if(a)setB(el,`${I.rocket}<b>${a.got}/${a.n}</b> ${fmtT(Math.max(0,a.left))}`);else if(SP.str>1)setB(el,`${I.star}<b>Streak ×${zStrMul().toFixed(1)}</b>`)}flap($('#sCash'),$$(SP.cash));setB($('#sRate'),`+${$$(SP.ema||spEst().tot)}/s`);setB($('#sGems'),`${I.gem} ${fmt(S.gems)}`);setB($('#sLn'),`${I.rocket}<b>${fmt(SP.launches)}</b> launches`);setB($('#sPd'),`${I.target}${SP.pads}/3 pads`);
   for(const t of ['zr','zp','zv','zm'])$(`#sDot_${t}`).hidden=!zHasBuy(t);
-  const i=SPC.pads.findIndex((p,k)=>k<SP.pads&&p&&p.ph==='ready'),el=$('#sGo');if(i<0){el.hidden=true}else{el.hidden=false;const p=SPC.pads[i];setB($('#sGoT'),`${MIS[p.m].n} · Pad ${39+i}${i?'B':'A'}`);$('#sWinM').style.left=`${Math.min(100,p.u*100)}%`;el.dataset.i=i;el.classList.toggle('grn',p.u>=.55&&p.u<=.8)}}
-function zHasBuy(t){if(t==='zm')return (SP.mis<MIS.length&&SP.cash>=MIS[SP.mis].cost)||zMsReady();return Object.keys(ZUP).some(k=>ZUP[k].tab===t&&!zLocked(k)&&SP.cash>=(zCost(k)??Infinity))}
+  const i=SPC.pads.findIndex((p,k)=>k<SP.pads&&p&&p.ph==='ready'),el=$('#sGo');if(i<0){el.hidden=true}else{el.hidden=false;const p=SPC.pads[i];setB($('#sGoT'),`${MIS[p.m].n} · Pad ${39+i}${i?'B':'A'}${SP.str>0?` · streak ${SP.str}`:''}`);$('#sWinM').style.left=`${Math.min(100,p.u*100)}%`;el.dataset.i=i;el.classList.toggle('grn',p.u>=.55&&p.u<=.8)}}
+function zHasBuy(t){if(t==='zm')return (SP.mis<MIS.length&&SP.cash>=MIS[SP.mis].cost)||zMsReady()||!!(SP.ctr&&!SP.ctr.act&&SP.ctr.offers&&SP.ctr.offers.length);return Object.keys(ZUP).some(k=>ZUP[k].tab===t&&!zLocked(k)&&SP.cash>=(zCost(k)??Infinity))}
 const zMsReady=()=>SP.ms<Z_MS.length&&SP.launches>=Z_MS[SP.ms];
 function openSpace(){if(!spOpenAt()){toast('The Space Center opens when Skyport reaches the International class');return}spInit();const el=$('#space');
   if(!SPC.c){SPC.cv=$('#scv');SPC.c=SPC.cv.getContext('2d');$('#sBack').innerHTML=`${I.globe}<span>World</span>`;$('#sBack').addEventListener('click',()=>{closeSpace();openWorld()});
@@ -2861,11 +2876,11 @@ function spPanel(k){const e=spEst();let b=`<div class="stats4">${sb('Space incom
   if(k==='zr')b+=zGrid(['asm','eng','reuse'])+`<p class="rt">Rockets roll out of the VAB on the crawler. Faster crews and stronger engines mean more launches and bigger payouts.</p>`;
   else if(k==='zp')b+=zGrid(['pads','fuel'])+`<p class="rt">Every pad runs its own launch cycle: assemble, roll out, fuel, launch, reset.</p>`;
   else if(k==='zv')b+=zGrid(['vis','tour'])+`<p class="rt">Visitors pay to watch from the viewing stands, even between launches. Bigger missions draw bigger crowds.</p>`;
-  else{b+=`<h5>Missions</h5>`+MIS.map((m,i)=>{const on=i<SP.mis,next=i===SP.mis,can=next&&SP.cash>=m.cost;
-      return `<div class="qrow"><span class="uic" style="color:${m.col}">${I.rocket}</span><div class="qi"><b>${m.n} · ${m.dest}</b><small>${on?`Unlocked. Pays ${$$(zPay(i))} per launch (×2 on a perfect window)`:`Pays ${$$(zPay(i))} per launch`}</small></div>${on?'<span class="lvl max">FLYING</span>':next?`<button class="btn ${can?'sig':''}" data-zbuy="mis${i}" ${can?'':'disabled'}>${$$(m.cost)}</button>`:'<span class="lvl">LOCKED</span>'}</div>`}).join('');
+  else{b+=zCtrHTML()+`<h5>Missions</h5>`+MIS.map((m,i)=>{const on=i<SP.mis,next=i===SP.mis,can=next&&SP.cash>=m.cost;
+      return `<div class="qrow"><span class="uic" style="background:${m.col};color:#14161b">${I.rocket}</span><div class="qi"><b>${m.n} · ${m.dest}</b><small>${on?`Unlocked. Pays ${$$(zPay(i))} per launch (×2 on a perfect window)`:`Pays ${$$(zPay(i))} per launch`}</small></div>${on?'<span class="lvl max">FLYING</span>':next?`<button class="btn ${can?'sig':''}" data-zbuy="mis${i}" ${can?'':'disabled'}>${$$(m.cost)}</button>`:'<span class="lvl">LOCKED</span>'}</div>`}).join('');
     b+=`<h5>Launch milestones</h5>`+Z_MS.map((n,i)=>{const done=i<SP.ms,rdy=i===SP.ms&&SP.launches>=n;return `<div class="qrow"><span class="uic">${I.star}</span><div class="qi"><b>${fmt(n)} launches</b><small>${fmt(Math.min(SP.launches,n))} / ${fmt(n)} · ${Z_MSG[i]} gems</small></div>${done?'<span class="lvl max">DONE</span>':rdy?`<button class="btn sig" data-zms="${i}">Claim</button>`:''}</div>`}).join('')}
   return b}
-function spSig(){return JSON.stringify([SP.pads,SP.asm,SP.eng,SP.reuse,SP.fuel,SP.vis,SP.tour,SP.mis,SP.ms,SP.launches>=(Z_MS[SP.ms]||1e12),S.buyN,Math.floor(Date.now()/1000)])}
+function spSig(){const C=SP.ctr;return JSON.stringify([C&&C.act?C.act.got:-1,C&&C.offers?C.offers.length:0,SP.pads,SP.asm,SP.eng,SP.reuse,SP.fuel,SP.vis,SP.tour,SP.mis,SP.ms,SP.launches>=(Z_MS[SP.ms]||1e12),S.buyN,Math.floor(Date.now()/1000)])}
 
 // ---------- metro panels ----------
 function mCard(o){return `<div class="ucard ${o.best?'best':''} ${o.locked?'locked':''}">${o.best?'<span class="badge">Best value</span>':''}<div class="uh"><span class="uic" style="${o.col?`color:${o.col}`:''}">${o.icon}</span><div><b>${o.name}</b><span class="lvl ${o.max?'max':''}">${o.lvl}</span></div></div>
@@ -3920,7 +3935,7 @@ const ACH=[
   {k:'mb',n:'Full Service',d:'Open all 3 hangar bays at a hub',v:()=>hubAll(st=>(st.hb||0)>=3)?1:0,g:1,r:15,i:'hangar'},
   {k:'ls',n:'Stay and Park',d:'Open a car park and a hotel at a hub',v:()=>hubAll(st=>st.pks&&st.htr)?1:0,g:1,r:15,i:'hotel'}];
 ACH.push({k:'tw1',n:'Tower Voice',d:'Clear 100 flights from the tower',v:()=>S.clr||0,g:100,r:15,i:'tower'},{k:'tw2',n:'In the Zone',d:'Reach a tower streak of 10',v:()=>S.bestStreak||0,g:10,r:20,i:'bolt'},
-  {k:'al1',n:'Preferred Partner',d:'Reach loyalty level 5 with an airline',v:()=>Math.max(...AIRLINES.map((a,i)=>alLvl(i))),g:5,r:20,i:'plane'},{k:'cg1',n:'Freight Forwarder',d:'Handle 50 cargo flights at Skyport',v:()=>S.cgN||0,g:50,r:20,i:'case'},{k:'sp1',n:'Liftoff',d:'Launch your first rocket',v:()=>S.space?S.space.launches:0,g:1,r:10,i:'rocket'},{k:'sp2',n:'Launch Director',d:'Make 25 perfect launches',v:()=>S.space?S.space.perfect||0:0,g:25,r:25,i:'rocket'},{k:'sp3',n:'Red Planet',d:'Unlock the Mars rover mission',v:()=>S.space?S.space.mis:0,g:5,r:50,i:'rocket'},{k:'hl1',n:'Rotor Club',d:'Tip 25 helicopter crews',v:()=>S.heliN||0,g:25,r:15,i:'star'},{k:'ml1',n:'Government Contract',d:'Handle 20 military flights',v:()=>S.milN||0,g:20,r:20,i:'plane'},{k:'pr1',n:'Lifesaver',d:'Clear 10 priority flights in time',v:()=>S.prioN||0,g:10,r:20,i:'bolt'},{k:'lg1',n:'Plane Spotter',d:'Log 20 airline and class pairs',v:()=>Object.keys(S.log||{}).length,g:20,r:15,i:'plane'},{k:'ct1',n:'Deal Maker',d:'Complete 10 airline contracts',v:()=>S.ctrDone||0,g:10,r:25,i:'ticket'});
+  {k:'al1',n:'Preferred Partner',d:'Reach loyalty level 5 with an airline',v:()=>Math.max(...AIRLINES.map((a,i)=>alLvl(i))),g:5,r:20,i:'plane'},{k:'cg1',n:'Freight Forwarder',d:'Handle 50 cargo flights at Skyport',v:()=>S.cgN||0,g:50,r:20,i:'case'},{k:'sp1',n:'Liftoff',d:'Launch your first rocket',v:()=>S.space?S.space.launches:0,g:1,r:10,i:'rocket'},{k:'sp4',n:'Hot Streak',d:'Chain 5 perfect launches in a row',v:()=>S.space?S.space.bestStr||0:0,g:5,r:20,i:'star'},{k:'sp2',n:'Launch Director',d:'Make 25 perfect launches',v:()=>S.space?S.space.perfect||0:0,g:25,r:25,i:'rocket'},{k:'sp3',n:'Red Planet',d:'Unlock the Mars rover mission',v:()=>S.space?S.space.mis:0,g:5,r:50,i:'rocket'},{k:'hl1',n:'Rotor Club',d:'Tip 25 helicopter crews',v:()=>S.heliN||0,g:25,r:15,i:'star'},{k:'ml1',n:'Government Contract',d:'Handle 20 military flights',v:()=>S.milN||0,g:20,r:20,i:'plane'},{k:'pr1',n:'Lifesaver',d:'Clear 10 priority flights in time',v:()=>S.prioN||0,g:10,r:20,i:'bolt'},{k:'lg1',n:'Plane Spotter',d:'Log 20 airline and class pairs',v:()=>Object.keys(S.log||{}).length,g:20,r:15,i:'plane'},{k:'ct1',n:'Deal Maker',d:'Complete 10 airline contracts',v:()=>S.ctrDone||0,g:10,r:25,i:'ticket'});
 const achDone=a=>!!(S.ach&&S.ach[a.k]),achOk=a=>!achDone(a)&&a.v()>=a.g,achReady=()=>ACH.some(achOk);
 const achSig=()=>ACH.map(a=>achDone(a)?2:achOk(a)?1:0).join('');
 function achHTML(){const n=ACH.filter(achDone).length;
@@ -4128,6 +4143,7 @@ $('#mbox').addEventListener('click',async e=>{
   if(b.dataset.bn){S.buyN=b.dataset.bn==='max'?'max':+b.dataset.bn;save();sfx('tap');renderPanel(true);return}
   if(b.dataset.mbuy){metroBuy(b.dataset.mbuy);return}
   if(b.dataset.zbuy){spBuy(b.dataset.zbuy);return}
+  if(b.dataset.zctr!=null){zCtrSign(+b.dataset.zctr);return}
   if(b.dataset.zms!=null){if(!zMsReady())return;S.gems+=Z_MSG[SP.ms];toast(`${fmt(Z_MS[SP.ms])} launches: +${Z_MSG[SP.ms]} gems`);SP.ms++;sfx('gem');buzz(15);save();renderPanel(true);return}
   if(b.dataset.hbuy){hubBuy(b.dataset.hbuy);return}
   if(b.dataset.mgem){const k=b.dataset.mgem,cost={exp:12,pc:10,fc:60}[k];if(S.gems<cost||!S.mro.bays)return;C=calc();
