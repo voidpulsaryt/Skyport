@@ -196,7 +196,7 @@ function render(t){const c=ctx;
   c.drawImage(stat,0,0,W,H);drawRegionTint(c);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
-  drawTugBerth(c);drawBillboard(c);
+  drawTugBerth(c);drawBillboard(c);drawDrift(c,t);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
   drawPilot(c);drawTugs(c);drawReqs(c,t);
@@ -213,7 +213,7 @@ function render(t){const c=ctx;
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
   drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
-  drawJet(c);
+  drawOverdrive(c,t);drawJet(c);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}
@@ -222,7 +222,7 @@ function render(t){const c=ctx;
   // Day/night and weather overlay; UI remains bright and readable.
   const night=Math.max(0,-Math.cos(t/240*Math.PI)*.62-.08);// an 8-minute day, starting at middayc.fillStyle=`rgba(10,24,65,${night*.42})`;c.fillRect(0,0,W,H);
   if(night>.25){c.save();c.globalAlpha=night*.6;for(let x=130;x<W;x+=180){const light=c.createRadialGradient(x,687,1,x,687,22);light.addColorStop(0,'rgba(255,232,169,.8)');light.addColorStop(1,'rgba(255,232,169,0)');c.fillStyle=light;c.fillRect(x-22,665,44,44);}c.restore();}
-  drawNightLights(c,night,t);
+  drawNightLights(c,night,t);drawFun(c,t);
   if(S.ops.weather===1){c.fillStyle='rgba(205,220,230,.22)';c.fillRect(0,0,W,H)}
   if(S.ops.weather===2){c.fillStyle='rgba(28,48,75,.22)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(210,235,255,.35)';c.lineWidth=1; c.beginPath();for(let i=0;i<150;i++){const x=(i*113+t*170)%W,y=(i*79+t*340)%H;c.moveTo(x,y);c.lineTo(x-8,y+20)}c.stroke()}
   tutDraw(c,t);

@@ -70,7 +70,7 @@ function shipStep(s,dt){
 function deckPos(s,i){const c=i%s.cols,r=Math.floor(i/s.cols),bw=(s.len-46)/s.cols;return{x:s.x-s.len/2+30+bw*(c+.5),y:s.y-s.wid/2+5+(s.wid-10)*(r+.5)/s.rows}}
 
 // ---------- cranes ----------
-function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1);
+function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1)*((c.od||0)>0?1/3:1);
   const myBuf=aprons[c.b].filter(a=>a.cr===c.k).length;
   if(c.st==='idle'){c.ty+= (APRON_Y-6-c.ty)*Math.min(1,dt*3);
     if(s&&s.left>0&&myBuf<2){// take the nearest box in this crane's share of the ship
@@ -131,11 +131,11 @@ function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:
 function earn(v,x,y,c){S.money+=v;S.life+=v;fl.push({x,y,t:0,txt:'+'+$$(v),c:c||'#7dffb0'});if(Math.random()<.5)sfx('coin')}
 
 // ---------- the main simulation step ----------
-function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
+function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);funStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   // ships arrive while the anchorage has room
   spawnT-=dt;const waiting=ships.filter(s=>s.st==='in'||s.st==='wait').length;
   if(spawnT<=0&&waiting<3){spawnShip();spawnT=T().spawn*(waiting?1.6:1)}
-  for(const s of ships)shipStep(s,dt);ships=ships.filter(s=>!s.gone);
+  for(const s of ships)shipStep(s,freeze>0&&s.st!=='moored'&&s.st!=='wait'?0:dt);ships=ships.filter(s=>!s.gone);
   for(const c of cranes)craneStep(c,dt);
   for(const t of tractors)tractorStep(t,dt);
   // trucks: each gate lane sends a truck on its own timer when there is a box to collect

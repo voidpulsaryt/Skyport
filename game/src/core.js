@@ -1,5 +1,5 @@
 // ================= Dockside Tycoon =================
-const VERSION='1.7.0';
+const VERSION='1.8.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -100,7 +100,7 @@ const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'
 const dockTime=()=>14/(1+.35*lv('tug'));
 const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
 const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
-const boxValue=()=>anchorMul()*colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const boxValue=()=>funMul()*anchorMul()*colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout

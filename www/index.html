@@ -44,8 +44,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #flow i{opacity:.5;font-style:normal}
 #colChip{font-weight:900;font-size:14px}#colChip.hot{border-color:var(--gold);animation:glow2 1.2s infinite}@keyframes glow2{50%{box-shadow:0 0 0 4px rgba(255,200,61,.5),0 3px 0 rgba(0,0,0,.35)}}
 #req{position:fixed;left:50%;top:calc(64px + var(--st));transform:translate(-50%,-140%);transition:.3s;z-index:12;display:flex;align-items:center;gap:10px;width:min(560px,calc(100vw - 200px));background:var(--pap);color:var(--ink);border:3px solid var(--or);border-radius:14px;padding:8px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3);font-size:13px;font-weight:700;line-height:1.3}
+#ev2{position:fixed;left:50%;bottom:calc(64px + var(--sb));transform:translate(-50%,160%);transition:.3s;z-index:12;display:flex;align-items:center;gap:10px;width:min(560px,calc(100vw - 200px));background:var(--pap);color:var(--ink);border:3px solid #3cc9ec;border-radius:14px;padding:8px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3);font-size:13px;font-weight:700;line-height:1.3}
+#ev2.on{transform:translate(-50%,0)}#ev2 small{color:#1786a6;font-weight:900;font-size:10px;letter-spacing:.05em}#ev2 .buy{min-width:84px;padding:7px 8px}
 #req.on{transform:translate(-50%,0)}#req small{color:var(--or);font-weight:900;font-size:10px;letter-spacing:.05em}#req .buy{min-width:74px;padding:7px 8px}
-@media (max-height:430px){#req{top:calc(52px + var(--st));font-size:11px;padding:5px 8px}#colChip{font-size:12px;padding:3px 8px}}
+@media (max-height:430px){#ev2{bottom:calc(56px + var(--sb));font-size:11px;padding:5px 8px;gap:6px}#ev2 .buy{min-width:64px;padding:5px 6px;font-size:12px}#req{top:calc(52px + var(--st));font-size:11px;padding:5px 8px}#colChip{font-size:12px;padding:3px 8px}}
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-20px);opacity:0;transition:.25s;background:rgba(11,26,46,.95);border:2px solid var(--gold);border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;z-index:30;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -135,7 +137,7 @@ textarea{width:100%;height:80px;border-radius:10px;border:2px solid #cfc8b8;padd
 <script>
 (()=>{
 // ================= Dockside Tycoon =================
-const VERSION='1.7.0';
+const VERSION='1.8.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -236,7 +238,7 @@ const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'
 const dockTime=()=>14/(1+.35*lv('tug'));
 const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
 const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
-const boxValue=()=>anchorMul()*colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const boxValue=()=>funMul()*anchorMul()*colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout
@@ -330,7 +332,7 @@ function shipStep(s,dt){
 function deckPos(s,i){const c=i%s.cols,r=Math.floor(i/s.cols),bw=(s.len-46)/s.cols;return{x:s.x-s.len/2+30+bw*(c+.5),y:s.y-s.wid/2+5+(s.wid-10)*(r+.5)/s.rows}}
 
 // ---------- cranes ----------
-function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1);
+function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1)*((c.od||0)>0?1/3:1);
   const myBuf=aprons[c.b].filter(a=>a.cr===c.k).length;
   if(c.st==='idle'){c.ty+= (APRON_Y-6-c.ty)*Math.min(1,dt*3);
     if(s&&s.left>0&&myBuf<2){// take the nearest box in this crane's share of the ship
@@ -391,11 +393,11 @@ function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:
 function earn(v,x,y,c){S.money+=v;S.life+=v;fl.push({x,y,t:0,txt:'+'+$$(v),c:c||'#7dffb0'});if(Math.random()<.5)sfx('coin')}
 
 // ---------- the main simulation step ----------
-function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
+function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);funStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   // ships arrive while the anchorage has room
   spawnT-=dt;const waiting=ships.filter(s=>s.st==='in'||s.st==='wait').length;
   if(spawnT<=0&&waiting<3){spawnShip();spawnT=T().spawn*(waiting?1.6:1)}
-  for(const s of ships)shipStep(s,dt);ships=ships.filter(s=>!s.gone);
+  for(const s of ships)shipStep(s,freeze>0&&s.st!=='moored'&&s.st!=='wait'?0:dt);ships=ships.filter(s=>!s.gone);
   for(const c of cranes)craneStep(c,dt);
   for(const t of tractors)tractorStep(t,dt);
   // trucks: each gate lane sends a truck on its own timer when there is a box to collect
@@ -611,7 +613,7 @@ function render(t){const c=ctx;
   c.drawImage(stat,0,0,W,H);drawRegionTint(c);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
-  drawTugBerth(c);drawBillboard(c);
+  drawTugBerth(c);drawBillboard(c);drawDrift(c,t);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
   drawPilot(c);drawTugs(c);drawReqs(c,t);
@@ -628,7 +630,7 @@ function render(t){const c=ctx;
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
   drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
-  drawJet(c);
+  drawOverdrive(c,t);drawJet(c);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}
@@ -637,7 +639,7 @@ function render(t){const c=ctx;
   // Day/night and weather overlay; UI remains bright and readable.
   const night=Math.max(0,-Math.cos(t/240*Math.PI)*.62-.08);// an 8-minute day, starting at middayc.fillStyle=`rgba(10,24,65,${night*.42})`;c.fillRect(0,0,W,H);
   if(night>.25){c.save();c.globalAlpha=night*.6;for(let x=130;x<W;x+=180){const light=c.createRadialGradient(x,687,1,x,687,22);light.addColorStop(0,'rgba(255,232,169,.8)');light.addColorStop(1,'rgba(255,232,169,0)');c.fillStyle=light;c.fillRect(x-22,665,44,44);}c.restore();}
-  drawNightLights(c,night,t);
+  drawNightLights(c,night,t);drawFun(c,t);
   if(S.ops.weather===1){c.fillStyle='rgba(205,220,230,.22)';c.fillRect(0,0,W,H)}
   if(S.ops.weather===2){c.fillStyle='rgba(28,48,75,.22)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(210,235,255,.35)';c.lineWidth=1; c.beginPath();for(let i=0;i<150;i++){const x=(i*113+t*170)%W,y=(i*79+t*340)%H;c.moveTo(x,y);c.lineTo(x-8,y+20)}c.stroke()}
   tutDraw(c,t);
@@ -909,6 +911,64 @@ function drawRegionTint(c){const r=region();if(!r.tint)return;c.fillStyle=r.tint
 const SKYPORT_URL='https://play.google.com/store/apps/details?id=app.skyport.tycoon';
 function openSkyport(){try{window.open(SKYPORT_URL,'_blank')}catch(e){}}
 
+// ================= things to tap and decide: crane overdrive, seagulls, lost containers, whales, fireworks =================
+
+// ---------- crane overdrive: tap a quay crane and it works 3x faster for 8 seconds ----------
+const OD_TIME=8,OD_CD=25;
+function craneAt(p){for(const c of cranes)if(Math.abs(p.x-c.x)<20&&p.y>QY-95&&p.y<QY+85)return c;return null}
+function overdrive(c){if((c.cd||0)>0){toast('That crane is cooling down ('+Math.ceil(c.cd)+'s)');sfx('no');return}c.od=OD_TIME;c.cd=OD_TIME+OD_CD;sfx('buy');buzz(15);
+  fl.push({x:c.x,y:QY-100,t:0,txt:'OVERDRIVE!',c:'#ffe08a'});S.st.od=(S.st.od||0)+1;if(!S.seen.odtip){S.seen.odtip=1;toast('Crane overdrive! Tap any crane for 8 seconds at triple speed')}}
+function drawOverdrive(c,t){for(const cr of cranes){if((cr.od||0)>0){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(cr.x,QY-10,2,cr.x,QY-10,60);g.addColorStop(0,`rgba(255,220,120,${.35+.15*Math.sin(t*20)})`);g.addColorStop(1,'rgba(255,220,120,0)');c.fillStyle=g;c.fillRect(cr.x-60,QY-110,120,200);
+      for(let k=0;k<4;k++){const a=t*9+k*1.6;dot(c,cr.x+Math.cos(a)*10,cr.ty+Math.sin(a)*8,1.6,'rgba(255,240,180,.9)')}c.restore()}
+    else if((cr.cd||0)>0){const k=1-cr.cd/(OD_TIME+OD_CD);c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2;c.beginPath();c.arc(cr.x,QY+44,9,-Math.PI/2,-Math.PI/2+k*Math.PI*2);c.stroke()}
+    else if(S.tut>=6&&!S.seen.odtip&&Math.sin(t*3)>0){c.strokeStyle='rgba(255,224,138,.8)';c.lineWidth=2;c.beginPath();c.arc(cr.x,QY+44,11,0,7);c.stroke()}}}
+
+// ---------- seagulls: tap one and it drops a coin (or, rarely, a gem) ----------
+let gullT=0;
+function gullTap(p){if(gullT>0)return false;for(const g of gulls){if(Math.hypot(p.x-g.x,p.y-g.y)<20){gullT=2;g.v=180;g.a=-Math.PI/2+rnd(-.5,.5);
+  if(Math.random()<.05){S.gems+=1;fl.push({x:g.x,y:g.y,t:0,txt:'+1 gem',c:'#8fe8ff'});sfx('buy')}else earn(Math.max(5,incomeRate()*4),g.x,g.y,'#fff4c2');
+  S.st.gulls=(S.st.gulls||0)+1;setTimeout(()=>{g.v=rnd(26,40)},1500);return true}}return false}
+
+// ---------- containers lost overboard: tap the floating box to fish it out ----------
+let drift=null,driftT=90;
+function driftStep(dt){if(S.tut<6)return;if(!drift){driftT-=dt;if(driftT<=0){driftT=rnd(150,280);drift={x:rnd(560,1100),y:rnd(140,230),vx:rnd(-6,6),t:0,col:pick(BOXC)};toast('A container fell overboard! Fish it out of the water')}}
+  else{drift.t+=dt;drift.x+=drift.vx*dt;if(drift.t>45){drift=null}}}
+function drawDrift(c,t){if(!drift)return;const b=Math.sin(t*2)*2,r=Math.sin(t*1.3)*.15;c.save();c.translate(drift.x,drift.y+b);c.rotate(r);
+  c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1.5;c.beginPath();c.ellipse(0,0,24+Math.sin(t*3)*3,14,0,0,7);c.stroke();
+  c.fillStyle='rgba(0,20,40,.3)';c.fillRect(-14,-6,30,16);c.fillStyle=drift.col;c.fillRect(-16,-9,32,16);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(-16,-9,32,3);c.fillStyle='rgba(20,60,100,.45)';c.fillRect(-16,2,32,5);c.restore();
+  const z=1/Math.max(.6,CAM.s);c.save();c.translate(drift.x,drift.y-26);c.scale(z,z);c.fillStyle='#ff7a1a';rr(c,-34,-11,68,22,11);c.fill();txt(c,'🎣 TAP',0,1,'#2a1300',11);c.restore()}
+function driftTap(p){if(!drift||Math.hypot(p.x-drift.x,p.y-drift.y)>40)return false;const d=drift;drift=null;sfx('buy');buzz(20);S.st.fished=(S.st.fished||0)+1;
+  // a third of fished boxes turn out to be sealed mystery containers
+  if(Math.random()<.35){const s=slots.find(s=>s.h+s.res<2);if(s){s.h++;s.c.push('★');toast('You fished out a sealed ? container! It\'s in the yard now');return true}}
+  const v=Math.max(50,incomeRate()*40);earn(v,d.x,d.y-20,'#7dffb0');toast('Container recovered: the owner pays a reward of '+$$(v));return true}
+
+// ---------- choice events: a whale visit and a harbour festival ----------
+let choice=null,choiceT=300,whale=null,freeze=0,fireworks=0,sparks=[];
+function showChoice(o){choice=o;let e=$('#ev2');if(!e){e=document.createElement('div');e.id='ev2';document.body.appendChild(e)}
+  e.innerHTML=`<div style="font-size:26px">${o.ic}</div><div style="flex:1;min-width:0"><small>${o.title.toUpperCase()}</small><div>${o.text}</div><div class="pbar" style="margin-top:4px;background:#e2dccd"><i id="ev2bar" style="width:100%"></i></div></div><button class="buy ad" data-y>${o.yes}</button><button class="buy no" data-n style="min-width:0">${o.no||'✕'}</button>`;
+  e.className='on';o.t=18;e.onclick=ev=>{if(ev.target.closest('[data-y]')){const ok=o.onYes();if(ok!==false)endChoice()}else if(ev.target.closest('[data-n]')){if(o.onNo)o.onNo();endChoice()}};sfx('horn2')}
+function endChoice(){const e=$('#ev2');if(e)e.className='';choice=null}
+function choiceStep(dt){if(typeof document==='undefined'||S.tut<6)return;
+  if(choice){choice.t-=dt;const b=$('#ev2bar');if(b)b.style.width=Math.max(0,choice.t/18*100)+'%';if(choice.t<=0){if(choice.onNo)choice.onNo();endChoice()}}
+  else if(!reqShip){choiceT-=dt;if(choiceT<=0){choiceT=rnd(240,420);const night=nightNow()>.25;
+    if(night&&Math.random()<.6){const cost=Math.max(200,incomeRate()*30);showChoice({ic:'🎆',title:'Harbour festival',text:`The town wants fireworks over the harbour tonight. Pay <b>${$$(cost)}</b> and every box is worth <b>2×</b> for 45 seconds.`,yes:'Light them',
+      onYes(){if(S.money<cost){toast('Not enough money for fireworks');sfx('no');return false}S.money-=cost;fireworks=45;sfx('tier');toast('Festival! Every box is worth double for 45 seconds')}})}
+    else showChoice({ic:'🐋',title:'Whale in the harbour',text:'A whale has swum into the harbour! Hold all ships for 20 seconds so it can pass safely, and the wildlife trust gives you <b>8 gems</b>.',yes:'Hold ships',no:'Carry on',
+      onYes(){freeze=20;whale={x:-60,y:190,t:0};S.gems+=8;sfx('buy');toast('Ships are holding. Enjoy the view!')},onNo(){whale={x:-60,y:190,t:0}}})}}}
+const nightNow=()=>Math.max(0,-Math.cos(performance.now()/1000/240*Math.PI)*.62-.08);
+const funMul=()=>fireworks>0?2:1;
+function funStep(dt){gullT=Math.max(0,gullT-dt);for(const c of cranes){if(c.od>0)c.od-=dt;if(c.cd>0)c.cd-=dt}
+  driftStep(dt);choiceStep(dt);if(freeze>0)freeze-=dt;if(fireworks>0){fireworks-=dt;if(Math.random()<dt*3)burst()}
+  if(whale){whale.t+=dt;whale.x+=55*dt;if(whale.x>W+120)whale=null}
+  for(const s of sparks){s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=30*dt}sparks=sparks.filter(s=>s.t<1.6)}
+function burst(){const x=rnd(200,1400),y=rnd(30,220),col=pick(['#ffd24a','#ff5a6e','#7de8ff','#a7ff7d','#ff9cf0']);for(let i=0;i<34;i++){const a=i/34*Math.PI*2,v=rnd(60,120);sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,col})}if(S.set.sfx)sfx('clank')}
+function drawFun(c,t){
+  if(whale){const x=whale.x,y=whale.y+Math.sin(whale.t*1.5)*6;c.save();c.translate(x,y);c.fillStyle='rgba(10,30,50,.35)';c.beginPath();c.ellipse(4,6,46,15,0,0,7);c.fill();
+    c.fillStyle='#2f4a66';c.beginPath();c.ellipse(0,0,44,13,0,0,7);c.fill();c.beginPath();c.moveTo(-40,0);c.lineTo(-62,-12+Math.sin(t*3)*4);c.lineTo(-58,0);c.lineTo(-62,12+Math.sin(t*3)*4);c.fill();
+    c.fillStyle='#46668a';c.beginPath();c.ellipse(6,-3,30,6,0,0,7);c.fill();if(Math.sin(t*1.2)>.6){c.fillStyle='rgba(230,245,255,.8)';for(let k=0;k<6;k++)dot(c,30+Math.sin(k)*5,-10-k*3,2.4-k*.25,'rgba(230,245,255,.8)')}c.restore()}
+  if(sparks.length){c.save();c.globalCompositeOperation='lighter';for(const s of sparks){c.globalAlpha=Math.max(0,1-s.t/1.6);dot(c,s.x,s.y,2,s.col)}c.restore();c.globalAlpha=1}}
+function funTap(p){const cr=craneAt(p);if(cr){overdrive(cr);return true}return driftTap(p)||gullTap(p)}
+
 // ---------- HUD ----------
 let started=false,toastT=0;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -1062,7 +1122,7 @@ function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec
  cv.addEventListener('pointerup',e=>{const multi=P.size>1;up(e);if(moved>10||multi)return;tap(wld(e.clientX,e.clientY))});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false})}
 function tap(p){
-  if(easterTap(p))return;
+  if(easterTap(p)||funTap(p))return;
   {const ms=mysteryAt(p);if(ms){openInspect(ms);return}}
   if(cruise&&!cruise.tap&&Math.abs(p.x-cruise.x)<170&&Math.abs(p.y-(cruise.y+20))<60){cruise.tap=true;S.gems+=3;sfx('buy');buzz(20);fl.push({x:cruise.x,y:cruise.y,t:0,txt:'+3 gems',c:'#8fe8ff'});return}
   for(const s of ships){if(s.st!=='wait')continue;if(Math.abs(p.x-s.x)<s.len/2+10&&Math.abs(p.y-s.y)<s.wid/2+40){if(!callShip(s)){toast('All berths are busy. Build another berth in Upgrades');sfx('no')}return}}

@@ -151,7 +151,7 @@ function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec
  cv.addEventListener('pointerup',e=>{const multi=P.size>1;up(e);if(moved>10||multi)return;tap(wld(e.clientX,e.clientY))});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false})}
 function tap(p){
-  if(easterTap(p))return;
+  if(easterTap(p)||funTap(p))return;
   {const ms=mysteryAt(p);if(ms){openInspect(ms);return}}
   if(cruise&&!cruise.tap&&Math.abs(p.x-cruise.x)<170&&Math.abs(p.y-(cruise.y+20))<60){cruise.tap=true;S.gems+=3;sfx('buy');buzz(20);fl.push({x:cruise.x,y:cruise.y,t:0,txt:'+3 gems',c:'#8fe8ff'});return}
   for(const s of ships){if(s.st!=='wait')continue;if(Math.abs(p.x-s.x)<s.len/2+10&&Math.abs(p.y-s.y)<s.wid/2+40){if(!callShip(s)){toast('All berths are busy. Build another berth in Upgrades');sfx('no')}return}}

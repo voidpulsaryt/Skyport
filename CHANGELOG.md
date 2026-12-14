@@ -1,3 +1,10 @@
+# 1.8.0: Hands on Deck
+
+- Crane overdrive: tap any quay crane and it works at triple speed for 8 seconds (then cools down for 25).
+- Seagulls: tap one and it drops a coin, or now and then a gem.
+- Containers overboard: a lost box sometimes drifts in the harbour. Fish it out for a reward; a third of them turn out to be sealed mystery containers.
+- Choice events: a whale swims into the harbour (hold your ships for 20 seconds and get 8 gems), and at night the town asks for fireworks (pay for a show and every box is worth double for 45 seconds).
+
 # 1.7.0: New Horizons
 
 - Expansion: from the Global Hub on, sell your port and start again on a new coast (Northern Fjord, Coral Lagoon, Desert Strait, Arctic Sound, Volcano Isle). You earn Anchors from what your port made, and every Anchor makes all boxes worth 5% more in every future port. Gems, the Cargo Collection, secrets and purchases carry over.
