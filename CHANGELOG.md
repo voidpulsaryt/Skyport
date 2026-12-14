@@ -1,4 +1,41 @@
+# 1.5.0: Harbour Fleet Update
+
+- New models: tugboats that escort ships to and from the berths (2 tugs, then 4 at Tugboats level 4), an orange pilot boat that meets arriving ships, a tug pontoon, rubber-tyred gantry cranes over every yard block that follow the boxes being stacked, and dock workers in hi-vis on the quay.
+- Night: a rotating lighthouse beam, lit office and warehouse windows, quay floodlights, blinking crane lights and ship navigation lights. The day is now 8 minutes long and starts at midday.
+- Ship wakes are short, fading V-wakes with a bow wave instead of long lines across the sea.
+- Waiting ships each get their own anchorage spot, so they no longer overlap.
+- The Harbour Master now berths every waiting ship as soon as a berth is free.
+- Fixed trucks being capped at about 20 boxes a minute per gate lane: Haulier deals now also let more trucks into the port and makes them drive faster, so mid-game income is back to about the 1.0 level. The flow bar matches what the port really does.
+
+# 1.4.0 — Harbor Detail Update
+
+- Refined procedural ship, container, crane, truck, tractor, rail, cruise ship, building and tree graphics.
+- Added ambient patrol craft and nighttime lamp glows.
+- Added cargo research, preventive maintenance and dispatch automation upgrades with save defaults.
+- Native build and visual verification pending.
+
+# 1.3.0 — Visual and operations expansion
+
+- Detailed procedural ship bridges, container hardware, crane bracing, vehicle wheels, locomotive vents, wagon couplers, cruise lifeboats, rooftop equipment and port scenery.
+- Day/night lighting, fog and animated rain; weather affects logistics speed.
+- Four shipping client profiles with tier unlocks and value/speed tradeoffs.
+- Staff hiring and active wages, equipment wear and paid servicing.
+- Warehouse value upgrades, solar installations and regional terminal passive income during active play.
+- Existing saves receive default operations fields. Existing Android bridge retained.
+- JavaScript syntax and simulation/operations checks passed. Browser visual and native Android tests not performed.
+- Based on available 1.1.0 source; loans, prestige and independent overseas maps are not implemented.
+
 # Dockside Tycoon changelog
 
 ## 1.0.0
 - First release: build a container port from a fishing harbour into a megaport.
+
+## 1.1.0 — Port Operations
+- Added three freely selectable operations strategies and seven permanent career milestones with gem rewards in the Port panel.
+- Corrected free harbour master and rail terminal purchase prices; existing unlocks remain intact.
+- Prevented ships departing while cranes are still working and empty trains blocking the terminal indefinitely.
+- Capped train length to fit the map; existing upgrade levels are retained.
+- Improved estimated throughput and offline earnings, including rail and strategy bonuses.
+- Save yard stock on regular saves and restore it on import; save contract upgrade progress immediately.
+- Prevent hidden-tab simulation from overlapping offline earnings and guard repeated offline reward requests.
+- Added simulation smoke tests and rebuilt browser and Android web assets.

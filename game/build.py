@@ -7,7 +7,7 @@ import base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, 'src')
-PARTS = ['core.js', 'sim.js', 'draw.js', 'ui.js', 'main.js']  # order matters: later files use earlier ones
+PARTS = ['core.js', 'sim.js', 'draw.js', 'models.js', 'ui.js', 'main.js']  # order matters: later files use earlier ones
 
 js = '(()=>{\n' + '\n'.join(open(os.path.join(SRC, f), encoding='utf8').read() for f in PARTS)
 test = '--test' in sys.argv

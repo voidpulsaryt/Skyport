@@ -25,9 +25,10 @@ function bld(c,x,y,w,h,ht,roof,wall,r=4,win=true){const e=ht*.35;
   const gr=c.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,shade(roof,.18));gr.addColorStop(1,shade(roof,-.08));c.fillStyle=gr;rr(c,x,y,w,h,r);c.fill();
   c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x+r,y+.6);c.lineTo(x+w-r,y+.6);c.stroke()}
 function boxTop(c,x,y,w,h,col,lift=0){c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
-  c.fillStyle=col;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
+  const depth=2.5+lift*.5;c.fillStyle=shade(col,-.45);c.fillRect(x+1,y+depth,w,h);c.fillStyle=shade(col,-.28);c.fillRect(x+w-1,y+1,2,h+depth);const metal=c.createLinearGradient(x,y,x+w,y+h);metal.addColorStop(0,shade(col,.24));metal.addColorStop(.45,col);metal.addColorStop(1,shade(col,-.15));c.fillStyle=metal;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
   if(w<h)for(let k=y+3;k<y+h-2;k+=3)c.fillRect(x+1,k,w-2,.8);else for(let k=x+3;k<x+w-2;k+=3)c.fillRect(k,y+1,.8,h-2);
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8)}
+  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8);
+  c.fillStyle='rgba(255,255,255,.45)';for(const dx of [1,w-2])for(const dy of [1,h-2])c.fillRect(x+dx,y+dy,1,1);c.fillStyle='rgba(0,0,0,.32)';if(w<h){c.fillRect(x+2,y+h-4,w-4,2);c.fillRect(x+w/2,y+h-6,1,5)}else{c.fillRect(x+w-4,y+2,2,h-4);c.fillRect(x+w-6,y+h/2,5,1)}}
 
 // ---------- static layer ----------
 let stat=null,statSig='',statK=1;
@@ -94,17 +95,25 @@ function drawStatic(){const K=statK=Math.min(2,Math.max(1,CAM.s*dpr*1.05));stat=
   for(let k=0;k<3;k++){const x=1490+k*0,y=886+k*0;}
   for(const [x,y] of [[960,890],[1500,880],[1550,920],[990,940],[1200,960],[1240,895],[720,970],[30,980],[350,975]])tree(c,x,y,10+R()*6);
   for(let i=0;i<3;i++){dot(c,1015+i*58+4,895+6,22,'rgba(0,0,0,.2)');dot(c,1015+i*58,895,22,'#eef1f5');dot(c,1015+i*58,895,14,'#dde2e8');dot(c,1015+i*58,895,3,'#8a94a6')}
+  // Rooftop ventilation, solar panels, road crossings and light poles.
+  for(let j=0;j<6;j++){c.fillStyle='#a5adb3';c.fillRect(55+j*45,880,18,9);c.strokeStyle='#6a747d';c.strokeRect(55+j*45,880,18,9);}
+  for(let j=0;j<S.ops.solar;j++){const x=770+j*25;c.fillStyle='#244b72';c.fillRect(x,883,22,18);c.strokeStyle='#83b1d0';c.strokeRect(x,883,22,18);c.beginPath();c.moveTo(x+11,883);c.lineTo(x+11,901);c.stroke();}
+  for(let x=130;x<W;x+=180){c.fillStyle='#414c55';c.fillRect(x,681,3,14);c.fillStyle='#e5e9ed';c.fillRect(x-4,679,11,3);}
+  for(let j=0;j<6;j++){c.fillStyle='#d6d8d4';c.fillRect(1430+j*5,700,3,48);}
+  // Industrial roof seams, skylights, loading doors and bollards.
+  c.strokeStyle='rgba(75,85,90,.25)';c.lineWidth=.8;for(let x=48;x<338;x+=12){c.beginPath();c.moveTo(x,891);c.lineTo(x,944);c.stroke();}for(let j=0;j<6;j++){const x=56+j*46;c.fillStyle='#34434b';c.fillRect(x,947,30,16);for(let y=949;y<962;y+=3){c.fillStyle='#69767c';c.fillRect(x+1,y,28,1);}dot(c,x-3,963,2,'#e9b43a');dot(c,x+33,963,2,'#e9b43a');}
+  for(let x=24;x<W;x+=48){c.fillStyle='#a29f95';c.fillRect(x,QY+12,1,90);}
   // tractor depot
   c.fillStyle='rgba(255,255,255,.07)';c.fillRect(10,418,96,270);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;for(let k=0;k<=15;k++){c.beginPath();c.moveTo(12,420+k*17.5);c.lineTo(104,420+k*17.5);c.stroke()}txt(c,'DEPOT',58,412,'rgba(255,255,255,.45)',10)
 }
 const pickR=(R,a)=>a[Math.floor(R()*a.length)];
-function tree(c,x,y,r){dot(c,x+r*.5,y+r*.6,r,'rgba(0,0,0,.2)');dot(c,x,y,r,'#3f7a35');dot(c,x-r*.3,y-r*.3,r*.55,'#5c9a4b')}
+function tree(c,x,y,r){dot(c,x+r*.5,y+r*.6,r,'rgba(0,0,0,.2)');dot(c,x,y,r,'#3f7a35');dot(c,x-r*.3,y-r*.3,r*.55,'#5c9a4b');dot(c,x+r*.35,y-r*.2,r*.48,'#4c8b40');dot(c,x-r*.15,y+r*.35,r*.5,'#397435')}
 
 // ---------- ships ----------
 function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// local: bow at -x
   const L=s.len,Wd=s.wid;
   // wake while moving
-  if(s.st!=='moored'&&s.st!=='wait'){c.lineCap='round';for(const sg of [-1,1]){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-L/2+6,sg*Wd*.2);c.quadraticCurveTo(-L/2+40,sg*Wd*.7,L/2+70,sg*Wd*1.3);c.stroke()}c.fillStyle='rgba(255,255,255,.22)';c.fillRect(L/2,-Wd*.3,60,Wd*.6)}
+  if(s.st!=='moored'&&s.st!=='wait'){c.save();c.translate(L/2-6,0);wake(c,150,Wd*.8,110);c.restore();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;c.lineCap='round';for(const sg of [-1,1]){c.beginPath();c.moveTo(-L/2+2,0);c.quadraticCurveTo(-L/2+16,sg*Wd*.55,-L/2+46,sg*Wd*.72);c.stroke()}}
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,6,8);c.fill();
   c.fillStyle=s.hull;hull(c,L,Wd,0,0);c.fill();
   c.fillStyle=s.gold?'#f7e29a':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
@@ -112,6 +121,15 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   // superstructure at the stern
   const sx=L/2-30;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(sx-2,-Wd/2+6,18,Wd-8);c.fillStyle='#f4f6fa';c.fillRect(sx-4,-Wd/2+4,18,Wd-8);c.fillStyle='#1e2f48';c.fillRect(sx-3,-Wd/2+5,3,Wd-10);
   c.fillStyle=s.gold?'#d9a520':'#e0473f';c.fillRect(sx+8,-4,6,8);
+  // Bridge windows, radar, mooring gear and deck safety markings.
+  c.fillStyle='#8db9d0';for(let j=0;j<5;j++)c.fillRect(sx-2,-Wd/2+7+j*(Wd-14)/5,5,3);
+  c.fillStyle='#b9c3ce';c.fillRect(sx+3,-1,12,2);dot(c,sx+9,0,2,'#ffffff');
+  for(const sy of [-1,1]){dot(c,-L/2+25,sy*Wd*.2,3,'#9ca7b4');c.fillStyle='#f0cf76';c.fillRect(-L/2+36,sy*(Wd/2-4),L-75,1);}
+  // Raised forecastle, anchor winches, hatch coamings and navigation lights.
+  c.fillStyle='#65747a';hull(c,L*.24,Wd*.72,-L*.34,0);c.fill();
+  for(const sy of [-1,1]){dot(c,-L/2+32,sy*Wd*.23,4,'#26343c');dot(c,-L/2+32,sy*Wd*.23,2,'#a7b4b9');dot(c,sx+3,sy*(Wd/2-5),1.8,sy<0?'#e74b42':'#49cf83');}
+  c.strokeStyle='#b9c4c7';c.lineWidth=.8;for(const sy of [-1,1]){c.beginPath();c.moveTo(-L/2+42,sy*(Wd/2-2));c.lineTo(L/2-4,sy*(Wd/2-2));c.stroke();}
+  c.fillStyle='#343e48';c.fillRect(sx+8,-6,9,12);c.fillStyle='#8999a1';c.fillRect(sx+9,-5,6,3);
   c.restore();
   // deck boxes (drawn in world space so the grid lines up with the cranes)
   for(let i=0;i<s.total;i++){const p=deckPos(s,i),bw=(s.len-46)/s.cols;const w=bw-2,h=(s.wid-10)/s.rows-1.5;
@@ -135,7 +153,11 @@ function drawCrane(c,cr){const x=cr.x,y0=QY-92,y1=QY+82;
   c.fillStyle='#f4f6fa';c.fillRect(x-7,y0,14,3);
   // machinery house and cab
   bld(c,x-11,QY+30,22,20,6,'#f4f6fa','#c6ccd4',2,false);
+  // Walkways, cross bracing, access ladder and cable reels.
+  c.strokeStyle='#8d431b';c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
+  c.fillStyle='#f8d37a';c.fillRect(x+8,y0,2,y1-y0);for(let y=y0;y<y1;y+=5)c.fillRect(x+7,y,5,1);dot(c,x-7,QY+42,4,'#38434d');
   // trolley + spreader + box
+  for(const dx of [-15,15]){for(const yy of [QY+6,QY+56]){c.fillStyle='#28343d';c.fillRect(x+dx-5,yy-3,10,6);c.fillStyle='#9aa5ad';c.fillRect(x+dx-3,yy-2,6,2);}}c.fillStyle='#345567';c.fillRect(x-9,QY+32,17,5);c.strokeStyle='#ffe0a1';c.lineWidth=.8;c.strokeRect(x-13,QY+29,26,23);
   const ty=cr.ty;c.fillStyle='#2b3140';c.fillRect(x-8,ty-6,16,12);
   if(cr.box)boxTop(c,x-10,ty-14,20,28,cr.box,1);
   c.strokeStyle='#ffd24a';c.lineWidth=1.4;c.strokeRect(x-10,ty-14,20,28);
@@ -146,31 +168,37 @@ function drawTractor(c,t){c.save();c.translate(t.x,t.y);c.rotate(t.h);
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-15,-5,34,13);
   c.fillStyle='#3a3f48';c.fillRect(-17,-6,24,12);
   if(t.carry)boxTop(c,-18,-7,26,14,t.carry);
-  c.fillStyle='#f2b31b';rr(c,8,-6,10,12,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(14,-4.5,3,9);c.restore()}
+  vehicleWheels(c,-15,17,6);c.fillStyle='#f2b31b';rr(c,8,-6,10,12,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(14,-4.5,3,9);cabDetail(c,8,10);c.restore()}
 function drawTruck(c,k){c.save();c.translate(k.x,k.y);c.rotate(k.h);
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-20,-5,46,14);c.fillStyle='#2f343c';c.fillRect(-22,-6,32,12);
   if(k.carry)boxTop(c,-24,-7,34,14,k.carry);
-  c.fillStyle=k.col;rr(c,11,-6.5,13,13,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(20,-5,3,10);c.restore()}
+  vehicleWheels(c,-20,23,6);c.fillStyle=k.col;rr(c,11,-6.5,13,13,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(20,-5,3,10);cabDetail(c,11,13);c.restore()}
+function cabDetail(c,x,w){c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x+1,-5,w-3,2);c.fillStyle='#273943';c.fillRect(x+2,-7,4,2);c.fillRect(x+2,5,4,2);c.fillStyle='#c6d2d7';c.fillRect(x+w-1,-4,1,8);c.fillStyle='#ffebba';c.fillRect(x+w,-5,1.5,2);c.fillRect(x+w,3,1.5,2);c.fillStyle='#a93232';c.fillRect(x-1,-5,1,2);c.fillRect(x-1,3,1,2)}
+function vehicleWheels(c,a,b,y){for(const x of [a,a+5,b-5])for(const sy of [-1,1]){c.fillStyle='#171c24';rr(c,x,sy*y-1.5,5,3,1);c.fill();c.fillStyle='#8a949e';c.fillRect(x+1,sy*y-1,2,2)}c.fillStyle='#ffe8aa';c.fillRect(b, -4,2,2);c.fillRect(b,2,2,2)}
 function drawTrain(c,r){const y=RAIL_Y;
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(r.x+4,y-6,60,16);c.fillStyle='#e0473f';rr(c,r.x,y-9,62,18,4);c.fill();c.fillStyle='#f2b31b';c.fillRect(r.x,y-2,62,4);c.fillStyle='#1d2a3c';c.fillRect(r.x+2,y-7,8,14);
-  for(let k=0;k<r.cars;k++){const x=r.x+70+k*62;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y-5,58,14);c.fillStyle='#4a5260';c.fillRect(x,y-7,58,14);
+  c.fillStyle='#303944';for(let j=0;j<6;j++)c.fillRect(r.x+20+j*5,y-6,2,12);c.fillStyle='#e9edf0';c.fillRect(r.x+1,y-6,2,3);c.fillRect(r.x+1,y+3,2,3);
+  c.fillStyle='#aeb9bd';c.fillRect(r.x+13,y-7,3,14);for(const dx of [20,40]){dot(c,r.x+dx,y,4,'#303943');dot(c,r.x+dx,y,2.5,'#77858d');}c.fillStyle='#f4d5a1';c.fillRect(r.x+59,y-6,2,3);c.fillRect(r.x+59,y+3,2,3);
+  for(let k=0;k<r.cars;k++){const x=r.x+70+k*62;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y-5,58,14);c.fillStyle='#4a5260';c.fillRect(x,y-7,58,14);c.fillStyle='#232b34';c.fillRect(x+58,y-2,4,4);for(const z of [5,48]){c.fillRect(x+z,y-9,7,3);c.fillRect(x+z,y+6,7,3);}
     for(let j=0;j<2;j++){const i=k*2+j;if(i<r.n&&!flyBoxes.some(f=>f.r===r&&f.i===i))boxTop(c,x+1+j*29,y-8,27,16,r.colors?.[i]||'#2a6fd6')}}}
 
 // ---------- the frame ----------
 let lastT=performance.now(),uiT=0;
 function frame(now){requestAnimationFrame(frame);let dt=(now-lastT)/1000;lastT=now;
   if(dt>1)dt=0;dt=Math.min(dt,.1);
-  if(started){step(dt);uiT-=dt;if(uiT<=0){uiT=.25;updHud()}}
+  if(started&&!document.hidden){step(dt);uiT-=dt;if(uiT<=0){uiT=.25;updHud()}}
   render(now/1000)}
 function render(t){const c=ctx;
-  const sig=[nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
+  const sig=[S.ops.solar,nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
   c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#15507f';c.fillRect(0,0,cw,ch);
   c.translate(cw/2,ch/2);c.scale(CAM.s,CAM.s);c.translate(-CAM.x,-CAM.y);
   c.drawImage(stat,0,0,W,H);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
+  drawTugBerth(c);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
+  drawPilot(c);drawTugs(c);
   // ships waiting: a call button
   const fb=freeBerth();for(const s of ships)if(s.st==='wait'&&fb>=0&&!lv('master')){const pul=1+Math.sin(t*5)*.06;c.save();c.translate(s.x,s.y-s.wid/2-22);c.scale(pul/Math.max(.6,CAM.s),pul/Math.max(.6,CAM.s));c.fillStyle='#ff7a1a';rr(c,-58,-15,116,30,15);c.fill();c.fillStyle='#a84800';c.fillRect(-6,14,12,4);txt(c,'TAP TO BERTH',0,1,'#2a1300',13);c.restore()}
   // yard boxes
@@ -178,20 +206,28 @@ function render(t){const c=ctx;
   for(const b of aprons)for(const a of b||[])boxTop(c,a.x-10,APRON_Y-14,20,28,a.col);
   for(const r of trains)drawTrain(c,r);
   if(trains.some(r=>r.st==='load')){const r=trains[0],q=carPos(r,Math.max(0,r.n-1));const x=q.x;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x-14,778,52,8);c.fillStyle='#2a6fd6';c.fillRect(x-26,770,52,7);c.fillRect(x-26,846,52,7);c.fillStyle='#1e57ad';c.fillRect(x-26,770,6,83);c.fillRect(x+20,770,6,83);c.fillStyle='#2b3140';c.fillRect(x-8,RAIL_Y-8,16,16)}
+  drawWorkers(c);
   for(const k of trucks)drawTruck(c,k);
   for(const t2 of tractors)drawTractor(c,t2);
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
+  drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}
   for(const f of fl){const a=1-f.t/1.4;c.globalAlpha=a;c.save();c.translate(f.x,f.y-f.t*40);const z=1/Math.max(.55,CAM.s);c.scale(z,z);c.font=F(900,16);c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.textAlign='center';c.strokeText(f.txt,0,0);txt(c,f.txt,0,0,f.c,16);c.restore();c.globalAlpha=1}
   if(EV&&EV.k==='rush'){c.fillStyle=`rgba(255,200,61,${.06+.04*Math.sin(t*4)})`;c.fillRect(0,0,W,H)}
+  // Day/night and weather overlay; UI remains bright and readable.
+  const night=Math.max(0,-Math.cos(t/240*Math.PI)*.62-.08);// an 8-minute day, starting at middayc.fillStyle=`rgba(10,24,65,${night*.42})`;c.fillRect(0,0,W,H);
+  if(night>.25){c.save();c.globalAlpha=night*.6;for(let x=130;x<W;x+=180){const light=c.createRadialGradient(x,687,1,x,687,22);light.addColorStop(0,'rgba(255,232,169,.8)');light.addColorStop(1,'rgba(255,232,169,0)');c.fillStyle=light;c.fillRect(x-22,665,44,44);}c.restore();}
+  drawNightLights(c,night,t);
+  if(S.ops.weather===1){c.fillStyle='rgba(205,220,230,.22)';c.fillRect(0,0,W,H)}
+  if(S.ops.weather===2){c.fillStyle='rgba(28,48,75,.22)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(210,235,255,.35)';c.lineWidth=1; c.beginPath();for(let i=0;i<150;i++){const x=(i*113+t*170)%W,y=(i*79+t*340)%H;c.moveTo(x,y);c.lineTo(x-8,y+20)}c.stroke()}
   tutDraw(c,t);
 }
 function drawCruise(c){const x=cruise.x,y=cruise.y+20,L=300,Wd=50;c.save();c.translate(x,y);
   c.lineCap='round';for(const sg of [-1,1]){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-L/2+6,sg*Wd*.2);c.quadraticCurveTo(-L/2+50,sg*Wd*.8,L/2+110,sg*Wd*1.4);c.stroke()}c.fillStyle='rgba(255,255,255,.2)';c.fillRect(L/2,-Wd*.3,80,Wd*.6);
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,8,10);c.fill();c.fillStyle='#f4f6fa';hull(c,L,Wd,0,0);c.fill();c.fillStyle='#dfe6ee';hull(c,L-12,Wd-12,0,0);c.fill();
-  c.fillStyle='#1d6fa5';rr(c,-60,-12,140,24,8);c.fill();dot(c,60,0,9,'#e0473f');dot(c,20,0,9,'#e0473f');c.fillStyle='#4fc3e8';rr(c,-110,-10,40,20,6);c.fill();
+  c.fillStyle='#1d6fa5';rr(c,-60,-12,140,24,8);c.fill();dot(c,60,0,9,'#e0473f');dot(c,20,0,9,'#e0473f');c.fillStyle='#4fc3e8';rr(c,-110,-10,40,20,6);c.fill();for(let j=0;j<12;j++){for(const sy of [-1,1]){c.fillStyle='#e6c28a';rr(c,-65+j*12,sy*18-3,8,6,2);c.fill();}}c.strokeStyle='#ffffff';c.strokeRect(-105,-8,30,16);for(const sy of [-1,1]){c.fillStyle='#7296ac';for(let j=0;j<18;j++)c.fillRect(-90+j*11,sy*12-1,5,2);c.strokeStyle='#aab9c2';c.beginPath();c.moveTo(-110,sy*21);c.lineTo(140,sy*21);c.stroke();}c.fillStyle='#f9f6e9';for(let j=0;j<5;j++)c.fillRect(-100+j*5,-7,3,5);
   if(!cruise.tap){const z=1/Math.max(.6,CAM.s);c.scale(z,z);c.fillStyle='#3cc9ec';rr(c,-50,-62,100,28,14);c.fill();txt(c,'TAP: +3 GEMS',0,-48,'#022b3a',12)}
   c.restore()}

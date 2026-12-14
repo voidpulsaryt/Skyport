@@ -28,7 +28,8 @@ function start(){if(started)return;started=true;audioInit();$('#intro').remove()
   updHud();save()}
 load();fillCtr();setButtons();resize();buildWorld();
 // restore yard stock that was saved as a simple count
-if(S.yardN){let n=S.yardN;for(const s of slots){while(n>0&&s.h<2){s.h++;s.c.push(pick(BOXC));n--}}}
+function restoreYard(){let n=clamp(Number(S.yardN)||0,0,yardCap());for(const s of slots){while(n>0&&s.h<2){s.h++;s.c.push(pick(BOXC));n--}}}
+restoreYard();
 addEventListener('resize',resize);
 $('#intro').addEventListener('click',start);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){S.yardN=yardCount();save()}else lastT=performance.now()-0});

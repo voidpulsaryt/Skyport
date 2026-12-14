@@ -26,9 +26,9 @@ function effText(u,l){switch(u.id){
   case 'crane':return (60/ (5.2/(1+.11*l)/(S.starter?1.25:1))).toFixed(1)+' boxes/min per crane';
   case 'cranes':return l+' per berth';case 'berth':return l+' berth'+(l>1?'s':'');
   case 'tug':return 'Docking '+(14/(1+.35*l)).toFixed(1)+'s';case 'tractors':return l+' tractor'+(l>1?'s':'');
-  case 'tspd':return Math.round(90*(1+.08*l))+' km/h';case 'yard':return l*40+' boxes';
-  case 'haul':return 'A truck every '+(6/(1+.11*l)).toFixed(1)+'s per lane';case 'gate':return l+' lane'+(l>1?'s':'');
-  case 'rail':return l?'Open':'Closed';case 'tcap':return (8+3*l)+' boxes per train';case 'tfreq':return 'Every '+Math.round(70/(1+.09*l))+'s';
+  case 'tspd':return Math.round(90*(1+.08*l)*policy().speed)+' speed';case 'yard':return l*40+' boxes';
+  case 'haul':return 'A truck every '+(6/(1+.11*l)/policy().speed).toFixed(1)+'s per lane';case 'gate':return l+' lane'+(l>1?'s':'');
+  case 'rail':return l?'Open':'Closed';case 'tcap':return Math.min(36,8+3*l)+' boxes per train';case 'tfreq':return 'Every '+Math.round(70/(1+.09*l))+'s';
   case 'customs':return '+'+(l*15)+'% box value';case 'master':return l?'Hired':'Not hired';case 'offline':return (2+l)+'h of offline earnings'}}
 function bulk(u,mul){let l=lv(u.id),n=0,cost=0;const mx=upMax(u);const want=mul==='max'?999:mul;while(l<mx&&n<want){const c=upCost(u,l);if(mul==='max'&&cost+c>S.money)break;cost+=c;l++;n++}return{n,cost}}
 function upHtml(){const r=rates();const bn={quay:'cranes',yard:'yard tractors',land:'trucks and trains'}[r.bn];
@@ -44,7 +44,7 @@ function upHtml(){const r=rates();const bn={quay:'cranes',yard:'yard tractors',l
 function openUp(){openModal('Upgrades',upHtml(),{wide:true,live(){const y=$('#mbody').scrollTop;$('#mbody').innerHTML=upHtml();$('#mbody').scrollTop=y},bind:bindUp})}
 function bindUp(m){m.onclick=e=>{const t=e.target.closest('[data-tab],[data-mul],[data-buy]');if(!t)return;
   if(t.dataset.tab){upTab=t.dataset.tab;sfx('tap')}else if(t.dataset.mul){upMul=t.dataset.mul==='max'?'max':+t.dataset.mul;sfx('tap')}
-  else{const u=UPGM[t.dataset.buy],b=bulk(u,u.list?1:upMul);if(!b.n||S.money<b.cost){sfx('no');return}S.money-=b.cost;S.L[u.id]+=b.n;applyUp(u);sfx('buy');buzz(15);tutEvent('buy:'+u.id);ctrEvent('upg',b.n)}
+  else{const u=UPGM[t.dataset.buy],b=bulk(u,u.list?1:upMul);if(upLocked(u)||!b.n||S.money<b.cost){sfx('no');return}S.money-=b.cost;S.L[u.id]+=b.n;applyUp(u);sfx('buy');buzz(15);tutEvent('buy:'+u.id);ctrEvent('upg',b.n);save()}
   panel.live()}}
 function applyUp(u){if(u.id==='cranes'||u.id==='berth')rebuildCranes();if(u.id==='tractors'){while(tractors.length<nTractors())tractors.push(mkTractor(tractors.length))}
   if(u.id==='yard'){const want=yardCap()/2;while(slots.length<want){const i=slots.length;slots.push({b:Math.floor(i/20),s:i%20,h:0,c:[],res:0,out:0})}}
@@ -58,8 +58,9 @@ function portHtml(){const t=TIERS[S.tier],nx=TIERS[S.tier+1];
     <button class="cta ${ok&&S.money>=nx.fee?'':'sec'}" data-tier>${ok?'Upgrade port for '+$$(nx.fee):'Earn '+$$(nx.need-S.life)+' more'}</button></div>`}
   else h+=`<div class="card hot"><b>You run a Megaport!</b><small>Keep upgrading to push your income even higher.</small></div>`;
   h+=`<div class="grid2" style="margin-top:10px">${TIERS.map((x,i)=>`<div class="card" style="opacity:${i<=S.tier?1:.55}"><b style="font-size:13px">${i<=S.tier?'✓ ':''}${x.n}</b><small style="margin:0">${x.ship} · ${$$(x.v)}/box</small></div>`).join('')}</div>`;
+  h+=opsHtml()+managementHtml();
   h+=`<div class="note" style="margin-top:10px">Stats: ${fmt(S.st.boxes)} boxes stacked · ${fmt(S.st.ships)} ships · ${fmt(S.st.trucks)} trucks · ${fmt(S.st.trains)} trains · ${S.st.golden} golden ships</div>`;return h}
-function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
+function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
   S.money-=nx.fee;S.tier++;ships.forEach(s=>{if(s.st==='in'||s.st==='wait')s.gone=true});statSig='';sfx('tier');buzz(40);toast('Welcome to '+TIERS[S.tier].n+'! Bigger ships are on their way');S.gems+=10;save();panel.live()}})}
 
 // ---------- contracts ----------
@@ -129,15 +130,15 @@ function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
-function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();statSig='';updHud();return true}catch(e){return false}}
+function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();restoreYard();statSig='';updHud();return true}catch(e){return false}}
 
 // ---------- offline earnings ----------
 function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec,cap);if(t<30)return;const boostPart=Math.min(S.boost,t);S.boost=Math.max(0,S.boost-t);
-  const base=incomeRate()/(S.boost>0||boostPart?1:1);let v=rates().flow*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*t+(boostPart? rates().flow*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*boostPart:0);
+  const r=rates(),base=r.flow*T().v*policy().value*(1+.15*lv('customs'))*(S.pass?2:1)*(1+.25*r.share);let v=base*(t+boostPart);
   v*=.9;S.money+=v;S.life+=v;
-  if(inSession){toast('While you were away: +'+$$(v));return}
+  save();if(inSession){toast('While you were away: +'+$$(v));return}
   openModal('Welcome back!',`<div class="big disp">${$$(v)}</div><div class="note" style="text-align:center">Your port kept working for ${dur(t)}${sec>cap?' (the limit is '+offlineHours()+'h; raise it with Night shift)':''}.</div>
-   <button class="cta ok" data-dbl>${svg('play').replace('<svg','<svg width="16" height="16"')} Double it</button><button class="cta sec" data-close>Collect</button>`,{bind:m=>m.onclick=async e=>{if(e.target.closest('[data-dbl]')){if(await showAd('offline')){S.money+=v;S.life+=v;toast('Doubled! +'+$$(v));sfx('tier')}closeModal()}}})}
+   <button class="cta ok" data-dbl>${svg('play').replace('<svg','<svg width="16" height="16"')} Double it</button><button class="cta sec" data-close>Collect</button>`,{bind:m=>m.onclick=async e=>{if(e.target.closest('[data-dbl]')){if(e.target.closest('[data-dbl]').disabled)return;e.target.closest('[data-dbl]').disabled=true;if(await showAd('offline')){S.money+=v;S.life+=v;save();toast('Doubled! +'+$$(v));sfx('tier')}closeModal()}}})}
 
 // ---------- input: pan, pinch, wheel, tap ----------
 {const P=new Map();let moved=0,pinch=0;
@@ -174,3 +175,12 @@ function tutDraw(c,t){const s=TUT[S.tut],el=$('#tut');document.querySelectorAll(
   el.style.left=clamp(q.x-150,10,innerWidth-310)+'px';el.style.top=clamp(q.y+28,60,innerHeight-110)+'px';
   // pointing hand
   const bob=Math.sin(t*6)*6;c.save();c.translate(p.x,p.y+bob);const z=1/Math.max(.6,CAM.s);c.scale(z,z);c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(0,-4);c.lineTo(-12,16);c.lineTo(12,16);c.closePath();c.fill();c.restore()}
+
+// Port management and permanent milestones.
+const AWARDS=[['first','First shipment','trucks',1,5],['hundred','Cargo handler','boxes',100,10],['fleet','Busy harbour','ships',25,20],['railway','Rail operator','trains',10,25],['thousand','Industrial logistics','boxes',1000,40],['global','Global operator','tier',3,50],['mega','Megaport director','tier',4,100]];
+function awardProgress(a){return a[2]==='tier'?S.tier:S.st[a[2]]||0}
+function managementHtml(){return `<div class="card" style="margin-top:12px"><b>Operations strategy</b><small>Choose how your port handles cargo. Changes are free.</small>${Object.entries(POLICIES).map(([k,v])=>`<button class="cta ${S.policy===k?'ok':'sec'}" data-policy="${k}">${v.name}${S.policy===k?' ✓':''}</button><small>${Math.round(v.value*100)}% cargo value · ${Math.round(v.speed*100)}% tractor and dispatch speed</small>`).join('')}</div><div class="card" style="margin-top:12px"><b>Career milestones</b><small>${S.awards.length} / ${AWARDS.length} collected</small>${AWARDS.map(a=>{const done=S.awards.includes(a[0]),n=awardProgress(a);return `<div class="row"><div class="ic">${svg('star')}</div><div><b>${a[1]}</b><small>${fmt(Math.min(n,a[3]))} / ${fmt(a[3])} · ${a[4]} gems</small><div class="pbar" style="height:6px"><i style="width:${Math.min(100,n/a[3]*100)}%"></i></div></div><button class="buy ${!done&&n>=a[3]?'ad':'no'}" data-award="${a[0]}" ${done||n<a[3]?'disabled':''}>${done?'✓':'Claim'}</button></div>`}).join('')}</div>`}
+function manageAction(b){if(b.dataset.policy&&Object.hasOwn(POLICIES,b.dataset.policy)){S.policy=b.dataset.policy;toast('Strategy: '+policy().name);save();return}const a=AWARDS.find(a=>a[0]===b.dataset.award);if(a&&!S.awards.includes(a[0])&&awardProgress(a)>=a[3]){S.awards.push(a[0]);S.gems+=a[4];save();sfx('tier');toast('Milestone earned! +'+a[4]+' gems')}}
+
+function opsHtml(){const o=S.ops;return `<div class="card"><b>Operations center</b><small>Weather: ${WEATHER[o.weather]} · Equipment: ${Math.round(o.condition)}% · Speed: ${Math.round(opsSpeed()*100)}%</small><button class="cta sec" data-ops="service">Service equipment · ${$$(T().v*5)}</button><b>Shipping clients</b>${CLIENTS.map((a,i)=>`<button class="cta ${o.client===i?'ok':'sec'}" data-client="${i}" ${i>S.tier?'disabled':''}>${a[0]} · ${Math.round(a[1]*100)}% value ${o.client===i?'✓':''}</button>`).join('')}<b>Infrastructure & workforce</b>${Object.entries(OPS_UP).map(([k,a])=>`<div class="row"><div><b>${a[0]}</b><small>${o[k]} / ${a[1]}${k==='staff'?' · wages '+$$(T().v*o.staff*2)+'/min':k==='remote'?' · unlocks at Container Terminal':''}</small></div><button class="buy" data-ops="${k}" ${o[k]>=a[1]||k==='remote'&&S.tier<2?'disabled':''}>${o[k]>=a[1]?'MAX':$$(opsCost(k))}</button></div>`).join('')}<small>Passive income: ${$$(T().v*(o.remote*12+o.solar*2))}/min while active. Warehouse upgrades increase cargo value. Research adds 5% value per level; preventive maintenance reduces wear; dispatch automation adds 4% speed per level.</small></div>`}
+function opsAction(b){if(b.hasAttribute('data-client')){const i=Number(b.dataset.client);if(Number.isInteger(i)&&i>=0&&i<CLIENTS.length&&i<=S.tier)S.ops.client=i;}else if(b.dataset.ops==='service'){const cost=T().v*5;if(S.money>=cost&&S.ops.condition<100){S.money-=cost;S.ops.condition=100;}else return;}else if(!opsBuy(b.dataset.ops)){toast('Upgrade unavailable or insufficient cash');return;}save();updHud()}

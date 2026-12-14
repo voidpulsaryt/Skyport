@@ -130,7 +130,7 @@ textarea{width:100%;height:80px;border-radius:10px;border:2px solid #cfc8b8;padd
 <script>
 (()=>{
 // ================= Dockside Tycoon =================
-const VERSION='1.0.0';
+const VERSION='1.5.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -185,7 +185,7 @@ const TIERS=[
 // kind: 'lvl' scales with cost*g^lvl, 'list' has fixed costs per step
 const UPG=[
  {id:'crane',tab:'quay',ic:'crane',n:'Crane motors',d:'Cranes lift containers faster',base:12,g:1.155,max:200},
- {id:'cranes',tab:'quay',ic:'crane',n:'Extra crane',d:'More cranes working each berth',list:[0,2200,1.6e5,2.2e7],max:3,start:1},
+ {id:'cranes',tab:'quay',ic:'crane',n:'Extra crane',d:'More cranes working each berth',list:[0,2200,1.6e5],max:3,start:1},
  {id:'berth',tab:'quay',ic:'anchor',n:'New berth',d:'Room for another ship at the quay',list:[0,900,6e4,9e6,2.5e9],max:5,start:1},
  {id:'tug',tab:'quay',ic:'tug',n:'Tugboats',d:'Ships dock and leave faster',base:3000,g:1.9,max:10,tier:1},
  {id:'tractors',tab:'yard',ic:'tractor',n:'Yard tractors',d:'More tractors moving boxes to the yard',base:20,g:1.27,max:60,start:1},
@@ -193,11 +193,11 @@ const UPG=[
  {id:'yard',tab:'yard',ic:'yard',n:'Yard block',d:'Space to store more containers',base:250,g:3.4,max:8,start:1},
  {id:'haul',tab:'land',ic:'truck',n:'Haulier deals',d:'Trucks come to collect more often',base:15,g:1.155,max:200},
  {id:'gate',tab:'land',ic:'gate',n:'Gate lane',d:'More trucks through the gate at once',list:[0,650,4.5e4,6e6],max:4,start:1},
- {id:'rail',tab:'land',ic:'train',n:'Rail terminal',d:'Freight trains carry boxes away (+25% value)',list:[0,1.5e5],max:2,start:0,tier:2},
- {id:'tcap',tab:'land',ic:'train',n:'Longer trains',d:'Each train carries more boxes',base:1.2e5,g:1.24,max:60,req:'rail'},
+ {id:'rail',tab:'land',ic:'train',n:'Rail terminal',d:'Freight trains carry boxes away (+25% value)',list:[1.5e5],max:1,start:0,tier:2},
+ {id:'tcap',tab:'land',ic:'train',n:'Longer trains',d:'Each train carries more boxes',base:1.2e5,g:1.24,max:10,req:'rail'},
  {id:'tfreq',tab:'land',ic:'clock',n:'Train timetable',d:'Trains arrive more often',base:2e5,g:1.26,max:60,req:'rail'},
  {id:'customs',tab:'biz',ic:'shield',n:'Customs office',d:'Each box is worth 15% more',base:400,g:1.42,max:100},
- {id:'master',tab:'biz',ic:'man',n:'Harbour master',d:'Calls waiting ships to free berths for you',list:[0,700],max:2,start:0},
+ {id:'master',tab:'biz',ic:'man',n:'Harbour master',d:'Calls waiting ships to free berths for you',list:[700],max:1,start:0},
  {id:'offline',tab:'biz',ic:'clock',n:'Night shift',d:'Earn for longer while you are away',base:1500,g:3.5,max:10},
 ];
 const UPGM={};UPG.forEach(u=>UPGM[u.id]=u);
@@ -205,14 +205,14 @@ const UPGM={};UPG.forEach(u=>UPGM[u.id]=u);
 // ---------- state ----------
 const SAVE_KEY='dockside-tycoon-v1';
 function fresh(){const L={};UPG.forEach(u=>L[u.id]=u.start||0);return{
-  v:1,money:25,gems:20,life:0,tier:0,L,t0:Date.now(),last:Date.now(),
+  ops:{staff:0,warehouse:0,solar:0,client:0,condition:100,weather:0,clock:0,shift:0,remote:0,research:0,safety:0,dispatch:0},v:1,money:25,gems:20,life:0,tier:0,L,t0:Date.now(),last:Date.now(),
   st:{boxes:0,ships:0,trucks:0,trains:0,taps:0,golden:0},
   boost:0,pass:false,starter:false,tx:[],
-  ctr:[],ctrDone:0,day:{d:'',streak:0},tut:0,adGems:{d:'',n:0},
+  ctr:[],ctrDone:0,awards:[],policy:'balanced',day:{d:'',streak:0},tut:0,adGems:{d:'',n:0},
   set:{sfx:true,mus:true,vib:true,hq:true},seen:{}}}
 let S=fresh();
-function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.L=Object.assign(fresh().L,o.L||{});S.st=Object.assign(fresh().st,o.st||{});S.set=Object.assign(fresh().set,o.set||{})}}catch(e){console.warn('load',e)}}
-function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.ops=Object.assign(fresh().ops,o.ops||{});S.L=Object.assign(fresh().L,o.L||{});S.st=Object.assign(fresh().st,o.st||{});S.set=Object.assign(fresh().set,o.set||{})}}catch(e){console.warn('load',e)}}
+function save(){S.last=Date.now();if(typeof slots!=='undefined'&&slots.length)S.yardN=yardCount();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const lv=id=>S.L[id]||0;
 function upCost(u,l=lv(u.id)){if(u.list)return u.list[l]??Infinity;return Math.ceil(u.base*Math.pow(u.g,l-(u.start||0)))}
 function upMax(u){if(u.id==='berth')return Math.min(u.max,TIERS[S.tier].berths);return u.max}
@@ -221,24 +221,37 @@ function upLocked(u){if(u.tier&&S.tier<u.tier)return 'Unlocks at '+TIERS[u.tier]
 // ---------- the numbers behind the port ----------
 const T=()=>TIERS[S.tier];
 const nBerths=()=>lv('berth'),nCranes=()=>lv('cranes'),nTractors=()=>lv('tractors'),nLanes=()=>lv('gate');
-const craneCycle=()=>5.2/(1+.11*lv('crane'))/(S.starter?1.25:1);       // seconds per box per crane
-const tractorSpeed=()=>90*(1+.08*lv('tspd'));                              // world units per second
-const truckGap=()=>6/(1+.11*lv('haul'));                                 // seconds between trucks per lane
+const craneCycle=()=>5.2/opsSpeed()/(1+.11*lv('crane'))/(S.starter?1.25:1);       // seconds per box per crane
+const tractorSpeed=()=>90*(1+.08*lv('tspd'))*policy().speed*opsSpeed();                              // world units per second
+const truckGap=()=>6/(1+.11*lv('haul'))/policy().speed/opsSpeed();                                 // seconds between trucks per lane
 const yardCap=()=>lv('yard')*40;
-const trainCap=()=>8+3*lv('tcap'),trainGap=()=>70/(1+.09*lv('tfreq'));
+// how many trucks each gate lane can have inside the port, and how fast they drive (both grow with Haulier deals)
+const truckOnSite=()=>Math.min(20,6+Math.floor(lv('haul')/6)),truckSpd=()=>130*Math.min(1.6,1+lv('haul')*.005);
+const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'));
 const dockTime=()=>14/(1+.35*lv('tug'));
-const boxValue=()=>T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
+const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
+const boxValue=()=>opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout
 function rates(){const t=T(),cr=1/craneCycle(),per=nCranes()*cr,unload=t.boxes/per,util=unload/(unload+dockTime()+2);
   const quay=nBerths()*per*util;
   const trip=2*380/tractorSpeed()+3.2,tractor=nTractors()/trip;
-  const truck=nLanes()/truckGap(),train=lv('rail')?trainCap()/trainGap():0;
+  const truck=Math.min(nLanes()/truckGap(),nLanes()*truckOnSite()/(18*130/truckSpd())),train=lv('rail')?trainCap()/Math.max(trainGap(),45+trainCap()*.45):0;
   const exit=truck+train;const flow=Math.min(quay,tractor,exit);
   const bn=flow===quay?'quay':flow===tractor?'yard':'land';
   return{quay,tractor,truck,train,exit,flow,bn,share:train/(exit||1)}}
 function incomeRate(){const r=rates();return r.flow*boxValue()*(1+.25*r.share)}
+
+const CLIENTS=[['Local freight',1,1],['Oceanic Express',1.15,.95],['Polar refrigerated',1.35,.82],['Industrial heavy cargo',1.55,.72]];
+const WEATHER=['Clear','Fog','Storm'];
+function opsSpeed(){const o=S.ops;return (1+.08*o.staff)*(1+.04*o.dispatch)*(.65+.35*o.condition/100)*[1,.9,.72][o.weather]*CLIENTS[o.client][2]}
+function opsValue(){return CLIENTS[S.ops.client][1]*(1+.12*S.ops.warehouse)*(1+.05*S.ops.research)}
+function opsStep(dt){const o=S.ops;o.clock+=dt;o.shift+=dt;if(o.shift>=60){o.shift-=60;o.condition=Math.max(50,o.condition-((1+o.staff*.1)/(1+.3*o.safety)));const cost=T().v*o.staff*2;S.money=Math.max(0,S.money-cost);const revenue=T().v*(o.remote*12+o.solar*2);S.money+=revenue;S.life+=revenue;}if(o.clock>=180){o.clock-=180;o.weather=Math.random()<.6?0:Math.random()<.7?1:2;}}
+const OPS_UP={staff:['Hire worker',10,40,1.8],warehouse:['Expand warehouse',5,250,2.5],solar:['Install solar array',5,150,2],remote:['Acquire regional terminal',3,2500,5],research:['Cargo research',5,350,2.2],safety:['Preventive maintenance',5,180,2],dispatch:['Dispatch automation',5,300,2.2]};
+function opsCost(k){const a=OPS_UP[k];return Math.ceil(a[2]*Math.pow(a[3],S.ops[k])*Math.sqrt(T().v/8))}
+function opsBuy(k){const a=OPS_UP[k];if(!a||S.ops[k]>=a[1]||S.money<opsCost(k)||(k==='remote'&&S.tier<2))return false;S.money-=opsCost(k);S.ops[k]++;return true}
 
 // ---------- port layout (world units) ----------
 const W=1600,H=1000,QY=300;
@@ -257,7 +270,7 @@ let spawnT=2,truckT=[],trainT=12,evT=200,simT=0;
 const nearAisle=x=>AISLES.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
 
 function buildWorld(){
-  ships=[];trucks=[];trains=[];fl=[];flyBoxes=[];
+  ships=[];trucks=[];trains=[];fl=[];flyBoxes=[];modelsInit();
   // cranes: rebuilt from berths x cranes-per-berth
   cranes=[];aprons=[];
   for(let b=0;b<nBerths();b++){aprons[b]=[];for(let k=0;k<nCranes();k++)cranes.push(mkCrane(b,k))}
@@ -280,25 +293,26 @@ function rebuildCranes(){const old=cranes;cranes=[];for(let b=0;b<nBerths();b++)
 const yardCount=()=>slots.reduce((a,s)=>a+s.h,0);
 const yardFree=()=>slots.reduce((a,s)=>a+2-s.h-s.res,0);
 const yardAvail=()=>slots.reduce((a,s)=>a+s.h-s.out,0);
-function reserveIn(x){let best=null,bd=1e9;for(const s of slots){if(s.h+s.res>=2)continue;const p=slotPos(s.b,s.s),d=Math.abs(p.x-x)+(s.h+s.res)*60+s.b*4;if(d<bd){bd=d;best=s}}if(best)best.res++;return best}
-function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0)continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best)best.out++;return best}
+function reserveIn(x){let best=null,bd=1e9;for(const s of slots){if(s.h+s.res>=2)continue;const p=slotPos(s.b,s.s),d=Math.abs(p.x-x)+(s.h+s.res)*60+s.b*4;if(d<bd){bd=d;best=s}}if(best){best.res++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
+function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0)continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best){best.out++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
 
 // ---------- ships ----------
 let SID=0;
 function spawnShip(){const t=T(),gold=S.tut>=6&&Math.random()<.05;const rows=t.wid<40?2:t.wid<50?3:4,cols=Math.ceil(t.boxes/rows);
   const deck=[];for(let i=0;i<t.boxes;i++)deck.push(gold?'#ffc83d':pick(BOXC));
-  const q=ships.filter(s=>s.st==='in'||s.st==='wait').length;
-  ships.push({id:++SID,x:W+200,y:95+q*58,ax:1220-q*20+rnd(-10,10)+260,ay:95+q*58,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])})}
+  // each waiting ship gets its own anchorage spot, so they never overlap
+  const used=ships.filter(s=>s.st==='in'||s.st==='wait').map(s=>s.slot);let q=0;while(used.includes(q))q++;
+  ships.push({id:++SID,slot:q,x:W+220,y:100+q*64,ax:1395-q*14,ay:100+q*64,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])})}
 const SN1=['Nordic','Pacific','Atlantic','Coral','Ocean','Silver','Blue','Iron','Polar','Sunrise','Harbour','Star'],SN2=['Trader','Spirit','Dawn','Express','Pioneer','Voyager','Carrier','Runner','Queen','Mariner','Breeze','Horizon'];
 const shipName=()=>pick(SN1)+' '+pick(SN2);
 function freeBerth(){for(let b=0;b<nBerths();b++)if(!ships.some(s=>s.b===b&&s.st!=='leaving'))return b;return -1}
-function callShip(s){const b=freeBerth();if(b<0||s.st!=='wait')return false;s.b=b;s.st='berth';s.t=0;s.path=[{x:BCX(b),y:150},{x:BCX(b),y:QY-6-s.wid/2}];sfx('horn');S.st.taps++;tutEvent('call');return true}
+function callShip(s){const b=freeBerth();if(b<0||s.st!=='wait')return false;s.b=b;s.slot=-1;s.st='berth';s.t=0;s.path=[{x:BCX(b),y:150},{x:BCX(b),y:QY-6-s.wid/2}];sfx('horn');S.st.taps++;tutEvent('call');return true}
 function moveTo(o,p,spd,dt){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);if(d<1){o.x=p.x;o.y=p.y;return true}const m=Math.min(d,spd*dt);o.x+=dx/d*m;o.y+=dy/d*m;const th=Math.atan2(dy,dx);let dh=th-o.h;while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;o.h+=dh*Math.min(1,dt*6);return false}
 function shipStep(s,dt){
   if(s.st==='in'){if(moveTo(s,{x:s.ax,y:s.ay},90,dt)){s.st='wait';s.h=Math.PI}}
-  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0&&ships.filter(o=>o.st==='berth').length<2)callShip(s)}
+  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0)callShip(s)}
   else if(s.st==='berth'){const spd=(60+lv('tug')*12)*(28/dockTime());if(moveTo(s,s.path[0],spd*.6,dt)){s.path.shift();if(!s.path.length){s.st='moored';s.h=Math.PI;s.t=0}}}
-  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.box)){s.t+=dt;if(s.t>1.2){s.st='leaving';s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
+  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.st!=='idle')){s.t+=dt;if(s.t>1.2){s.st='leaving';s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
       if(s.gold){const bonus=Math.max(60,incomeRate()*90);earn(bonus,s.x,s.y-30,'#ffc83d');S.gems+=2;S.st.golden++;toast('Golden ship bonus! +'+$$(bonus)+' and 2 gems')}}}}
   else if(s.st==='leaving'){const spd=(55+lv('tug')*10)*(28/dockTime());if(moveTo(s,s.path[0],spd*.7,dt)){s.path.shift();if(!s.path.length)s.gone=true}}
 }
@@ -339,7 +353,7 @@ function tractorStep(t,dt){const spd=tractorSpeed();
 function follow(o,spd,dt){if(!o.path.length)return true;if(moveTo(o,o.path[0],spd,dt))o.path.shift();return !o.path.length}
 
 // ---------- trucks ----------
-function truckStep(k,dt){const spd=130;
+function truckStep(k,dt){const spd=truckSpd();
   if(k.st==='in'){if(follow(k,spd,dt)){k.st='pick';k.t=0}}
   else if(k.st==='pick'){k.t+=dt;if(k.t>1.1){const s=k.slot;s.out--;s.h--;k.carry=s.c.pop();k.slot=null;const ax=nearAisle(k.x);
       k.path=k.row?[{x:k.x,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}]:[{x:ax,y:AISLE_Y},{x:ax,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}];k.st='out'}}
@@ -353,8 +367,8 @@ function spawnTruck(){const s=reserveOut(800);if(!s)return false;const p=slotPos
 function trainStep(r,dt){
   if(r.st==='in'){r.x=Math.max(TRAIN_STOP,r.x-150*dt*(r.x-TRAIN_STOP>200?1:Math.max(.15,(r.x-TRAIN_STOP)/200)));if(r.x<=TRAIN_STOP+.5){r.st='load';r.t=0;r.lt=0}}
   else if(r.st==='load'){r.t+=dt;r.lt+=dt;if(r.lt>.45&&r.n<r.cap){const s=reserveOut(r.x-r.n*30,1);if(s){r.lt=0;s.out--;s.h--;const col=s.c.pop(),p=slotPos(s.b,s.s),q=carPos(r,r.n);flyBoxes.push({x0:p.x,y0:p.y,x1:q.x,y1:q.y,t:0,col,r,i:r.n});r.n++}}
-    if(r.n>=r.cap&&!flyBoxes.some(f=>f.r===r)||r.t>28&&r.n>0&&!flyBoxes.some(f=>f.r===r)){r.st='out';sfx('horn2')}}
-  else if(r.st==='out'){r.v=Math.min(160,(r.v||0)+40*dt);r.x-=r.v*dt;if(r.x<-r.cars*62-200){r.gone=true;const v=boxValue()*1.25*r.n;earn(v,140,RAIL_Y-30);S.st.trains++;ctrEvent('trains',r.n)}}
+    if(r.n>=r.cap&&!flyBoxes.some(f=>f.r===r)||r.t>28&&!flyBoxes.some(f=>f.r===r)){r.st='out';sfx('horn2')}}
+  else if(r.st==='out'){r.v=Math.min(160,(r.v||0)+40*dt);r.x-=r.v*dt;if(r.x<-r.cars*62-200){r.gone=true;const v=boxValue()*1.25*r.n;earn(v,140,RAIL_Y-30);if(r.n){S.st.trains++;ctrEvent('trains',r.n)}}}
 }
 const carPos=(r,i)=>{const car=Math.floor(i/2);return{x:r.x+70+car*62+(i%2?14:-14)+24,y:RAIL_Y}};
 function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:Math.ceil(cap/2),n:0,t:0});sfx('horn2')}
@@ -363,7 +377,7 @@ function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:
 function earn(v,x,y,c){S.money+=v;S.life+=v;fl.push({x,y,t:0,txt:'+'+$$(v),c:c||'#7dffb0'});if(Math.random()<.5)sfx('coin')}
 
 // ---------- the main simulation step ----------
-function step(dt){simT+=dt;if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
+function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   // ships arrive while the anchorage has room
   spawnT-=dt;const waiting=ships.filter(s=>s.st==='in'||s.st==='wait').length;
   if(spawnT<=0&&waiting<3){spawnShip();spawnT=T().spawn*(waiting?1.6:1)}
@@ -371,7 +385,7 @@ function step(dt){simT+=dt;if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   for(const c of cranes)craneStep(c,dt);
   for(const t of tractors)tractorStep(t,dt);
   // trucks: each gate lane sends a truck on its own timer when there is a box to collect
-  for(let i=0;i<truckT.length;i++){truckT[i]-=dt;if(truckT[i]<=0){if(trucks.filter(k=>k.st!=='out').length<nLanes()*6&&yardAvail()>0&&spawnTruck())truckT[i]=truckGap();else truckT[i]=.5}}
+  for(let i=0;i<truckT.length;i++){truckT[i]-=dt;if(truckT[i]<=0){if(trucks.filter(k=>k.st!=='out').length<nLanes()*truckOnSite()&&yardAvail()>0&&spawnTruck())truckT[i]=truckGap();else truckT[i]=.5}}
   for(const k of trucks)truckStep(k,dt);trucks=trucks.filter(k=>!k.gone);
   if(lv('rail')){trainT-=dt;if(trainT<=0&&!trains.length){spawnTrain();trainT=trainGap()}}
   for(const r of trains)trainStep(r,dt);trains=trains.filter(r=>!r.gone);
@@ -412,9 +426,10 @@ function bld(c,x,y,w,h,ht,roof,wall,r=4,win=true){const e=ht*.35;
   const gr=c.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,shade(roof,.18));gr.addColorStop(1,shade(roof,-.08));c.fillStyle=gr;rr(c,x,y,w,h,r);c.fill();
   c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x+r,y+.6);c.lineTo(x+w-r,y+.6);c.stroke()}
 function boxTop(c,x,y,w,h,col,lift=0){c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
-  c.fillStyle=col;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
+  const depth=2.5+lift*.5;c.fillStyle=shade(col,-.45);c.fillRect(x+1,y+depth,w,h);c.fillStyle=shade(col,-.28);c.fillRect(x+w-1,y+1,2,h+depth);const metal=c.createLinearGradient(x,y,x+w,y+h);metal.addColorStop(0,shade(col,.24));metal.addColorStop(.45,col);metal.addColorStop(1,shade(col,-.15));c.fillStyle=metal;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
   if(w<h)for(let k=y+3;k<y+h-2;k+=3)c.fillRect(x+1,k,w-2,.8);else for(let k=x+3;k<x+w-2;k+=3)c.fillRect(k,y+1,.8,h-2);
-  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8)}
+  c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8);
+  c.fillStyle='rgba(255,255,255,.45)';for(const dx of [1,w-2])for(const dy of [1,h-2])c.fillRect(x+dx,y+dy,1,1);c.fillStyle='rgba(0,0,0,.32)';if(w<h){c.fillRect(x+2,y+h-4,w-4,2);c.fillRect(x+w/2,y+h-6,1,5)}else{c.fillRect(x+w-4,y+2,2,h-4);c.fillRect(x+w-6,y+h/2,5,1)}}
 
 // ---------- static layer ----------
 let stat=null,statSig='',statK=1;
@@ -481,17 +496,25 @@ function drawStatic(){const K=statK=Math.min(2,Math.max(1,CAM.s*dpr*1.05));stat=
   for(let k=0;k<3;k++){const x=1490+k*0,y=886+k*0;}
   for(const [x,y] of [[960,890],[1500,880],[1550,920],[990,940],[1200,960],[1240,895],[720,970],[30,980],[350,975]])tree(c,x,y,10+R()*6);
   for(let i=0;i<3;i++){dot(c,1015+i*58+4,895+6,22,'rgba(0,0,0,.2)');dot(c,1015+i*58,895,22,'#eef1f5');dot(c,1015+i*58,895,14,'#dde2e8');dot(c,1015+i*58,895,3,'#8a94a6')}
+  // Rooftop ventilation, solar panels, road crossings and light poles.
+  for(let j=0;j<6;j++){c.fillStyle='#a5adb3';c.fillRect(55+j*45,880,18,9);c.strokeStyle='#6a747d';c.strokeRect(55+j*45,880,18,9);}
+  for(let j=0;j<S.ops.solar;j++){const x=770+j*25;c.fillStyle='#244b72';c.fillRect(x,883,22,18);c.strokeStyle='#83b1d0';c.strokeRect(x,883,22,18);c.beginPath();c.moveTo(x+11,883);c.lineTo(x+11,901);c.stroke();}
+  for(let x=130;x<W;x+=180){c.fillStyle='#414c55';c.fillRect(x,681,3,14);c.fillStyle='#e5e9ed';c.fillRect(x-4,679,11,3);}
+  for(let j=0;j<6;j++){c.fillStyle='#d6d8d4';c.fillRect(1430+j*5,700,3,48);}
+  // Industrial roof seams, skylights, loading doors and bollards.
+  c.strokeStyle='rgba(75,85,90,.25)';c.lineWidth=.8;for(let x=48;x<338;x+=12){c.beginPath();c.moveTo(x,891);c.lineTo(x,944);c.stroke();}for(let j=0;j<6;j++){const x=56+j*46;c.fillStyle='#34434b';c.fillRect(x,947,30,16);for(let y=949;y<962;y+=3){c.fillStyle='#69767c';c.fillRect(x+1,y,28,1);}dot(c,x-3,963,2,'#e9b43a');dot(c,x+33,963,2,'#e9b43a');}
+  for(let x=24;x<W;x+=48){c.fillStyle='#a29f95';c.fillRect(x,QY+12,1,90);}
   // tractor depot
   c.fillStyle='rgba(255,255,255,.07)';c.fillRect(10,418,96,270);c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=1;for(let k=0;k<=15;k++){c.beginPath();c.moveTo(12,420+k*17.5);c.lineTo(104,420+k*17.5);c.stroke()}txt(c,'DEPOT',58,412,'rgba(255,255,255,.45)',10)
 }
 const pickR=(R,a)=>a[Math.floor(R()*a.length)];
-function tree(c,x,y,r){dot(c,x+r*.5,y+r*.6,r,'rgba(0,0,0,.2)');dot(c,x,y,r,'#3f7a35');dot(c,x-r*.3,y-r*.3,r*.55,'#5c9a4b')}
+function tree(c,x,y,r){dot(c,x+r*.5,y+r*.6,r,'rgba(0,0,0,.2)');dot(c,x,y,r,'#3f7a35');dot(c,x-r*.3,y-r*.3,r*.55,'#5c9a4b');dot(c,x+r*.35,y-r*.2,r*.48,'#4c8b40');dot(c,x-r*.15,y+r*.35,r*.5,'#397435')}
 
 // ---------- ships ----------
 function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// local: bow at -x
   const L=s.len,Wd=s.wid;
   // wake while moving
-  if(s.st!=='moored'&&s.st!=='wait'){c.lineCap='round';for(const sg of [-1,1]){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-L/2+6,sg*Wd*.2);c.quadraticCurveTo(-L/2+40,sg*Wd*.7,L/2+70,sg*Wd*1.3);c.stroke()}c.fillStyle='rgba(255,255,255,.22)';c.fillRect(L/2,-Wd*.3,60,Wd*.6)}
+  if(s.st!=='moored'&&s.st!=='wait'){c.save();c.translate(L/2-6,0);wake(c,150,Wd*.8,110);c.restore();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;c.lineCap='round';for(const sg of [-1,1]){c.beginPath();c.moveTo(-L/2+2,0);c.quadraticCurveTo(-L/2+16,sg*Wd*.55,-L/2+46,sg*Wd*.72);c.stroke()}}
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,6,8);c.fill();
   c.fillStyle=s.hull;hull(c,L,Wd,0,0);c.fill();
   c.fillStyle=s.gold?'#f7e29a':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
@@ -499,6 +522,15 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   // superstructure at the stern
   const sx=L/2-30;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(sx-2,-Wd/2+6,18,Wd-8);c.fillStyle='#f4f6fa';c.fillRect(sx-4,-Wd/2+4,18,Wd-8);c.fillStyle='#1e2f48';c.fillRect(sx-3,-Wd/2+5,3,Wd-10);
   c.fillStyle=s.gold?'#d9a520':'#e0473f';c.fillRect(sx+8,-4,6,8);
+  // Bridge windows, radar, mooring gear and deck safety markings.
+  c.fillStyle='#8db9d0';for(let j=0;j<5;j++)c.fillRect(sx-2,-Wd/2+7+j*(Wd-14)/5,5,3);
+  c.fillStyle='#b9c3ce';c.fillRect(sx+3,-1,12,2);dot(c,sx+9,0,2,'#ffffff');
+  for(const sy of [-1,1]){dot(c,-L/2+25,sy*Wd*.2,3,'#9ca7b4');c.fillStyle='#f0cf76';c.fillRect(-L/2+36,sy*(Wd/2-4),L-75,1);}
+  // Raised forecastle, anchor winches, hatch coamings and navigation lights.
+  c.fillStyle='#65747a';hull(c,L*.24,Wd*.72,-L*.34,0);c.fill();
+  for(const sy of [-1,1]){dot(c,-L/2+32,sy*Wd*.23,4,'#26343c');dot(c,-L/2+32,sy*Wd*.23,2,'#a7b4b9');dot(c,sx+3,sy*(Wd/2-5),1.8,sy<0?'#e74b42':'#49cf83');}
+  c.strokeStyle='#b9c4c7';c.lineWidth=.8;for(const sy of [-1,1]){c.beginPath();c.moveTo(-L/2+42,sy*(Wd/2-2));c.lineTo(L/2-4,sy*(Wd/2-2));c.stroke();}
+  c.fillStyle='#343e48';c.fillRect(sx+8,-6,9,12);c.fillStyle='#8999a1';c.fillRect(sx+9,-5,6,3);
   c.restore();
   // deck boxes (drawn in world space so the grid lines up with the cranes)
   for(let i=0;i<s.total;i++){const p=deckPos(s,i),bw=(s.len-46)/s.cols;const w=bw-2,h=(s.wid-10)/s.rows-1.5;
@@ -522,7 +554,11 @@ function drawCrane(c,cr){const x=cr.x,y0=QY-92,y1=QY+82;
   c.fillStyle='#f4f6fa';c.fillRect(x-7,y0,14,3);
   // machinery house and cab
   bld(c,x-11,QY+30,22,20,6,'#f4f6fa','#c6ccd4',2,false);
+  // Walkways, cross bracing, access ladder and cable reels.
+  c.strokeStyle='#8d431b';c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
+  c.fillStyle='#f8d37a';c.fillRect(x+8,y0,2,y1-y0);for(let y=y0;y<y1;y+=5)c.fillRect(x+7,y,5,1);dot(c,x-7,QY+42,4,'#38434d');
   // trolley + spreader + box
+  for(const dx of [-15,15]){for(const yy of [QY+6,QY+56]){c.fillStyle='#28343d';c.fillRect(x+dx-5,yy-3,10,6);c.fillStyle='#9aa5ad';c.fillRect(x+dx-3,yy-2,6,2);}}c.fillStyle='#345567';c.fillRect(x-9,QY+32,17,5);c.strokeStyle='#ffe0a1';c.lineWidth=.8;c.strokeRect(x-13,QY+29,26,23);
   const ty=cr.ty;c.fillStyle='#2b3140';c.fillRect(x-8,ty-6,16,12);
   if(cr.box)boxTop(c,x-10,ty-14,20,28,cr.box,1);
   c.strokeStyle='#ffd24a';c.lineWidth=1.4;c.strokeRect(x-10,ty-14,20,28);
@@ -533,31 +569,37 @@ function drawTractor(c,t){c.save();c.translate(t.x,t.y);c.rotate(t.h);
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-15,-5,34,13);
   c.fillStyle='#3a3f48';c.fillRect(-17,-6,24,12);
   if(t.carry)boxTop(c,-18,-7,26,14,t.carry);
-  c.fillStyle='#f2b31b';rr(c,8,-6,10,12,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(14,-4.5,3,9);c.restore()}
+  vehicleWheels(c,-15,17,6);c.fillStyle='#f2b31b';rr(c,8,-6,10,12,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(14,-4.5,3,9);cabDetail(c,8,10);c.restore()}
 function drawTruck(c,k){c.save();c.translate(k.x,k.y);c.rotate(k.h);
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(-20,-5,46,14);c.fillStyle='#2f343c';c.fillRect(-22,-6,32,12);
   if(k.carry)boxTop(c,-24,-7,34,14,k.carry);
-  c.fillStyle=k.col;rr(c,11,-6.5,13,13,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(20,-5,3,10);c.restore()}
+  vehicleWheels(c,-20,23,6);c.fillStyle=k.col;rr(c,11,-6.5,13,13,2);c.fill();c.fillStyle='#1d2a3c';c.fillRect(20,-5,3,10);cabDetail(c,11,13);c.restore()}
+function cabDetail(c,x,w){c.fillStyle='rgba(255,255,255,.3)';c.fillRect(x+1,-5,w-3,2);c.fillStyle='#273943';c.fillRect(x+2,-7,4,2);c.fillRect(x+2,5,4,2);c.fillStyle='#c6d2d7';c.fillRect(x+w-1,-4,1,8);c.fillStyle='#ffebba';c.fillRect(x+w,-5,1.5,2);c.fillRect(x+w,3,1.5,2);c.fillStyle='#a93232';c.fillRect(x-1,-5,1,2);c.fillRect(x-1,3,1,2)}
+function vehicleWheels(c,a,b,y){for(const x of [a,a+5,b-5])for(const sy of [-1,1]){c.fillStyle='#171c24';rr(c,x,sy*y-1.5,5,3,1);c.fill();c.fillStyle='#8a949e';c.fillRect(x+1,sy*y-1,2,2)}c.fillStyle='#ffe8aa';c.fillRect(b, -4,2,2);c.fillRect(b,2,2,2)}
 function drawTrain(c,r){const y=RAIL_Y;
   c.fillStyle='rgba(0,0,0,.25)';c.fillRect(r.x+4,y-6,60,16);c.fillStyle='#e0473f';rr(c,r.x,y-9,62,18,4);c.fill();c.fillStyle='#f2b31b';c.fillRect(r.x,y-2,62,4);c.fillStyle='#1d2a3c';c.fillRect(r.x+2,y-7,8,14);
-  for(let k=0;k<r.cars;k++){const x=r.x+70+k*62;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y-5,58,14);c.fillStyle='#4a5260';c.fillRect(x,y-7,58,14);
+  c.fillStyle='#303944';for(let j=0;j<6;j++)c.fillRect(r.x+20+j*5,y-6,2,12);c.fillStyle='#e9edf0';c.fillRect(r.x+1,y-6,2,3);c.fillRect(r.x+1,y+3,2,3);
+  c.fillStyle='#aeb9bd';c.fillRect(r.x+13,y-7,3,14);for(const dx of [20,40]){dot(c,r.x+dx,y,4,'#303943');dot(c,r.x+dx,y,2.5,'#77858d');}c.fillStyle='#f4d5a1';c.fillRect(r.x+59,y-6,2,3);c.fillRect(r.x+59,y+3,2,3);
+  for(let k=0;k<r.cars;k++){const x=r.x+70+k*62;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y-5,58,14);c.fillStyle='#4a5260';c.fillRect(x,y-7,58,14);c.fillStyle='#232b34';c.fillRect(x+58,y-2,4,4);for(const z of [5,48]){c.fillRect(x+z,y-9,7,3);c.fillRect(x+z,y+6,7,3);}
     for(let j=0;j<2;j++){const i=k*2+j;if(i<r.n&&!flyBoxes.some(f=>f.r===r&&f.i===i))boxTop(c,x+1+j*29,y-8,27,16,r.colors?.[i]||'#2a6fd6')}}}
 
 // ---------- the frame ----------
 let lastT=performance.now(),uiT=0;
 function frame(now){requestAnimationFrame(frame);let dt=(now-lastT)/1000;lastT=now;
   if(dt>1)dt=0;dt=Math.min(dt,.1);
-  if(started){step(dt);uiT-=dt;if(uiT<=0){uiT=.25;updHud()}}
+  if(started&&!document.hidden){step(dt);uiT-=dt;if(uiT<=0){uiT=.25;updHud()}}
   render(now/1000)}
 function render(t){const c=ctx;
-  const sig=[nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
+  const sig=[S.ops.solar,nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
   c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#15507f';c.fillRect(0,0,cw,ch);
   c.translate(cw/2,ch/2);c.scale(CAM.s,CAM.s);c.translate(-CAM.x,-CAM.y);
   c.drawImage(stat,0,0,W,H);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
+  drawTugBerth(c);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
+  drawPilot(c);drawTugs(c);
   // ships waiting: a call button
   const fb=freeBerth();for(const s of ships)if(s.st==='wait'&&fb>=0&&!lv('master')){const pul=1+Math.sin(t*5)*.06;c.save();c.translate(s.x,s.y-s.wid/2-22);c.scale(pul/Math.max(.6,CAM.s),pul/Math.max(.6,CAM.s));c.fillStyle='#ff7a1a';rr(c,-58,-15,116,30,15);c.fill();c.fillStyle='#a84800';c.fillRect(-6,14,12,4);txt(c,'TAP TO BERTH',0,1,'#2a1300',13);c.restore()}
   // yard boxes
@@ -565,22 +607,102 @@ function render(t){const c=ctx;
   for(const b of aprons)for(const a of b||[])boxTop(c,a.x-10,APRON_Y-14,20,28,a.col);
   for(const r of trains)drawTrain(c,r);
   if(trains.some(r=>r.st==='load')){const r=trains[0],q=carPos(r,Math.max(0,r.n-1));const x=q.x;c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x-14,778,52,8);c.fillStyle='#2a6fd6';c.fillRect(x-26,770,52,7);c.fillRect(x-26,846,52,7);c.fillStyle='#1e57ad';c.fillRect(x-26,770,6,83);c.fillRect(x+20,770,6,83);c.fillStyle='#2b3140';c.fillRect(x-8,RAIL_Y-8,16,16)}
+  drawWorkers(c);
   for(const k of trucks)drawTruck(c,k);
   for(const t2 of tractors)drawTractor(c,t2);
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
+  drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}
   for(const f of fl){const a=1-f.t/1.4;c.globalAlpha=a;c.save();c.translate(f.x,f.y-f.t*40);const z=1/Math.max(.55,CAM.s);c.scale(z,z);c.font=F(900,16);c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.5)';c.textAlign='center';c.strokeText(f.txt,0,0);txt(c,f.txt,0,0,f.c,16);c.restore();c.globalAlpha=1}
   if(EV&&EV.k==='rush'){c.fillStyle=`rgba(255,200,61,${.06+.04*Math.sin(t*4)})`;c.fillRect(0,0,W,H)}
+  // Day/night and weather overlay; UI remains bright and readable.
+  const night=Math.max(0,-Math.cos(t/240*Math.PI)*.62-.08);// an 8-minute day, starting at middayc.fillStyle=`rgba(10,24,65,${night*.42})`;c.fillRect(0,0,W,H);
+  if(night>.25){c.save();c.globalAlpha=night*.6;for(let x=130;x<W;x+=180){const light=c.createRadialGradient(x,687,1,x,687,22);light.addColorStop(0,'rgba(255,232,169,.8)');light.addColorStop(1,'rgba(255,232,169,0)');c.fillStyle=light;c.fillRect(x-22,665,44,44);}c.restore();}
+  drawNightLights(c,night,t);
+  if(S.ops.weather===1){c.fillStyle='rgba(205,220,230,.22)';c.fillRect(0,0,W,H)}
+  if(S.ops.weather===2){c.fillStyle='rgba(28,48,75,.22)';c.fillRect(0,0,W,H);c.strokeStyle='rgba(210,235,255,.35)';c.lineWidth=1; c.beginPath();for(let i=0;i<150;i++){const x=(i*113+t*170)%W,y=(i*79+t*340)%H;c.moveTo(x,y);c.lineTo(x-8,y+20)}c.stroke()}
   tutDraw(c,t);
 }
 function drawCruise(c){const x=cruise.x,y=cruise.y+20,L=300,Wd=50;c.save();c.translate(x,y);
   c.lineCap='round';for(const sg of [-1,1]){c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=3;c.beginPath();c.moveTo(-L/2+6,sg*Wd*.2);c.quadraticCurveTo(-L/2+50,sg*Wd*.8,L/2+110,sg*Wd*1.4);c.stroke()}c.fillStyle='rgba(255,255,255,.2)';c.fillRect(L/2,-Wd*.3,80,Wd*.6);
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,8,10);c.fill();c.fillStyle='#f4f6fa';hull(c,L,Wd,0,0);c.fill();c.fillStyle='#dfe6ee';hull(c,L-12,Wd-12,0,0);c.fill();
-  c.fillStyle='#1d6fa5';rr(c,-60,-12,140,24,8);c.fill();dot(c,60,0,9,'#e0473f');dot(c,20,0,9,'#e0473f');c.fillStyle='#4fc3e8';rr(c,-110,-10,40,20,6);c.fill();
+  c.fillStyle='#1d6fa5';rr(c,-60,-12,140,24,8);c.fill();dot(c,60,0,9,'#e0473f');dot(c,20,0,9,'#e0473f');c.fillStyle='#4fc3e8';rr(c,-110,-10,40,20,6);c.fill();for(let j=0;j<12;j++){for(const sy of [-1,1]){c.fillStyle='#e6c28a';rr(c,-65+j*12,sy*18-3,8,6,2);c.fill();}}c.strokeStyle='#ffffff';c.strokeRect(-105,-8,30,16);for(const sy of [-1,1]){c.fillStyle='#7296ac';for(let j=0;j<18;j++)c.fillRect(-90+j*11,sy*12-1,5,2);c.strokeStyle='#aab9c2';c.beginPath();c.moveTo(-110,sy*21);c.lineTo(140,sy*21);c.stroke();}c.fillStyle='#f9f6e9';for(let j=0;j<5;j++)c.fillRect(-100+j*5,-7,3,5);
   if(!cruise.tap){const z=1/Math.max(.6,CAM.s);c.scale(z,z);c.fillStyle='#3cc9ec';rr(c,-50,-62,100,28,14);c.fill();txt(c,'TAP: +3 GEMS',0,-48,'#022b3a',12)}
+  c.restore()}
+
+// ================= extra models: tugs, pilot boat, yard gantries, dock workers, lighthouse, night lights =================
+
+// ---------- tugboats: escort ships in and out once Tugboats is bought ----------
+const TUG_HOME=[{x:520,y:96},{x:556,y:104},{x:592,y:112},{x:628,y:120}];
+let tugs=[],pilot={x:470,y:84,h:0,job:null,home:{x:470,y:84}},rtgs=[],workers=[],blkAct={};
+function tugCount(){const l=lv('tug');return l<=0?0:l<4?2:4}
+function modelsInit(){
+  while(tugs.length<tugCount()){const i=tugs.length,h=TUG_HOME[i];tugs.push({x:h.x,y:h.y,h:Math.PI,ship:null,side:i%2?1:-1,i})}tugs.length=tugCount();
+  if(!workers.length)for(let i=0;i<10;i++)workers.push({x:rnd(60,W-60),y:QY+rnd(20,50),tx:0,ty:0,w:rnd(0,3),c:pick(['#ff7a1a','#f2d21b','#3cd17f'])});
+  rtgs=[];for(let b=0;b<lv('yard');b++){const B=BLK(b);rtgs.push({b,x:B.x+B.w*.5,tx:B.x+B.w*.5})}}
+// ships that need a tug: being berthed or leaving the berth
+function tugStep(t,dt){
+  if(t.ship&&(t.ship.gone||!(t.ship.st==='berth'||t.ship.st==='leaving'&&t.ship.y>160)))t.ship=null;
+  if(!t.ship){const need=ships.filter(s=>(s.st==='berth'||s.st==='leaving'&&s.y>160)&&tugs.filter(o=>o.ship===s).length<(tugs.length>=4?2:1));
+    if(need.length){t.ship=need[0];t.side=tugs.some(o=>o.ship===t.ship)?1:-1}}
+  let target;
+  if(t.ship){const s=t.ship,off=t.side*(s.len/2-16);// one tug at the bow, one at the stern, on the seaward side
+    target={x:s.x+Math.cos(s.h)*off,y:s.y+Math.sin(s.h)*off-(s.wid/2+9)}}
+  else target=TUG_HOME[t.i];
+  const d=Math.hypot(target.x-t.x,target.y-t.y);moveTo(t,target,Math.min(240,30+d*2.2),dt);if(d<2&&!t.ship)t.h+=(Math.PI-t.h)*Math.min(1,dt*2)}
+function pilotStep(dt){const p=pilot;
+  if(p.job&&(p.job.gone||p.job.st!=='in'))p.job=null;
+  if(!p.job){const s=ships.find(o=>o.st==='in'&&o.x>W-100);if(s)p.job=s}
+  const tg=p.job?{x:p.job.x+p.job.len/2-30,y:p.job.y-p.job.wid/2-12}:p.home;moveTo(p,tg,p.job?170:110,dt)}
+// rubber-tyred gantry cranes follow the latest box placed or picked in their yard block
+function rtgStep(dt){for(const g of rtgs){const a=blkAct[g.b];if(a!=null)g.tx=a;g.x+=(g.tx-g.x)*Math.min(1,dt*1.4)}}
+function workerStep(dt){for(const w of workers){w.w-=dt;if(w.w<=0){w.tx=clamp(w.x+rnd(-140,140),40,W-40);w.ty=QY+rnd(16,52);w.w=rnd(4,10)}moveTo(w,{x:w.tx||w.x,y:w.ty||w.y},14,dt)}}
+function modelsStep(dt){if(tugs.length!==tugCount()||rtgs.length!==lv('yard'))modelsInit();for(const t of tugs)tugStep(t,dt);pilotStep(dt);rtgStep(dt);workerStep(dt)}
+
+// ---------- drawing ----------
+function wake(c,len,wd,sp){if(sp<5)return;const a=Math.min(.5,sp/160);c.lineCap='round';
+  for(const sg of [-1,1]){const g=c.createLinearGradient(0,0,len,0);g.addColorStop(0,`rgba(255,255,255,${a})`);g.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=g;c.lineWidth=2.2;c.beginPath();c.moveTo(0,sg*wd*.35);c.quadraticCurveTo(len*.4,sg*wd*.9,len,sg*wd*1.6);c.stroke()}
+  const f=c.createLinearGradient(0,0,len*.7,0);f.addColorStop(0,`rgba(255,255,255,${a*.8})`);f.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=f;c.fillRect(0,-wd*.28,len*.7,wd*.56)}
+function drawTug(c,x,y,h,col,moving){c.save();c.translate(x,y);c.rotate(h);// bow at +x
+  if(moving)c.save(),c.translate(-14,0),c.scale(-1,1),wake(c,46,10,moving),c.restore();
+  c.fillStyle='rgba(0,20,40,.3)';c.beginPath();c.ellipse(3,4,17,8,0,0,7);c.fill();
+  c.fillStyle='#22262c';c.beginPath();c.moveTo(17,0);c.quadraticCurveTo(15,-8,6,-8.5);c.lineTo(-14,-8.5);c.quadraticCurveTo(-17,-8,-17,0);c.quadraticCurveTo(-17,8,-14,8.5);c.lineTo(6,8.5);c.quadraticCurveTo(15,8,17,0);c.fill();// fender
+  c.fillStyle=col;c.beginPath();c.moveTo(15,0);c.quadraticCurveTo(13,-6.6,5,-7);c.lineTo(-13,-7);c.quadraticCurveTo(-15,-6.5,-15,0);c.quadraticCurveTo(-15,6.5,-13,7);c.lineTo(5,7);c.quadraticCurveTo(13,6.6,15,0);c.fill();
+  c.fillStyle='#e9edf2';rr(c,-6,-4.6,12,9.2,2);c.fill();c.fillStyle='#1e2f48';c.fillRect(3,-3.6,2.2,7.2);c.fillStyle='#d8dde4';rr(c,-4,-3,7,6,1.5);c.fill();
+  c.fillStyle='#2b2f36';c.fillRect(-9,-2,3,4);dot(c,-12,0,1.6,'#c9a227');c.restore()}
+function drawPilot(c){const p=pilot,mv=Math.hypot(p.x-(p.lx??p.x),p.y-(p.ly??p.y))*60;p.lx=p.x;p.ly=p.y;c.save();c.translate(p.x,p.y);c.rotate(p.h);
+  if(mv>5){c.save();c.translate(-12,0);c.scale(-1,1);wake(c,40,7,mv);c.restore()}
+  c.fillStyle='rgba(0,20,40,.3)';c.beginPath();c.ellipse(3,4,14,6,0,0,7);c.fill();
+  c.fillStyle='#1d2229';c.beginPath();c.moveTo(14,0);c.quadraticCurveTo(10,-6,0,-6);c.lineTo(-12,-6);c.lineTo(-12,6);c.lineTo(0,6);c.quadraticCurveTo(10,6,14,0);c.fill();
+  c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(12,0);c.quadraticCurveTo(9,-4.6,0,-4.6);c.lineTo(-10,-4.6);c.lineTo(-10,4.6);c.lineTo(0,4.6);c.quadraticCurveTo(9,4.6,12,0);c.fill();
+  c.fillStyle='#f4f6fa';rr(c,-5,-3.2,8,6.4,1.5);c.fill();c.fillStyle='#1e2f48';c.fillRect(1.5,-2.4,1.6,4.8);c.restore()}
+function drawTugs(c){for(const t of tugs){const mv=Math.hypot(t.x-(t.lx??t.x),t.y-(t.ly??t.y))*60;t.lx=t.x;t.ly=t.y;drawTug(c,t.x,t.y,t.h,'#d8342f',mv)}
+  if(!tugs.length&&lv('tug')<1)return}
+function drawTugBerth(c){// small floating pontoon where tugs and the pilot boat wait
+  c.fillStyle='rgba(0,0,0,.2)';c.fillRect(492,74,160,8);c.fillStyle='#8d8577';c.fillRect(488,70,160,7);c.fillStyle='#b9b1a1';for(let x=492;x<644;x+=10)c.fillRect(x,71,6,5);
+  c.fillStyle='rgba(0,0,0,.2)';c.fillRect(448,70,8,22);c.fillStyle='#8d8577';c.fillRect(444,66,8,24)}
+function drawRTGs(c){for(const g of rtgs){const B=BLK(g.b),x=g.x,y0=B.y-11,y1=B.y+B.h+11;
+  c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-13+9,y0+8,26,y1-y0);// shadow
+  for(const lx of [-13,10]){c.fillStyle='#22262c';c.fillRect(x+lx-1,y0-3,5,8);c.fillRect(x+lx-1,y1-5,5,8)}// tyres
+  c.fillStyle='#c7900f';c.fillRect(x-12,y0,4,y1-y0);c.fillRect(x+8,y0,4,y1-y0);
+  c.fillStyle='#f2b31b';c.fillRect(x-13,y0,26,5);c.fillRect(x-13,y1-5,26,5);
+  c.strokeStyle='rgba(120,80,0,.6)';c.lineWidth=1;c.beginPath();for(let y=y0+5;y<y1-6;y+=14){c.moveTo(x-10,y);c.lineTo(x+10,y+14)}c.stroke();
+  const ty=B.y+B.h/2+Math.sin(simT*.8+g.b)*18;c.fillStyle='#2b3140';c.fillRect(x-9,ty-5,18,10);c.fillStyle='#f4f6fa';c.fillRect(x+9,y0+6,6,8);c.fillStyle='#1e2f48';c.fillRect(x+10,y0+7,4,3)}}
+function drawWorkers(c){for(const w of workers){c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.ellipse(w.x+1.5,w.y+2,2.6,1.6,0,0,7);c.fill();dot(c,w.x,w.y,2.4,w.c);dot(c,w.x,w.y-.4,1.3,'#f4f6fa')}}
+// night: lighthouse beam, lit windows, quay floodlights
+function drawNightLights(c,night,t){if(night<.12)return;c.save();c.globalCompositeOperation='lighter';
+  const a=t*1.4;const g=c.createRadialGradient(434,54,2,434,54,320);g.addColorStop(0,`rgba(255,240,190,${.5*night})`);g.addColorStop(1,'rgba(255,240,190,0)');c.fillStyle=g;c.beginPath();c.moveTo(434,54);c.arc(434,54,320,a-.18,a+.18);c.closePath();c.fill();
+  dot(c,434,54,6,`rgba(255,240,190,${night})`);
+  // lit office and warehouse windows
+  c.fillStyle=`rgba(255,214,140,${.7*night})`;for(const [x,y,w,n] of [[1304,944,136,6],[44,948,296,10],[764,942,146,6]])for(let k=0;k<n;k++)if((k*7+x)%3)c.fillRect(x+6+k*(w-12)/n,y,(w-12)/n*.55,6);
+  // quay floodlights on the crane rail
+  for(let x=80;x<W;x+=180){const q=c.createRadialGradient(x,QY+60,1,x,QY+60,70);q.addColorStop(0,`rgba(255,244,210,${.28*night})`);q.addColorStop(1,'rgba(255,244,210,0)');c.fillStyle=q;c.fillRect(x-70,QY-10,140,140)}
+  // crane and ship navigation lights
+  for(const cr of cranes)dot(c,cr.x,QY-90,2,`rgba(255,70,60,${night*(Math.sin(t*4+cr.x)>0?1:.3)})`);
+  for(const s of ships){const L=s.len/2;dot(c,s.x-L+6,s.y,1.8,`rgba(255,255,255,${night})`);dot(c,s.x+L-8,s.y-s.wid/2+3,1.6,`rgba(255,80,80,${night})`);dot(c,s.x+L-8,s.y+s.wid/2-3,1.6,`rgba(80,255,120,${night})`)}
   c.restore()}
 
 // ---------- HUD ----------
@@ -611,9 +733,9 @@ function effText(u,l){switch(u.id){
   case 'crane':return (60/ (5.2/(1+.11*l)/(S.starter?1.25:1))).toFixed(1)+' boxes/min per crane';
   case 'cranes':return l+' per berth';case 'berth':return l+' berth'+(l>1?'s':'');
   case 'tug':return 'Docking '+(14/(1+.35*l)).toFixed(1)+'s';case 'tractors':return l+' tractor'+(l>1?'s':'');
-  case 'tspd':return Math.round(90*(1+.08*l))+' km/h';case 'yard':return l*40+' boxes';
-  case 'haul':return 'A truck every '+(6/(1+.11*l)).toFixed(1)+'s per lane';case 'gate':return l+' lane'+(l>1?'s':'');
-  case 'rail':return l?'Open':'Closed';case 'tcap':return (8+3*l)+' boxes per train';case 'tfreq':return 'Every '+Math.round(70/(1+.09*l))+'s';
+  case 'tspd':return Math.round(90*(1+.08*l)*policy().speed)+' speed';case 'yard':return l*40+' boxes';
+  case 'haul':return 'A truck every '+(6/(1+.11*l)/policy().speed).toFixed(1)+'s per lane';case 'gate':return l+' lane'+(l>1?'s':'');
+  case 'rail':return l?'Open':'Closed';case 'tcap':return Math.min(36,8+3*l)+' boxes per train';case 'tfreq':return 'Every '+Math.round(70/(1+.09*l))+'s';
   case 'customs':return '+'+(l*15)+'% box value';case 'master':return l?'Hired':'Not hired';case 'offline':return (2+l)+'h of offline earnings'}}
 function bulk(u,mul){let l=lv(u.id),n=0,cost=0;const mx=upMax(u);const want=mul==='max'?999:mul;while(l<mx&&n<want){const c=upCost(u,l);if(mul==='max'&&cost+c>S.money)break;cost+=c;l++;n++}return{n,cost}}
 function upHtml(){const r=rates();const bn={quay:'cranes',yard:'yard tractors',land:'trucks and trains'}[r.bn];
@@ -629,7 +751,7 @@ function upHtml(){const r=rates();const bn={quay:'cranes',yard:'yard tractors',l
 function openUp(){openModal('Upgrades',upHtml(),{wide:true,live(){const y=$('#mbody').scrollTop;$('#mbody').innerHTML=upHtml();$('#mbody').scrollTop=y},bind:bindUp})}
 function bindUp(m){m.onclick=e=>{const t=e.target.closest('[data-tab],[data-mul],[data-buy]');if(!t)return;
   if(t.dataset.tab){upTab=t.dataset.tab;sfx('tap')}else if(t.dataset.mul){upMul=t.dataset.mul==='max'?'max':+t.dataset.mul;sfx('tap')}
-  else{const u=UPGM[t.dataset.buy],b=bulk(u,u.list?1:upMul);if(!b.n||S.money<b.cost){sfx('no');return}S.money-=b.cost;S.L[u.id]+=b.n;applyUp(u);sfx('buy');buzz(15);tutEvent('buy:'+u.id);ctrEvent('upg',b.n)}
+  else{const u=UPGM[t.dataset.buy],b=bulk(u,u.list?1:upMul);if(upLocked(u)||!b.n||S.money<b.cost){sfx('no');return}S.money-=b.cost;S.L[u.id]+=b.n;applyUp(u);sfx('buy');buzz(15);tutEvent('buy:'+u.id);ctrEvent('upg',b.n);save()}
   panel.live()}}
 function applyUp(u){if(u.id==='cranes'||u.id==='berth')rebuildCranes();if(u.id==='tractors'){while(tractors.length<nTractors())tractors.push(mkTractor(tractors.length))}
   if(u.id==='yard'){const want=yardCap()/2;while(slots.length<want){const i=slots.length;slots.push({b:Math.floor(i/20),s:i%20,h:0,c:[],res:0,out:0})}}
@@ -643,8 +765,9 @@ function portHtml(){const t=TIERS[S.tier],nx=TIERS[S.tier+1];
     <button class="cta ${ok&&S.money>=nx.fee?'':'sec'}" data-tier>${ok?'Upgrade port for '+$$(nx.fee):'Earn '+$$(nx.need-S.life)+' more'}</button></div>`}
   else h+=`<div class="card hot"><b>You run a Megaport!</b><small>Keep upgrading to push your income even higher.</small></div>`;
   h+=`<div class="grid2" style="margin-top:10px">${TIERS.map((x,i)=>`<div class="card" style="opacity:${i<=S.tier?1:.55}"><b style="font-size:13px">${i<=S.tier?'✓ ':''}${x.n}</b><small style="margin:0">${x.ship} · ${$$(x.v)}/box</small></div>`).join('')}</div>`;
+  h+=opsHtml()+managementHtml();
   h+=`<div class="note" style="margin-top:10px">Stats: ${fmt(S.st.boxes)} boxes stacked · ${fmt(S.st.ships)} ships · ${fmt(S.st.trucks)} trucks · ${fmt(S.st.trains)} trains · ${S.st.golden} golden ships</div>`;return h}
-function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
+function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
   S.money-=nx.fee;S.tier++;ships.forEach(s=>{if(s.st==='in'||s.st==='wait')s.gone=true});statSig='';sfx('tier');buzz(40);toast('Welcome to '+TIERS[S.tier].n+'! Bigger ships are on their way');S.gems+=10;save();panel.live()}})}
 
 // ---------- contracts ----------
@@ -714,15 +837,15 @@ function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
-function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();statSig='';updHud();return true}catch(e){return false}}
+function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();restoreYard();statSig='';updHud();return true}catch(e){return false}}
 
 // ---------- offline earnings ----------
 function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec,cap);if(t<30)return;const boostPart=Math.min(S.boost,t);S.boost=Math.max(0,S.boost-t);
-  const base=incomeRate()/(S.boost>0||boostPart?1:1);let v=rates().flow*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*t+(boostPart? rates().flow*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*boostPart:0);
+  const r=rates(),base=r.flow*T().v*policy().value*(1+.15*lv('customs'))*(S.pass?2:1)*(1+.25*r.share);let v=base*(t+boostPart);
   v*=.9;S.money+=v;S.life+=v;
-  if(inSession){toast('While you were away: +'+$$(v));return}
+  save();if(inSession){toast('While you were away: +'+$$(v));return}
   openModal('Welcome back!',`<div class="big disp">${$$(v)}</div><div class="note" style="text-align:center">Your port kept working for ${dur(t)}${sec>cap?' (the limit is '+offlineHours()+'h; raise it with Night shift)':''}.</div>
-   <button class="cta ok" data-dbl>${svg('play').replace('<svg','<svg width="16" height="16"')} Double it</button><button class="cta sec" data-close>Collect</button>`,{bind:m=>m.onclick=async e=>{if(e.target.closest('[data-dbl]')){if(await showAd('offline')){S.money+=v;S.life+=v;toast('Doubled! +'+$$(v));sfx('tier')}closeModal()}}})}
+   <button class="cta ok" data-dbl>${svg('play').replace('<svg','<svg width="16" height="16"')} Double it</button><button class="cta sec" data-close>Collect</button>`,{bind:m=>m.onclick=async e=>{if(e.target.closest('[data-dbl]')){if(e.target.closest('[data-dbl]').disabled)return;e.target.closest('[data-dbl]').disabled=true;if(await showAd('offline')){S.money+=v;S.life+=v;save();toast('Doubled! +'+$$(v));sfx('tier')}closeModal()}}})}
 
 // ---------- input: pan, pinch, wheel, tap ----------
 {const P=new Map();let moved=0,pinch=0;
@@ -760,6 +883,15 @@ function tutDraw(c,t){const s=TUT[S.tut],el=$('#tut');document.querySelectorAll(
   // pointing hand
   const bob=Math.sin(t*6)*6;c.save();c.translate(p.x,p.y+bob);const z=1/Math.max(.6,CAM.s);c.scale(z,z);c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(0,-4);c.lineTo(-12,16);c.lineTo(12,16);c.closePath();c.fill();c.restore()}
 
+// Port management and permanent milestones.
+const AWARDS=[['first','First shipment','trucks',1,5],['hundred','Cargo handler','boxes',100,10],['fleet','Busy harbour','ships',25,20],['railway','Rail operator','trains',10,25],['thousand','Industrial logistics','boxes',1000,40],['global','Global operator','tier',3,50],['mega','Megaport director','tier',4,100]];
+function awardProgress(a){return a[2]==='tier'?S.tier:S.st[a[2]]||0}
+function managementHtml(){return `<div class="card" style="margin-top:12px"><b>Operations strategy</b><small>Choose how your port handles cargo. Changes are free.</small>${Object.entries(POLICIES).map(([k,v])=>`<button class="cta ${S.policy===k?'ok':'sec'}" data-policy="${k}">${v.name}${S.policy===k?' ✓':''}</button><small>${Math.round(v.value*100)}% cargo value · ${Math.round(v.speed*100)}% tractor and dispatch speed</small>`).join('')}</div><div class="card" style="margin-top:12px"><b>Career milestones</b><small>${S.awards.length} / ${AWARDS.length} collected</small>${AWARDS.map(a=>{const done=S.awards.includes(a[0]),n=awardProgress(a);return `<div class="row"><div class="ic">${svg('star')}</div><div><b>${a[1]}</b><small>${fmt(Math.min(n,a[3]))} / ${fmt(a[3])} · ${a[4]} gems</small><div class="pbar" style="height:6px"><i style="width:${Math.min(100,n/a[3]*100)}%"></i></div></div><button class="buy ${!done&&n>=a[3]?'ad':'no'}" data-award="${a[0]}" ${done||n<a[3]?'disabled':''}>${done?'✓':'Claim'}</button></div>`}).join('')}</div>`}
+function manageAction(b){if(b.dataset.policy&&Object.hasOwn(POLICIES,b.dataset.policy)){S.policy=b.dataset.policy;toast('Strategy: '+policy().name);save();return}const a=AWARDS.find(a=>a[0]===b.dataset.award);if(a&&!S.awards.includes(a[0])&&awardProgress(a)>=a[3]){S.awards.push(a[0]);S.gems+=a[4];save();sfx('tier');toast('Milestone earned! +'+a[4]+' gems')}}
+
+function opsHtml(){const o=S.ops;return `<div class="card"><b>Operations center</b><small>Weather: ${WEATHER[o.weather]} · Equipment: ${Math.round(o.condition)}% · Speed: ${Math.round(opsSpeed()*100)}%</small><button class="cta sec" data-ops="service">Service equipment · ${$$(T().v*5)}</button><b>Shipping clients</b>${CLIENTS.map((a,i)=>`<button class="cta ${o.client===i?'ok':'sec'}" data-client="${i}" ${i>S.tier?'disabled':''}>${a[0]} · ${Math.round(a[1]*100)}% value ${o.client===i?'✓':''}</button>`).join('')}<b>Infrastructure & workforce</b>${Object.entries(OPS_UP).map(([k,a])=>`<div class="row"><div><b>${a[0]}</b><small>${o[k]} / ${a[1]}${k==='staff'?' · wages '+$$(T().v*o.staff*2)+'/min':k==='remote'?' · unlocks at Container Terminal':''}</small></div><button class="buy" data-ops="${k}" ${o[k]>=a[1]||k==='remote'&&S.tier<2?'disabled':''}>${o[k]>=a[1]?'MAX':$$(opsCost(k))}</button></div>`).join('')}<small>Passive income: ${$$(T().v*(o.remote*12+o.solar*2))}/min while active. Warehouse upgrades increase cargo value. Research adds 5% value per level; preventive maintenance reduces wear; dispatch automation adds 4% speed per level.</small></div>`}
+function opsAction(b){if(b.hasAttribute('data-client')){const i=Number(b.dataset.client);if(Number.isInteger(i)&&i>=0&&i<CLIENTS.length&&i<=S.tier)S.ops.client=i;}else if(b.dataset.ops==='service'){const cost=T().v*5;if(S.money>=cost&&S.ops.condition<100){S.money-=cost;S.ops.condition=100;}else return;}else if(!opsBuy(b.dataset.ops)){toast('Upgrade unavailable or insufficient cash');return;}save();updHud()}
+
 // ---------- sound: small synthesized effects and a calm generative tune ----------
 let AC=null,MG=null,SG=null,musT=null;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.16;MG.connect(AC.destination);SG=AC.createGain();SG.gain.value=.5;SG.connect(AC.destination);music()}catch(e){AC=null}}
@@ -790,7 +922,8 @@ function start(){if(started)return;started=true;audioInit();$('#intro').remove()
   updHud();save()}
 load();fillCtr();setButtons();resize();buildWorld();
 // restore yard stock that was saved as a simple count
-if(S.yardN){let n=S.yardN;for(const s of slots){while(n>0&&s.h<2){s.h++;s.c.push(pick(BOXC));n--}}}
+function restoreYard(){let n=clamp(Number(S.yardN)||0,0,yardCap());for(const s of slots){while(n>0&&s.h<2){s.h++;s.c.push(pick(BOXC));n--}}}
+restoreYard();
 addEventListener('resize',resize);
 $('#intro').addEventListener('click',start);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){S.yardN=yardCount();save()}else lastT=performance.now()-0});

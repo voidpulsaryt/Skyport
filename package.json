@@ -1,6 +1,6 @@
 {
   "name": "dockside-tycoon",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "private": true,
   "description": "Dockside Tycoon, an idle container port tycoon",
   "scripts": {

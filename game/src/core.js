@@ -1,5 +1,5 @@
 // ================= Dockside Tycoon =================
-const VERSION='1.0.0';
+const VERSION='1.5.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -54,7 +54,7 @@ const TIERS=[
 // kind: 'lvl' scales with cost*g^lvl, 'list' has fixed costs per step
 const UPG=[
  {id:'crane',tab:'quay',ic:'crane',n:'Crane motors',d:'Cranes lift containers faster',base:12,g:1.155,max:200},
- {id:'cranes',tab:'quay',ic:'crane',n:'Extra crane',d:'More cranes working each berth',list:[0,2200,1.6e5,2.2e7],max:3,start:1},
+ {id:'cranes',tab:'quay',ic:'crane',n:'Extra crane',d:'More cranes working each berth',list:[0,2200,1.6e5],max:3,start:1},
  {id:'berth',tab:'quay',ic:'anchor',n:'New berth',d:'Room for another ship at the quay',list:[0,900,6e4,9e6,2.5e9],max:5,start:1},
  {id:'tug',tab:'quay',ic:'tug',n:'Tugboats',d:'Ships dock and leave faster',base:3000,g:1.9,max:10,tier:1},
  {id:'tractors',tab:'yard',ic:'tractor',n:'Yard tractors',d:'More tractors moving boxes to the yard',base:20,g:1.27,max:60,start:1},
@@ -62,11 +62,11 @@ const UPG=[
  {id:'yard',tab:'yard',ic:'yard',n:'Yard block',d:'Space to store more containers',base:250,g:3.4,max:8,start:1},
  {id:'haul',tab:'land',ic:'truck',n:'Haulier deals',d:'Trucks come to collect more often',base:15,g:1.155,max:200},
  {id:'gate',tab:'land',ic:'gate',n:'Gate lane',d:'More trucks through the gate at once',list:[0,650,4.5e4,6e6],max:4,start:1},
- {id:'rail',tab:'land',ic:'train',n:'Rail terminal',d:'Freight trains carry boxes away (+25% value)',list:[0,1.5e5],max:2,start:0,tier:2},
- {id:'tcap',tab:'land',ic:'train',n:'Longer trains',d:'Each train carries more boxes',base:1.2e5,g:1.24,max:60,req:'rail'},
+ {id:'rail',tab:'land',ic:'train',n:'Rail terminal',d:'Freight trains carry boxes away (+25% value)',list:[1.5e5],max:1,start:0,tier:2},
+ {id:'tcap',tab:'land',ic:'train',n:'Longer trains',d:'Each train carries more boxes',base:1.2e5,g:1.24,max:10,req:'rail'},
  {id:'tfreq',tab:'land',ic:'clock',n:'Train timetable',d:'Trains arrive more often',base:2e5,g:1.26,max:60,req:'rail'},
  {id:'customs',tab:'biz',ic:'shield',n:'Customs office',d:'Each box is worth 15% more',base:400,g:1.42,max:100},
- {id:'master',tab:'biz',ic:'man',n:'Harbour master',d:'Calls waiting ships to free berths for you',list:[0,700],max:2,start:0},
+ {id:'master',tab:'biz',ic:'man',n:'Harbour master',d:'Calls waiting ships to free berths for you',list:[700],max:1,start:0},
  {id:'offline',tab:'biz',ic:'clock',n:'Night shift',d:'Earn for longer while you are away',base:1500,g:3.5,max:10},
 ];
 const UPGM={};UPG.forEach(u=>UPGM[u.id]=u);
@@ -74,14 +74,14 @@ const UPGM={};UPG.forEach(u=>UPGM[u.id]=u);
 // ---------- state ----------
 const SAVE_KEY='dockside-tycoon-v1';
 function fresh(){const L={};UPG.forEach(u=>L[u.id]=u.start||0);return{
-  v:1,money:25,gems:20,life:0,tier:0,L,t0:Date.now(),last:Date.now(),
+  ops:{staff:0,warehouse:0,solar:0,client:0,condition:100,weather:0,clock:0,shift:0,remote:0,research:0,safety:0,dispatch:0},v:1,money:25,gems:20,life:0,tier:0,L,t0:Date.now(),last:Date.now(),
   st:{boxes:0,ships:0,trucks:0,trains:0,taps:0,golden:0},
   boost:0,pass:false,starter:false,tx:[],
-  ctr:[],ctrDone:0,day:{d:'',streak:0},tut:0,adGems:{d:'',n:0},
+  ctr:[],ctrDone:0,awards:[],policy:'balanced',day:{d:'',streak:0},tut:0,adGems:{d:'',n:0},
   set:{sfx:true,mus:true,vib:true,hq:true},seen:{}}}
 let S=fresh();
-function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.L=Object.assign(fresh().L,o.L||{});S.st=Object.assign(fresh().st,o.st||{});S.set=Object.assign(fresh().set,o.set||{})}}catch(e){console.warn('load',e)}}
-function save(){S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);S=Object.assign(fresh(),o);S.ops=Object.assign(fresh().ops,o.ops||{});S.L=Object.assign(fresh().L,o.L||{});S.st=Object.assign(fresh().st,o.st||{});S.set=Object.assign(fresh().set,o.set||{})}}catch(e){console.warn('load',e)}}
+function save(){S.last=Date.now();if(typeof slots!=='undefined'&&slots.length)S.yardN=yardCount();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
 const lv=id=>S.L[id]||0;
 function upCost(u,l=lv(u.id)){if(u.list)return u.list[l]??Infinity;return Math.ceil(u.base*Math.pow(u.g,l-(u.start||0)))}
 function upMax(u){if(u.id==='berth')return Math.min(u.max,TIERS[S.tier].berths);return u.max}
@@ -90,21 +90,34 @@ function upLocked(u){if(u.tier&&S.tier<u.tier)return 'Unlocks at '+TIERS[u.tier]
 // ---------- the numbers behind the port ----------
 const T=()=>TIERS[S.tier];
 const nBerths=()=>lv('berth'),nCranes=()=>lv('cranes'),nTractors=()=>lv('tractors'),nLanes=()=>lv('gate');
-const craneCycle=()=>5.2/(1+.11*lv('crane'))/(S.starter?1.25:1);       // seconds per box per crane
-const tractorSpeed=()=>90*(1+.08*lv('tspd'));                              // world units per second
-const truckGap=()=>6/(1+.11*lv('haul'));                                 // seconds between trucks per lane
+const craneCycle=()=>5.2/opsSpeed()/(1+.11*lv('crane'))/(S.starter?1.25:1);       // seconds per box per crane
+const tractorSpeed=()=>90*(1+.08*lv('tspd'))*policy().speed*opsSpeed();                              // world units per second
+const truckGap=()=>6/(1+.11*lv('haul'))/policy().speed/opsSpeed();                                 // seconds between trucks per lane
 const yardCap=()=>lv('yard')*40;
-const trainCap=()=>8+3*lv('tcap'),trainGap=()=>70/(1+.09*lv('tfreq'));
+// how many trucks each gate lane can have inside the port, and how fast they drive (both grow with Haulier deals)
+const truckOnSite=()=>Math.min(20,6+Math.floor(lv('haul')/6)),truckSpd=()=>130*Math.min(1.6,1+lv('haul')*.005);
+const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'));
 const dockTime=()=>14/(1+.35*lv('tug'));
-const boxValue=()=>T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
+const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
+const boxValue=()=>opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout
 function rates(){const t=T(),cr=1/craneCycle(),per=nCranes()*cr,unload=t.boxes/per,util=unload/(unload+dockTime()+2);
   const quay=nBerths()*per*util;
   const trip=2*380/tractorSpeed()+3.2,tractor=nTractors()/trip;
-  const truck=nLanes()/truckGap(),train=lv('rail')?trainCap()/trainGap():0;
+  const truck=Math.min(nLanes()/truckGap(),nLanes()*truckOnSite()/(18*130/truckSpd())),train=lv('rail')?trainCap()/Math.max(trainGap(),45+trainCap()*.45):0;
   const exit=truck+train;const flow=Math.min(quay,tractor,exit);
   const bn=flow===quay?'quay':flow===tractor?'yard':'land';
   return{quay,tractor,truck,train,exit,flow,bn,share:train/(exit||1)}}
 function incomeRate(){const r=rates();return r.flow*boxValue()*(1+.25*r.share)}
+
+const CLIENTS=[['Local freight',1,1],['Oceanic Express',1.15,.95],['Polar refrigerated',1.35,.82],['Industrial heavy cargo',1.55,.72]];
+const WEATHER=['Clear','Fog','Storm'];
+function opsSpeed(){const o=S.ops;return (1+.08*o.staff)*(1+.04*o.dispatch)*(.65+.35*o.condition/100)*[1,.9,.72][o.weather]*CLIENTS[o.client][2]}
+function opsValue(){return CLIENTS[S.ops.client][1]*(1+.12*S.ops.warehouse)*(1+.05*S.ops.research)}
+function opsStep(dt){const o=S.ops;o.clock+=dt;o.shift+=dt;if(o.shift>=60){o.shift-=60;o.condition=Math.max(50,o.condition-((1+o.staff*.1)/(1+.3*o.safety)));const cost=T().v*o.staff*2;S.money=Math.max(0,S.money-cost);const revenue=T().v*(o.remote*12+o.solar*2);S.money+=revenue;S.life+=revenue;}if(o.clock>=180){o.clock-=180;o.weather=Math.random()<.6?0:Math.random()<.7?1:2;}}
+const OPS_UP={staff:['Hire worker',10,40,1.8],warehouse:['Expand warehouse',5,250,2.5],solar:['Install solar array',5,150,2],remote:['Acquire regional terminal',3,2500,5],research:['Cargo research',5,350,2.2],safety:['Preventive maintenance',5,180,2],dispatch:['Dispatch automation',5,300,2.2]};
+function opsCost(k){const a=OPS_UP[k];return Math.ceil(a[2]*Math.pow(a[3],S.ops[k])*Math.sqrt(T().v/8))}
+function opsBuy(k){const a=OPS_UP[k];if(!a||S.ops[k]>=a[1]||S.money<opsCost(k)||(k==='remote'&&S.tier<2))return false;S.money-=opsCost(k);S.ops[k]++;return true}
