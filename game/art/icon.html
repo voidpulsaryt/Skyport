@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:#333">
+<style>@font-face{font-family:L;src:url(/tmp/dock/lilita.woff2)}</style>
+<canvas id="c"></canvas><script>
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+function box(c,x,y,w,h,col){c.fillStyle='rgba(0,0,0,.25)';rr(c,x+10,y+12,w,h,10);c.fill();c.fillStyle=col;rr(c,x,y,w,h,10);c.fill();c.fillStyle='rgba(0,0,0,.16)';for(let k=x+22;k<x+w-14;k+=22)c.fillRect(k,y+12,7,h-24);c.fillStyle='rgba(255,255,255,.22)';rr(c,x,y,w,h*.16,10);c.fill();c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=5;rr(c,x+2,y+2,w-4,h-4,9);c.stroke()}
+function bg(c,S){const g=c.createLinearGradient(0,0,0,S);g.addColorStop(0,'#2a86c4');g.addColorStop(.62,'#1b5f95');g.addColorStop(1,'#0d2340');c.fillStyle=g;c.fillRect(0,0,S,S);
+  c.strokeStyle='rgba(255,255,255,.14)';c.lineWidth=S*.012;c.lineCap='round';for(let i=0;i<7;i++){const y=S*(.12+i*.12);c.beginPath();for(let x=-20;x<=S+20;x+=20){const yy=y+Math.sin(x/S*12+i)*S*.008;x<0?c.moveTo(x,yy):c.lineTo(x,yy)}c.stroke()}}
+function fg(c,S){c.save();c.translate(S/2,S/2);const k=S/1024;c.scale(k,k);c.translate(-512,-512);
+  // quay
+  c.fillStyle='rgba(0,0,0,.25)';rr(c,170,690,700,90,20);c.fill();c.fillStyle='#d3d0c6';rr(c,160,672,704,96,20);c.fill();c.fillStyle='#f2b31b';for(let x=190;x<850;x+=60)c.fillRect(x,672,30,12);
+  // containers
+  box(c,250,540,250,130,'#e0473f');box(c,520,540,250,130,'#2a6fd6');box(c,385,408,250,130,'#f2b31b');
+  // crane
+  c.fillStyle='rgba(0,0,0,.25)';c.fillRect(705,215,40,470);
+  c.fillStyle='#c4500d';c.fillRect(690,200,34,480);c.fillRect(860,200,34,480);
+  c.fillStyle='#ff7a1a';c.fillRect(684,190,34,480);c.fillRect(854,190,34,480);
+  c.fillStyle='#ff9a3d';c.fillRect(560,180,420,46);c.fillStyle='#d85a10';c.fillRect(560,212,420,14);
+  c.strokeStyle='#d85a10';c.lineWidth=10;c.beginPath();c.moveTo(701,190);c.lineTo(790,90);c.lineTo(871,190);c.stroke();
+  c.fillStyle='#f4f6fa';rr(c,730,236,110,70,10);c.fill();c.fillStyle='#1e2f48';c.fillRect(745,250,80,20);
+  // hook line + spreader carrying a box
+  c.strokeStyle='#2b3140';c.lineWidth=8;c.beginPath();c.moveTo(620,226);c.lineTo(620,300);c.stroke();c.fillStyle='#2b3140';c.fillRect(560,296,120,14);
+  box(c,555,310,130,74,'#26a269');
+  c.restore()}
+const S=+location.hash.slice(1).split(',')[1]||1024,mode=location.hash.slice(1).split(',')[0];
+const cv=document.getElementById('c');cv.width=S;cv.height=mode==='feat'?500:mode==='splash'?2732:S;const c=cv.getContext('2d');
+if(mode==='full'){bg(c,S);fg(c,S)}else if(mode==='fg'){c.save();c.translate(S*.16,S*.16);fg(c,S*.68);c.restore()}else if(mode==='bg'){bg(c,S)}
+else if(mode==='splash'){c.fillStyle='#0d2340';c.fillRect(0,0,2732,2732);c.save();c.translate(1366-300,1366-420);bg(c,600);fg(c,600);c.restore();c.font='200px L';c.textAlign='center';c.fillStyle='#fff';c.fillText('DOCKSIDE',1366,1430);c.fillStyle='#ff7a1a';c.font='140px L';c.fillText('TYCOON',1366,1580)}
+window.done=true;
+</script></body></html>

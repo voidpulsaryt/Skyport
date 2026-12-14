@@ -5,3 +5,5 @@ android/
 steam/node_modules/
 steam/dist/
 steam/game/
+game/dockside.html
+game/test.html
