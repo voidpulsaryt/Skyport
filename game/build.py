@@ -7,7 +7,7 @@ import base64, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SRC = os.path.join(HERE, 'src')
-PARTS = ['core.js', 'sim.js', 'draw.js', 'models.js', 'mystery.js', 'easter.js', 'ui.js', 'main.js']  # order matters: later files use earlier ones
+PARTS = ['core.js', 'sim.js', 'draw.js', 'models.js', 'mystery.js', 'easter.js', 'expand.js', 'ui.js', 'main.js']  # order matters: later files use earlier ones
 
 js = '(()=>{\n' + '\n'.join(open(os.path.join(SRC, f), encoding='utf8').read() for f in PARTS)
 test = '--test' in sys.argv
@@ -15,7 +15,7 @@ if test:
     js += ('\nwindow.__D={get S(){return S},set S(v){S=v},get ships(){return ships},get cranes(){return cranes},get tractors(){return tractors},'
            'get trucks(){return trucks},get trains(){return trains},get slots(){return slots},CAM,rates,incomeRate,step,buildWorld,applyUp,UPGM,UPG,TIERS,'
            'yardCount,tutDone,openUp,openShop,openPort,openCtr,openSet,closeModal,lv,upCost,spawnTrain,offlineGain,get EV(){return EV},set EV(v){EV=v},'
-           'get cruise(){return cruise},set cruise(v){cruise=v},clampCam,resize,start,openInspect,mysteryAt,openCol,acceptReq,get jet(){return jet},set jet(v){jet=v},skyCode,findSecret,get reqShip(){return reqShip}};\n')
+           'get cruise(){return cruise},set cruise(v){cruise=v},clampCam,resize,start,openInspect,mysteryAt,openCol,acceptReq,get jet(){return jet},set jet(v){jet=v},skyCode,findSecret,doExpand,pendingAnchors,get reqShip(){return reqShip}};\n')
 js += '\n})();'
 font = lambda f: 'data:font/woff2;base64,' + base64.b64encode(open(os.path.join(HERE, 'fonts', f), 'rb').read()).decode()
 html = open(os.path.join(SRC, 'shell.html'), encoding='utf8').read()

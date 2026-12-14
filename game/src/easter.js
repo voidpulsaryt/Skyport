@@ -3,7 +3,7 @@
 const SECRETS=[
  {k:'flyover',n:'Skyport Airways overhead',h:'Look up: sometimes a jet flies over the port. Tap it.'},
  {k:'express',n:'The Skyport Express',h:'A charcoal-and-yellow ship with airport parts calls now and then.'},
- {k:'billboard',n:'Now boarding',h:'There is an advert near the Port Authority. Tap it.'},
+ {k:'billboard',n:'Now boarding',h:'There is an advert near the Port Authority. Tap it to visit Skyport Tycoon.'},
  {k:'radio',n:'Wrong frequency',h:'The lighthouse keeper listens to air traffic radio. Tap the lighthouse 7 times, quickly.'},
  {k:'code',n:'Tower livery',h:'Type the name of a certain airport into the save code box in Settings.'},
 ];
@@ -43,7 +43,7 @@ function drawBillboard(c){const {x,y,w,h}=BILL;c.fillStyle='rgba(0,0,0,.22)';c.f
   jetMini(c,x+18,y+h/2);txt(c,'FLY SKYPORT',x+w/2+12,y+15,'#ffc72c',12);txt(c,'Now boarding!',x+w/2+12,y+28,'#f4f6fa',9,700)}
 function jetMini(c,x,y){c.save();c.translate(x,y);c.rotate(-.5);c.scale(.55,.55);jetShape(c,'#f4f6fa','#ffc72c','#ffc72c');c.restore()}
 function billTap(p){const {x,y,w,h}=BILL;if(p.x<x||p.x>x+w||p.y<y||p.y>y+h+10)return false;
-  findSecret('billboard','Skyport Tycoon: build your own airport, from the makers of Dockside.',5);return true}
+  findSecret('billboard','Opening Skyport Tycoon on Google Play…',5);setTimeout(openSkyport,700);return true}
 
 // ---------- 4. the lighthouse radio ----------
 let lhTaps=[];

@@ -193,7 +193,7 @@ function render(t){const c=ctx;
   const sig=[S.ops.solar,nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
   c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#15507f';c.fillRect(0,0,cw,ch);
   c.translate(cw/2,ch/2);c.scale(CAM.s,CAM.s);c.translate(-CAM.x,-CAM.y);
-  c.drawImage(stat,0,0,W,H);
+  c.drawImage(stat,0,0,W,H);drawRegionTint(c);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
   drawTugBerth(c);drawBillboard(c);

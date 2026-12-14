@@ -135,7 +135,7 @@ textarea{width:100%;height:80px;border-radius:10px;border:2px solid #cfc8b8;padd
 <script>
 (()=>{
 // ================= Dockside Tycoon =================
-const VERSION='1.6.0';
+const VERSION='1.7.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -236,7 +236,7 @@ const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'
 const dockTime=()=>14/(1+.35*lv('tug'));
 const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
 const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
-const boxValue=()=>colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const boxValue=()=>anchorMul()*colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout
@@ -608,7 +608,7 @@ function render(t){const c=ctx;
   const sig=[S.ops.solar,nBerths(),lv('yard'),lv('rail'),nLanes(),Math.round(Math.log2(Math.min(2,Math.max(1,CAM.s*dpr*1.05)))*4)].join('|');if(sig!==statSig){drawStatic();statSig=sig}
   c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#15507f';c.fillRect(0,0,cw,ch);
   c.translate(cw/2,ch/2);c.scale(CAM.s,CAM.s);c.translate(-CAM.x,-CAM.y);
-  c.drawImage(stat,0,0,W,H);
+  c.drawImage(stat,0,0,W,H);drawRegionTint(c);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
   drawTugBerth(c);drawBillboard(c);
@@ -818,7 +818,7 @@ function drawReqs(c,t){for(const s of ships){if(s.st==='wait'&&s.req&&!s.reqOn&&
 const SECRETS=[
  {k:'flyover',n:'Skyport Airways overhead',h:'Look up: sometimes a jet flies over the port. Tap it.'},
  {k:'express',n:'The Skyport Express',h:'A charcoal-and-yellow ship with airport parts calls now and then.'},
- {k:'billboard',n:'Now boarding',h:'There is an advert near the Port Authority. Tap it.'},
+ {k:'billboard',n:'Now boarding',h:'There is an advert near the Port Authority. Tap it to visit Skyport Tycoon.'},
  {k:'radio',n:'Wrong frequency',h:'The lighthouse keeper listens to air traffic radio. Tap the lighthouse 7 times, quickly.'},
  {k:'code',n:'Tower livery',h:'Type the name of a certain airport into the save code box in Settings.'},
 ];
@@ -858,7 +858,7 @@ function drawBillboard(c){const {x,y,w,h}=BILL;c.fillStyle='rgba(0,0,0,.22)';c.f
   jetMini(c,x+18,y+h/2);txt(c,'FLY SKYPORT',x+w/2+12,y+15,'#ffc72c',12);txt(c,'Now boarding!',x+w/2+12,y+28,'#f4f6fa',9,700)}
 function jetMini(c,x,y){c.save();c.translate(x,y);c.rotate(-.5);c.scale(.55,.55);jetShape(c,'#f4f6fa','#ffc72c','#ffc72c');c.restore()}
 function billTap(p){const {x,y,w,h}=BILL;if(p.x<x||p.x>x+w||p.y<y||p.y>y+h+10)return false;
-  findSecret('billboard','Skyport Tycoon: build your own airport, from the makers of Dockside.',5);return true}
+  findSecret('billboard','Opening Skyport Tycoon on Google Play…',5);setTimeout(openSkyport,700);return true}
 
 // ---------- 4. the lighthouse radio ----------
 let lhTaps=[];
@@ -876,6 +876,38 @@ function secretsHtml(){S.secrets=S.secrets||{};const n=Object.keys(S.secrets).le
   return `<h3 class="disp" style="margin:14px 0 6px;font-weight:400">Secrets ${n}/${SECRETS.length}</h3>`+SECRETS.map(s=>`<div class="row" style="grid-template-columns:34px minmax(0,1fr)"><div style="font-size:22px">${secretFound(s.k)?'✈️':'🔒'}</div><div><b>${secretFound(s.k)?s.n:'???'}</b><small>${s.h}</small></div></div>`).join('')}
 function easterStep(dt){jetStep(dt)}
 function easterTap(p){return jetTap(p)||lighthouseTap(p)||billTap(p)}
+
+// ================= Expansion: sell the port, move to a new coast, keep Anchors =================
+// From the Global Hub on, you can hand your port over and start again in a new region.
+// You earn Anchors from what this port made; each Anchor adds 5% to every box, in every future port.
+const REGIONS=[
+ {n:'Home Bay',tint:null},
+ {n:'Northern Fjord',tint:'rgba(40,70,120,.28)',note:'cold, deep water'},
+ {n:'Coral Lagoon',tint:'rgba(0,190,190,.22)',note:'turquoise shallows'},
+ {n:'Desert Strait',tint:'rgba(200,150,60,.16)',note:'hot, hazy light'},
+ {n:'Arctic Sound',tint:'rgba(200,230,255,.24)',note:'icy water'},
+ {n:'Volcano Isle',tint:'rgba(120,40,40,.18)',note:'dark sand'},
+];
+const anchorMul=()=>1+.05*(S.anchors||0);
+const pendingAnchors=()=>S.tier<3?0:Math.floor(Math.sqrt(S.life/1e7));
+const region=()=>REGIONS[(S.region||0)%REGIONS.length];
+function expandHtml(){const p=pendingAnchors(),nx=REGIONS[((S.region||0)+1)%REGIONS.length];
+  return `<div class="card ${p?'hot':''}" style="margin-top:10px"><small>Expansion · now in ${region().n}</small><b>⚓ ${S.anchors||0} Anchors · every box +${(S.anchors||0)*5}%</b>
+  <small>${S.tier<3?'Reach the Global Hub to expand to a new coast.':`Sell this port and start fresh in <b>${nx.n}</b> (${nx.note}). You keep gems, the Cargo Collection, secrets and purchases. Money, upgrades and port level start again.`}</small>
+  ${S.tier>=3?`<button class="cta ${p?'ok':'sec'}" data-expand>${p?`Expand and earn ${p} Anchor${p>1?'s':''}`:'Earn more to get your first Anchor'}</button>`:''}</div>`}
+function doExpand(){const p=pendingAnchors();if(!p)return false;
+  const keep={gems:S.gems+10,col:S.col,secrets:S.secrets,pass:S.pass,starter:S.starter,tx:S.tx,set:S.set,seen:S.seen,day:S.day,adGems:S.adGems,st:S.st,anchors:(S.anchors||0)+p,region:((S.region||0)+1)%REGIONS.length,runs:(S.runs||0)+1,tut:6,boost:S.boost,awards:S.awards};
+  const fr=fresh();S=Object.assign(fr,keep);S.money=100*(S.anchors);if(S.starter)S.L.master=1;
+  slots=[];tractors=[];hideReq();reqShip=null;jet=null;buildWorld();statSig='';save();updHud();sfx('tier');buzz(60);
+  toast(`Welcome to ${region().n}! You now have ⚓ ${S.anchors} Anchors: every box is worth +${S.anchors*5}%`);return true}
+function expandConfirm(){const p=pendingAnchors(),nx=REGIONS[((S.region||0)+1)%REGIONS.length];
+  openModal('Expand to '+nx.n,`<div class="big disp">⚓ +${p}</div><div class="note">You will sell your port and start again in <b>${nx.n}</b> with ${S.anchors?S.anchors+p:p} Anchors (every box +${((S.anchors||0)+p)*5}%) and 10 bonus gems.<br><br>You keep: gems, the Cargo Collection, secrets, the Dock Pass and the Starter Pack.<br>You start again: money, upgrades, port level, operations and contracts.</div>
+   <button class="cta ok" data-yes>Expand now</button><button class="cta sec" data-close>Not yet</button>`,{bind:m=>m.onclick=e=>{if(e.target.closest('[data-yes]')){doExpand();closeModal()}}})}
+function drawRegionTint(c){const r=region();if(!r.tint)return;c.fillStyle=r.tint;c.fillRect(0,0,W,QY)}
+
+// ---------- Skyport Tycoon on Google Play ----------
+const SKYPORT_URL='https://play.google.com/store/apps/details?id=app.skyport.tycoon';
+function openSkyport(){try{window.open(SKYPORT_URL,'_blank')}catch(e){}}
 
 // ---------- HUD ----------
 let started=false,toastT=0;
@@ -937,9 +969,9 @@ function portHtml(){const t=TIERS[S.tier],nx=TIERS[S.tier+1];
     <button class="cta ${ok&&S.money>=nx.fee?'':'sec'}" data-tier>${ok?'Upgrade port for '+$$(nx.fee):'Earn '+$$(nx.need-S.life)+' more'}</button></div>`}
   else h+=`<div class="card hot"><b>You run a Megaport!</b><small>Keep upgrading to push your income even higher.</small></div>`;
   h+=`<div class="grid2" style="margin-top:10px">${TIERS.map((x,i)=>`<div class="card" style="opacity:${i<=S.tier?1:.55}"><b style="font-size:13px">${i<=S.tier?'✓ ':''}${x.n}</b><small style="margin:0">${x.ship} · ${$$(x.v)}/box</small></div>`).join('')}</div>`;
-  h+=opsHtml()+managementHtml();
+  h+=expandHtml()+opsHtml()+managementHtml();
   h+=`<div class="note" style="margin-top:10px">Stats: ${fmt(S.st.boxes)} boxes stacked · ${fmt(S.st.ships)} ships · ${fmt(S.st.trucks)} trucks · ${fmt(S.st.trains)} trains · ${S.st.golden} golden ships</div>`;return h}
-function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
+function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{if(e.target.closest('[data-expand]')){if(pendingAnchors())expandConfirm();else sfx('no');return}const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
   S.money-=nx.fee;S.tier++;ships.forEach(s=>{if(s.st==='in'||s.st==='wait')s.gone=true});statSig='';sfx('tier');buzz(40);toast('Welcome to '+TIERS[S.tier].n+'! Bigger ships are on their way');S.gems+=10;save();panel.live()}})}
 
 // ---------- contracts ----------
@@ -1000,6 +1032,7 @@ function setHtml(){const T2=(k,n)=>`<div class="set">${n}<button class="tog ${S.
   return T2('sfx','Sound effects')+T2('mus','Music')+T2('vib','Vibration')+T2('hq','Sharp graphics (uses more battery)')+
   `<div class="set">Save code<button class="buy" data-export style="min-width:0">Copy</button></div><textarea id="scode" placeholder="Paste a save code here to load it"></textarea><button class="cta sec" data-import>Load save code</button>
   ${window.DocksideNative&&window.DocksideNative.adPrivacyRequired?'<button class="cta sec" data-adpriv>Ad privacy options</button>':''}
+  <button class="cta" data-skyport>✈ Play Skyport Tycoon, our airport game</button>
   <button class="cta sec" data-privacy>Privacy policy</button>
   <div class="note" style="margin-top:10px;text-align:center">Dockside Tycoon ${VERSION} · from the makers of Skyport Tycoon</div>`}
 function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -1007,6 +1040,7 @@ function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b
   else if(b.dataset.export!=null){const code=exportCode();$('#scode').value=code;try{navigator.clipboard.writeText(code);toast('Save code copied')}catch(_){toast('Save code shown below')}}
   else if(b.dataset.import!=null){if(skyCode($('#scode').value)){$('#scode').value='';return}if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
+  else if(b.dataset.skyport!=null)openSkyport();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
 function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();restoreYard();statSig='';updHud();return true}catch(e){return false}}

@@ -58,9 +58,9 @@ function portHtml(){const t=TIERS[S.tier],nx=TIERS[S.tier+1];
     <button class="cta ${ok&&S.money>=nx.fee?'':'sec'}" data-tier>${ok?'Upgrade port for '+$$(nx.fee):'Earn '+$$(nx.need-S.life)+' more'}</button></div>`}
   else h+=`<div class="card hot"><b>You run a Megaport!</b><small>Keep upgrading to push your income even higher.</small></div>`;
   h+=`<div class="grid2" style="margin-top:10px">${TIERS.map((x,i)=>`<div class="card" style="opacity:${i<=S.tier?1:.55}"><b style="font-size:13px">${i<=S.tier?'✓ ':''}${x.n}</b><small style="margin:0">${x.ship} · ${$$(x.v)}/box</small></div>`).join('')}</div>`;
-  h+=opsHtml()+managementHtml();
+  h+=expandHtml()+opsHtml()+managementHtml();
   h+=`<div class="note" style="margin-top:10px">Stats: ${fmt(S.st.boxes)} boxes stacked · ${fmt(S.st.ships)} ships · ${fmt(S.st.trucks)} trucks · ${fmt(S.st.trains)} trains · ${S.st.golden} golden ships</div>`;return h}
-function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
+function openPort(){openModal('Your Port',portHtml(),{live(){$('#mbody').innerHTML=portHtml()},bind:m=>m.onclick=e=>{if(e.target.closest('[data-expand]')){if(pendingAnchors())expandConfirm();else sfx('no');return}const action=e.target.closest('[data-policy],[data-award],[data-ops],[data-client]');if(action){if(action.hasAttribute("data-ops")||action.hasAttribute("data-client"))opsAction(action);else manageAction(action);panel.live();return}if(!e.target.closest('[data-tier]'))return;const nx=TIERS[S.tier+1];if(!nx||S.life<nx.need||S.money<nx.fee){sfx('no');return}
   S.money-=nx.fee;S.tier++;ships.forEach(s=>{if(s.st==='in'||s.st==='wait')s.gone=true});statSig='';sfx('tier');buzz(40);toast('Welcome to '+TIERS[S.tier].n+'! Bigger ships are on their way');S.gems+=10;save();panel.live()}})}
 
 // ---------- contracts ----------
@@ -121,6 +121,7 @@ function setHtml(){const T2=(k,n)=>`<div class="set">${n}<button class="tog ${S.
   return T2('sfx','Sound effects')+T2('mus','Music')+T2('vib','Vibration')+T2('hq','Sharp graphics (uses more battery)')+
   `<div class="set">Save code<button class="buy" data-export style="min-width:0">Copy</button></div><textarea id="scode" placeholder="Paste a save code here to load it"></textarea><button class="cta sec" data-import>Load save code</button>
   ${window.DocksideNative&&window.DocksideNative.adPrivacyRequired?'<button class="cta sec" data-adpriv>Ad privacy options</button>':''}
+  <button class="cta" data-skyport>✈ Play Skyport Tycoon, our airport game</button>
   <button class="cta sec" data-privacy>Privacy policy</button>
   <div class="note" style="margin-top:10px;text-align:center">Dockside Tycoon ${VERSION} · from the makers of Skyport Tycoon</div>`}
 function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -128,6 +129,7 @@ function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b
   else if(b.dataset.export!=null){const code=exportCode();$('#scode').value=code;try{navigator.clipboard.writeText(code);toast('Save code copied')}catch(_){toast('Save code shown below')}}
   else if(b.dataset.import!=null){if(skyCode($('#scode').value)){$('#scode').value='';return}if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
+  else if(b.dataset.skyport!=null)openSkyport();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
 function importCode(c){try{if(!c.startsWith('DOCK1.'))return false;const o=JSON.parse(decodeURIComponent(escape(atob(c.slice(6)))));if(!o||!o.L)return false;localStorage.setItem(SAVE_KEY,JSON.stringify(o));load();slots=[];tractors=[];buildWorld();restoreYard();statSig='';updHud();return true}catch(e){return false}}

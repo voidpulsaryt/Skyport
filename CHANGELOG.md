@@ -1,3 +1,8 @@
+# 1.7.0: New Horizons
+
+- Expansion: from the Global Hub on, sell your port and start again on a new coast (Northern Fjord, Coral Lagoon, Desert Strait, Arctic Sound, Volcano Isle). You earn Anchors from what your port made, and every Anchor makes all boxes worth 5% more in every future port. Gems, the Cargo Collection, secrets and purchases carry over.
+- The Fly Skyport billboard now opens Skyport Tycoon on Google Play, and Settings has a button for it too.
+
 # 1.6.0: Secrets of the Harbour
 
 - Mystery containers: about one ship in four carries a sealed ? container. Tap it in the yard to run it through the customs scanner and find out what's inside. The first one arrives right after the tutorial.
