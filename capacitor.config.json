@@ -1,0 +1,11 @@
+{
+  "appId": "app.dockside.tycoon",
+  "appName": "Dockside Tycoon",
+  "webDir": "www",
+  "backgroundColor": "#0d2340",
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

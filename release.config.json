@@ -1,0 +1,8 @@
+{
+  "appId": "app.dockside.tycoon",
+  "appName": "Dockside Tycoon",
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "admobAppId": "ca-app-pub-3940256099942544~3347511713",
+  "_admobAppId_note": "Google's sample Android app ID (test ads only). Replace with the Dockside Tycoon app ID from AdMob, and set the rewarded ad unit in www/dockside-native.js."
+}
