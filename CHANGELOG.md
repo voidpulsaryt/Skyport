@@ -1,3 +1,11 @@
+# 1.6.0: Secrets of the Harbour
+
+- Mystery containers: about one ship in four carries a sealed ? container. Tap it in the yard to run it through the customs scanner and find out what's inside. The first one arrives right after the tutorial.
+- The Cargo Collection: 28 collectibles in 7 sets (Coffee Route, Sea Antiques, Tech Freight, Odd Cargo, Music Hall, Legends of the Deep and the secret Skyport Souvenirs), in four rarities. Every finished set makes all boxes worth 10% more, for good. Sometimes the scanner finds smuggled goods instead, and the harbour police pay a bounty.
+- Captain's requests: some ships ask for a Rush job (unload before the clock runs out) or Fragile cargo (slower cranes, generous bonus). Accepting moves them to the front of the queue.
+- Five secrets referencing Skyport Tycoon to find, with hints in the Cargo Collection: a Skyport Airways jet that flies over the port, the Skyport Express ship, a Fly Skyport billboard, a lighthouse that picks up air traffic radio, and a secret code that paints your cranes in Skyport charcoal and yellow.
+- Empty ship bays now show steel hatch covers, and trucks keep their distance instead of driving through each other.
+
 # 1.5.0: Harbour Fleet Update
 
 - New models: tugboats that escort ships to and from the berths (2 tugs, then 4 at Tugboats level 4), an orange pilot boat that meets arriving ships, a tug pontoon, rubber-tyred gantry cranes over every yard block that follow the boxes being stacked, and dock workers in hi-vis on the quay.

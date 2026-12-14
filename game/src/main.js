@@ -8,7 +8,8 @@ function sfx(k){if(!S.set.sfx||!AC)return;const now=performance.now();if(sfxGap[
   switch(k){case 'tap':tone(660,.07,'triangle',.18);break;case 'buy':tone(660,.1,'triangle',.25);tone(990,.16,'triangle',.22,.07);break;case 'no':tone(180,.15,'square',.08);break;
   case 'coin':tone(1320,.08,'square',.05);tone(1760,.12,'square',.04,.05);break;case 'clank':noise(.12,.25,500);break;
   case 'horn':{const o=tone(110,1.1,'sawtooth',.12);tone(138,1.1,'sawtooth',.08);break}case 'horn2':tone(330,.35,'square',.06);tone(392,.35,'square',.05,.3);break;
-  case 'tier':[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.22,i*.09));break}}
+  case 'tier':[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.22,i*.09));break;
+  case 'jet':noise(1.6,.18,260);tone(180,1.4,'sawtooth',.03);break}}
 // gentle marimba-style loop on a pentatonic scale, with a soft pad
 function music(){clearInterval(musT);if(!AC)return;if(!S.set.mus)return;const sc=[0,2,4,7,9,12,14,16],root=220;let step=0;
   const chords=[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]];
@@ -21,7 +22,7 @@ function music(){clearInterval(musT);if(!AC)return;if(!S.set.mus)return;const sc
 function setButtons(){
   $('#btnUp').innerHTML=svg('up')+'Upgrades';$('#btnCtr').innerHTML=svg('list')+'Contracts';$('#btnPort').innerHTML=svg('anchor')+'Port';$('#btnShop').innerHTML=svg('shop')+'Shop';
   $('#btnSet').innerHTML=svg('gear');
-  $('#btnUp').onclick=openUp;$('#btnCtr').onclick=openCtr;$('#btnPort').onclick=openPort;$('#tierChip').onclick=openPort;$('#btnShop').onclick=openShop;$('#gemChip').onclick=openShop;$('#btnSet').onclick=openSet;$('#btnBoost').onclick=boostClick;$('#flow').onclick=openUp}
+  $('#btnUp').onclick=openUp;$('#btnCtr').onclick=openCtr;$('#btnPort').onclick=openPort;$('#tierChip').onclick=openPort;$('#btnShop').onclick=openShop;$('#gemChip').onclick=openShop;$('#colChip').onclick=openCol;$('#btnSet').onclick=openSet;$('#btnBoost').onclick=boostClick;$('#flow').onclick=openUp}
 function start(){if(started)return;started=true;audioInit();$('#intro').remove();
   const away=(Date.now()-S.last)/1000;if(S.life>0&&away>60)offlineGain(away,false);
   if(window.DocksideNative&&window.DocksideNative.getPrices)window.DocksideNative.getPrices().then(p=>Object.assign(PRICES,p||{})).catch(()=>{});

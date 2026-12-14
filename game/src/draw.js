@@ -24,7 +24,7 @@ function bld(c,x,y,w,h,ht,roof,wall,r=4,win=true){const e=ht*.35;
   c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x+w,y+2,e,h+ht-2);
   const gr=c.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,shade(roof,.18));gr.addColorStop(1,shade(roof,-.08));c.fillStyle=gr;rr(c,x,y,w,h,r);c.fill();
   c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x+r,y+.6);c.lineTo(x+w-r,y+.6);c.stroke()}
-function boxTop(c,x,y,w,h,col,lift=0){c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
+function boxTop(c,x,y,w,h,col,lift=0){if(col==='★'||col==='✈'){mysteryBox(c,x,y,w,h,lift,col==='✈');return}c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
   const depth=2.5+lift*.5;c.fillStyle=shade(col,-.45);c.fillRect(x+1,y+depth,w,h);c.fillStyle=shade(col,-.28);c.fillRect(x+w-1,y+1,2,h+depth);const metal=c.createLinearGradient(x,y,x+w,y+h);metal.addColorStop(0,shade(col,.24));metal.addColorStop(.45,col);metal.addColorStop(1,shade(col,-.15));c.fillStyle=metal;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
   if(w<h)for(let k=y+3;k<y+h-2;k+=3)c.fillRect(x+1,k,w-2,.8);else for(let k=x+3;k<x+w-2;k+=3)c.fillRect(k,y+1,.8,h-2);
   c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8);
@@ -116,11 +116,11 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   if(s.st!=='moored'&&s.st!=='wait'){c.save();c.translate(L/2-6,0);wake(c,150,Wd*.8,110);c.restore();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;c.lineCap='round';for(const sg of [-1,1]){c.beginPath();c.moveTo(-L/2+2,0);c.quadraticCurveTo(-L/2+16,sg*Wd*.55,-L/2+46,sg*Wd*.72);c.stroke()}}
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,6,8);c.fill();
   c.fillStyle=s.hull;hull(c,L,Wd,0,0);c.fill();
-  c.fillStyle=s.gold?'#f7e29a':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
+  c.fillStyle=s.gold?'#f7e29a':s.sky?'#ffc72c':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
   c.fillStyle=s.gold?'#e8c55a':'#3b4352';hull(c,L-9,Wd-9,0,0);c.fill();
   // superstructure at the stern
   const sx=L/2-30;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(sx-2,-Wd/2+6,18,Wd-8);c.fillStyle='#f4f6fa';c.fillRect(sx-4,-Wd/2+4,18,Wd-8);c.fillStyle='#1e2f48';c.fillRect(sx-3,-Wd/2+5,3,Wd-10);
-  c.fillStyle=s.gold?'#d9a520':'#e0473f';c.fillRect(sx+8,-4,6,8);
+  c.fillStyle=s.gold?'#d9a520':s.sky?'#ffc72c':'#e0473f';c.fillRect(sx+8,-4,6,8);
   // Bridge windows, radar, mooring gear and deck safety markings.
   c.fillStyle='#8db9d0';for(let j=0;j<5;j++)c.fillRect(sx-2,-Wd/2+7+j*(Wd-14)/5,5,3);
   c.fillStyle='#b9c3ce';c.fillRect(sx+3,-1,12,2);dot(c,sx+9,0,2,'#ffffff');
@@ -133,7 +133,8 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   c.restore();
   // deck boxes (drawn in world space so the grid lines up with the cranes)
   for(let i=0;i<s.total;i++){const p=deckPos(s,i),bw=(s.len-46)/s.cols;const w=bw-2,h=(s.wid-10)/s.rows-1.5;
-    if(s.deck[i])boxTop(c,p.x-w/2,p.y-h/2,w,h,s.deck[i]);else{c.fillStyle='rgba(20,25,35,.35)';c.fillRect(p.x-w/2,p.y-h/2,w,h)}}
+    if(s.deck[i])boxTop(c,p.x-w/2,p.y-h/2,w,h,s.deck[i]);else{// empty bay: a steel hatch cover with stiffener ridges
+      c.fillStyle='#4e5866';c.fillRect(p.x-w/2,p.y-h/2,w,h);c.fillStyle='rgba(255,255,255,.12)';for(let k=1;k<4;k++)c.fillRect(p.x-w/2+1,p.y-h/2+k*h/4,w-2,.8);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(p.x-w/2,p.y+h/2-1.2,w,1.2);c.fillStyle='#f0cf76';c.fillRect(p.x-w/2+1,p.y-h/2+1,1.4,1.4)}}
 }
 function hull(c,L,Wd,ox,oy){c.beginPath();c.moveTo(-L/2+ox,oy);c.quadraticCurveTo(-L/2+18+ox,-Wd/2+oy,-L/2+40+ox,-Wd/2+oy);c.lineTo(L/2-4+ox,-Wd/2+oy);c.quadraticCurveTo(L/2+ox,-Wd/2+oy,L/2+ox,-Wd/2+4+oy);c.lineTo(L/2+ox,Wd/2-4+oy);c.quadraticCurveTo(L/2+ox,Wd/2+oy,L/2-4+ox,Wd/2+oy);c.lineTo(-L/2+40+ox,Wd/2+oy);c.quadraticCurveTo(-L/2+18+ox,Wd/2+oy,-L/2+ox,oy);c.closePath()}
 function drawShipMoving(c,s){// ships under way are drawn rotated as a whole
@@ -141,20 +142,20 @@ function drawShipMoving(c,s){// ships under way are drawn rotated as a whole
   c.save();c.translate(s.x,s.y);c.rotate(s.h-Math.PI);c.translate(-s.x,-s.y);drawShip(c,Object.assign({},s,{h:Math.PI}));c.restore()}
 
 // ---------- cranes ----------
-function drawCrane(c,cr){const x=cr.x,y0=QY-92,y1=QY+82;
+function drawCrane(c,cr){const K=craneCols();const x=cr.x,y0=QY-92,y1=QY+82;
   // shadow on the ground/water
   c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-5+10,y0+14,10,y1-y0);
   // legs and sill beams
-  for(const lx of [-15,15]){c.fillStyle='#5a2a14';c.fillRect(x+lx-3,QY+3,6,58);c.fillStyle='#ff7a1a';c.fillRect(x+lx-2.5,QY+4,5,56)}
-  c.fillStyle='#e05a12';c.fillRect(x-18,QY+5,36,5);c.fillRect(x-18,QY+54,36,5);
+  for(const lx of [-15,15]){c.fillStyle=K.e;c.fillRect(x+lx-3,QY+3,6,58);c.fillStyle=K.a;c.fillRect(x+lx-2.5,QY+4,5,56)}
+  c.fillStyle=K.d;c.fillRect(x-18,QY+5,36,5);c.fillRect(x-18,QY+54,36,5);
   // boom
-  const g=c.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,'#ffb56b');g.addColorStop(1,'#d85a10');c.fillStyle=g;c.fillRect(x-6,y0,12,y1-y0);
+  const g=c.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,K.b);g.addColorStop(1,K.c);c.fillStyle=g;c.fillRect(x-6,y0,12,y1-y0);
   c.strokeStyle='rgba(90,40,10,.6)';c.lineWidth=.8;for(let y=y0+6;y<y1;y+=9){c.beginPath();c.moveTo(x-6,y);c.lineTo(x+6,y+9);c.stroke()}
   c.fillStyle='#f4f6fa';c.fillRect(x-7,y0,14,3);
   // machinery house and cab
   bld(c,x-11,QY+30,22,20,6,'#f4f6fa','#c6ccd4',2,false);
   // Walkways, cross bracing, access ladder and cable reels.
-  c.strokeStyle='#8d431b';c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
+  c.strokeStyle=K.f;c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
   c.fillStyle='#f8d37a';c.fillRect(x+8,y0,2,y1-y0);for(let y=y0;y<y1;y+=5)c.fillRect(x+7,y,5,1);dot(c,x-7,QY+42,4,'#38434d');
   // trolley + spreader + box
   for(const dx of [-15,15]){for(const yy of [QY+6,QY+56]){c.fillStyle='#28343d';c.fillRect(x+dx-5,yy-3,10,6);c.fillStyle='#9aa5ad';c.fillRect(x+dx-3,yy-2,6,2);}}c.fillStyle='#345567';c.fillRect(x-9,QY+32,17,5);c.strokeStyle='#ffe0a1';c.lineWidth=.8;c.strokeRect(x-13,QY+29,26,23);
@@ -195,10 +196,10 @@ function render(t){const c=ctx;
   c.drawImage(stat,0,0,W,H);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
-  drawTugBerth(c);
+  drawTugBerth(c);drawBillboard(c);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
-  drawPilot(c);drawTugs(c);
+  drawPilot(c);drawTugs(c);drawReqs(c,t);
   // ships waiting: a call button
   const fb=freeBerth();for(const s of ships)if(s.st==='wait'&&fb>=0&&!lv('master')){const pul=1+Math.sin(t*5)*.06;c.save();c.translate(s.x,s.y-s.wid/2-22);c.scale(pul/Math.max(.6,CAM.s),pul/Math.max(.6,CAM.s));c.fillStyle='#ff7a1a';rr(c,-58,-15,116,30,15);c.fill();c.fillStyle='#a84800';c.fillRect(-6,14,12,4);txt(c,'TAP TO BERTH',0,1,'#2a1300',13);c.restore()}
   // yard boxes
@@ -212,6 +213,7 @@ function render(t){const c=ctx;
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
   drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
+  drawJet(c);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}

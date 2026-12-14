@@ -1,7 +1,7 @@
 // ---------- HUD ----------
 let started=false,toastT=0;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
-function updHud(){$('#money').textContent=$$(S.money);$('#rate').textContent='+'+$$(incomeRate())+'/s';$('#gems').innerHTML=svg('gem',2.4).replace('<svg','<svg width="16" height="16"')+' '+fmt(S.gems);
+function updHud(){{const n=mysteryCount(),e=$('#colChip');$('#colTxt').textContent=n?`? ${n} to scan`:`📦 ${colCount()}/28`;e.classList.toggle('hot',n>0)}$('#money').textContent=$$(S.money);$('#rate').textContent='+'+$$(incomeRate())+'/s';$('#gems').innerHTML=svg('gem',2.4).replace('<svg','<svg width="16" height="16"')+' '+fmt(S.gems);
   const nx=TIERS[S.tier+1];$('#tierName').textContent=TIERS[S.tier].n+(nx&&S.life>=nx.need?' ★':'');$('#tierBar').style.width=(nx?clamp(S.life/nx.need,0,1)*100:100)+'%';
   const r=rates(),pm=x=>fmt(x*60);const f=$('#flow');
   f.innerHTML=`<span class="${r.bn==='quay'?'bn':''}"><b class="lbl">Cranes </b>${pm(r.quay)}/m</span><i>›</i><span class="${r.bn==='yard'?'bn':''}"><b class="lbl">Tractors </b>${pm(r.tractor)}/m</span><i>›</i><span class="${r.bn==='land'?'bn':''}"><b class="lbl">${lv('rail')?'Trucks+rail ':'Trucks '}</b>${pm(r.exit)}/m</span><span>${svg('yard').replace('<svg','<svg width="13" height="13"')} ${yardCount()}/${yardCap()}</span>`;
@@ -16,7 +16,7 @@ const canBuy=u=>!upLocked(u)&&lv(u.id)<upMax(u)&&S.money>=upCost(u);
 // ---------- modal ----------
 let panel=null;
 function openModal(title,html,opt={}){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#mbox').className=opt.wide?'wide':'';$('#modal').classList.add('on');panel=opt;document.body.classList.add('mopen');if(opt.bind)opt.bind($('#mbody'));sfx('tap')}
-function closeModal(){$('#modal').classList.remove('on');panel=null;document.body.classList.remove('mopen');save()}
+function closeModal(){if(panel&&panel.onClose)panel.onClose();$('#modal').classList.remove('on');panel=null;document.body.classList.remove('mopen');save()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
 // ---------- upgrades ----------
@@ -126,7 +126,7 @@ function setHtml(){const T2=(k,n)=>`<div class="set">${n}<button class="tog ${S.
 function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.set){S.set[b.dataset.set]=!S.set[b.dataset.set];b.classList.toggle('on');if(b.dataset.set==='mus')music();if(b.dataset.set==='hq')resize();save();sfx('tap')}
   else if(b.dataset.export!=null){const code=exportCode();$('#scode').value=code;try{navigator.clipboard.writeText(code);toast('Save code copied')}catch(_){toast('Save code shown below')}}
-  else if(b.dataset.import!=null){if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
+  else if(b.dataset.import!=null){if(skyCode($('#scode').value)){$('#scode').value='';return}if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
@@ -149,6 +149,8 @@ function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec
  cv.addEventListener('pointerup',e=>{const multi=P.size>1;up(e);if(moved>10||multi)return;tap(wld(e.clientX,e.clientY))});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false})}
 function tap(p){
+  if(easterTap(p))return;
+  {const ms=mysteryAt(p);if(ms){openInspect(ms);return}}
   if(cruise&&!cruise.tap&&Math.abs(p.x-cruise.x)<170&&Math.abs(p.y-(cruise.y+20))<60){cruise.tap=true;S.gems+=3;sfx('buy');buzz(20);fl.push({x:cruise.x,y:cruise.y,t:0,txt:'+3 gems',c:'#8fe8ff'});return}
   for(const s of ships){if(s.st!=='wait')continue;if(Math.abs(p.x-s.x)<s.len/2+10&&Math.abs(p.y-s.y)<s.wid/2+40){if(!callShip(s)){toast('All berths are busy. Build another berth in Upgrades');sfx('no')}return}}
   // tap a moored ship for its details

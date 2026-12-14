@@ -42,6 +42,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 #flow{margin-left:auto;display:flex;gap:4px;align-items:center;background:rgba(11,26,46,.88);border:2px solid rgba(255,255,255,.12);border-radius:12px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer}
 #flow span{padding:2px 6px;border-radius:7px;background:rgba(255,255,255,.08);white-space:nowrap}#flow span.bn{background:var(--red);color:#fff}
 #flow i{opacity:.5;font-style:normal}
+#colChip{font-weight:900;font-size:14px}#colChip.hot{border-color:var(--gold);animation:glow2 1.2s infinite}@keyframes glow2{50%{box-shadow:0 0 0 4px rgba(255,200,61,.5),0 3px 0 rgba(0,0,0,.35)}}
+#req{position:fixed;left:50%;top:calc(64px + var(--st));transform:translate(-50%,-140%);transition:.3s;z-index:12;display:flex;align-items:center;gap:10px;width:min(560px,calc(100vw - 200px));background:var(--pap);color:var(--ink);border:3px solid var(--or);border-radius:14px;padding:8px 10px;box-shadow:0 5px 0 rgba(0,0,0,.3);font-size:13px;font-weight:700;line-height:1.3}
+#req.on{transform:translate(-50%,0)}#req small{color:var(--or);font-weight:900;font-size:10px;letter-spacing:.05em}#req .buy{min-width:74px;padding:7px 8px}
+@media (max-height:430px){#req{top:calc(52px + var(--st));font-size:11px;padding:5px 8px}#colChip{font-size:12px;padding:3px 8px}}
 /* ---------- toast ---------- */
 #toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-20px);opacity:0;transition:.25s;background:rgba(11,26,46,.95);border:2px solid var(--gold);border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;z-index:30;pointer-events:none;max-width:80vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
@@ -109,6 +113,7 @@ textarea{width:100%;height:80px;border-radius:10px;border:2px solid #cfc8b8;padd
 <div id="top">
   <div class="chip" style="flex-direction:column;align-items:flex-start;gap:1px"><span id="money" class="disp">$0</span><span id="rate">+$0/s</span></div>
   <button class="chip" id="gemChip"><span id="gems">0</span></button>
+  <button class="chip" id="colChip"><span id="colTxt">📦 0/24</span></button>
   <button class="chip" id="tierChip"><b class="disp" id="tierName">Fishing Harbour</b><div class="pbar"><i id="tierBar"></i></div></button>
   <button class="ibtn" id="btnSet" aria-label="Settings"></button>
 </div>
@@ -130,7 +135,7 @@ textarea{width:100%;height:80px;border-radius:10px;border:2px solid #cfc8b8;padd
 <script>
 (()=>{
 // ================= Dockside Tycoon =================
-const VERSION='1.5.0';
+const VERSION='1.6.0';
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -231,7 +236,7 @@ const trainCap=()=>Math.min(36,8+3*lv('tcap')),trainGap=()=>70/(1+.09*lv('tfreq'
 const dockTime=()=>14/(1+.35*lv('tug'));
 const POLICIES={balanced:{name:'Balanced operations',value:1,speed:1},express:{name:'Express logistics',value:.9,speed:1.25},premium:{name:'Premium cargo',value:1.25,speed:.85}};
 const policy=()=>POLICIES[S.policy]||POLICIES.balanced;
-const boxValue=()=>opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
+const boxValue=()=>colMul()*opsValue()*policy().value*T().v*(1+.15*lv('customs'))*(S.pass?2:1)*(S.boost>0?2:1)*evMul();
 const offlineHours=()=>2+lv('offline');
 let EV=null;const evMul=()=>EV&&EV.k==='rush'?1.5:1;
 // steady-state rates in boxes per second, used for the flow bar, offline earnings and the income readout
@@ -294,7 +299,7 @@ const yardCount=()=>slots.reduce((a,s)=>a+s.h,0);
 const yardFree=()=>slots.reduce((a,s)=>a+2-s.h-s.res,0);
 const yardAvail=()=>slots.reduce((a,s)=>a+s.h-s.out,0);
 function reserveIn(x){let best=null,bd=1e9;for(const s of slots){if(s.h+s.res>=2)continue;const p=slotPos(s.b,s.s),d=Math.abs(p.x-x)+(s.h+s.res)*60+s.b*4;if(d<bd){bd=d;best=s}}if(best){best.res++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
-function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0)continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best){best.out++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
+function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0||isMyst(s.c[s.h-1-s.out]))continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best){best.out++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
 
 // ---------- ships ----------
 let SID=0;
@@ -302,7 +307,12 @@ function spawnShip(){const t=T(),gold=S.tut>=6&&Math.random()<.05;const rows=t.w
   const deck=[];for(let i=0;i<t.boxes;i++)deck.push(gold?'#ffc83d':pick(BOXC));
   // each waiting ship gets its own anchorage spot, so they never overlap
   const used=ships.filter(s=>s.st==='in'||s.st==='wait').map(s=>s.slot);let q=0;while(used.includes(q))q++;
-  ships.push({id:++SID,slot:q,x:W+220,y:100+q*64,ax:1395-q*14,ay:100+q*64,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])})}
+  const sh={id:++SID,slot:q,x:W+220,y:100+q*64,ax:1395-q*14,ay:100+q*64,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])};
+  // one in four ships (after the tutorial) carries a sealed mystery container; some captains ask for a special job
+  if(S.tut>=6&&!gold&&(Math.random()<.25||!S.seen.myst)){S.seen.myst=1;sh.deck[Math.floor(Math.random()*sh.total)]='★';}
+  if(S.tut>=6&&Math.random()<.22)sh.req=Math.random()<.55?'rush':'fragile';
+  maybeExpress(sh);if(sh.sky)sh.deck[sh.deck.indexOf('★')]='✈';
+  ships.push(sh)}
 const SN1=['Nordic','Pacific','Atlantic','Coral','Ocean','Silver','Blue','Iron','Polar','Sunrise','Harbour','Star'],SN2=['Trader','Spirit','Dawn','Express','Pioneer','Voyager','Carrier','Runner','Queen','Mariner','Breeze','Horizon'];
 const shipName=()=>pick(SN1)+' '+pick(SN2);
 function freeBerth(){for(let b=0;b<nBerths();b++)if(!ships.some(s=>s.b===b&&s.st!=='leaving'))return b;return -1}
@@ -310,9 +320,9 @@ function callShip(s){const b=freeBerth();if(b<0||s.st!=='wait')return false;s.b=
 function moveTo(o,p,spd,dt){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);if(d<1){o.x=p.x;o.y=p.y;return true}const m=Math.min(d,spd*dt);o.x+=dx/d*m;o.y+=dy/d*m;const th=Math.atan2(dy,dx);let dh=th-o.h;while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;o.h+=dh*Math.min(1,dt*6);return false}
 function shipStep(s,dt){
   if(s.st==='in'){if(moveTo(s,{x:s.ax,y:s.ay},90,dt)){s.st='wait';s.h=Math.PI}}
-  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0)callShip(s)}
+  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0&&!(s.req&&!s.reqH))callShip(s)}
   else if(s.st==='berth'){const spd=(60+lv('tug')*12)*(28/dockTime());if(moveTo(s,s.path[0],spd*.6,dt)){s.path.shift();if(!s.path.length){s.st='moored';s.h=Math.PI;s.t=0}}}
-  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.st!=='idle')){s.t+=dt;if(s.t>1.2){s.st='leaving';s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
+  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.st!=='idle')){s.t+=dt;if(s.t>1.2){s.st='leaving';reqDone(s);expressDone(s);s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
       if(s.gold){const bonus=Math.max(60,incomeRate()*90);earn(bonus,s.x,s.y-30,'#ffc83d');S.gems+=2;S.st.golden++;toast('Golden ship bonus! +'+$$(bonus)+' and 2 gems')}}}}
   else if(s.st==='leaving'){const spd=(55+lv('tug')*10)*(28/dockTime());if(moveTo(s,s.path[0],spd*.7,dt)){s.path.shift();if(!s.path.length)s.gone=true}}
 }
@@ -320,7 +330,7 @@ function shipStep(s,dt){
 function deckPos(s,i){const c=i%s.cols,r=Math.floor(i/s.cols),bw=(s.len-46)/s.cols;return{x:s.x-s.len/2+30+bw*(c+.5),y:s.y-s.wid/2+5+(s.wid-10)*(r+.5)/s.rows}}
 
 // ---------- cranes ----------
-function craneStep(c,dt){const cyc=craneCycle(),s=ships.find(o=>o.b===c.b&&o.st==='moored');
+function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1);
   const myBuf=aprons[c.b].filter(a=>a.cr===c.k).length;
   if(c.st==='idle'){c.ty+= (APRON_Y-6-c.ty)*Math.min(1,dt*3);
     if(s&&s.left>0&&myBuf<2){// take the nearest box in this crane's share of the ship
@@ -353,7 +363,11 @@ function tractorStep(t,dt){const spd=tractorSpeed();
 function follow(o,spd,dt){if(!o.path.length)return true;if(moveTo(o,o.path[0],spd,dt))o.path.shift();return !o.path.length}
 
 // ---------- trucks ----------
+// trucks keep their distance: wait if another truck going the same way is just ahead (never more than 2s, so nothing jams)
+function blocked(k){const ch=Math.cos(k.h),sh=Math.sin(k.h);for(const o of trucks){if(o===k||o.st==='pick')continue;const dx=o.x-k.x,dy=o.y-k.y,ahead=dx*ch+dy*sh,side=Math.abs(-dx*sh+dy*ch);
+  if(ahead>0&&ahead<40&&side<9&&Math.cos(o.h-k.h)>.6)return true}return false}
 function truckStep(k,dt){const spd=truckSpd();
+  if((k.st==='in'||k.st==='out')&&blocked(k)){k.wait=(k.wait||0)+dt;if(k.wait<2)return}else k.wait=0;
   if(k.st==='in'){if(follow(k,spd,dt)){k.st='pick';k.t=0}}
   else if(k.st==='pick'){k.t+=dt;if(k.t>1.1){const s=k.slot;s.out--;s.h--;k.carry=s.c.pop();k.slot=null;const ax=nearAisle(k.x);
       k.path=k.row?[{x:k.x,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}]:[{x:ax,y:AISLE_Y},{x:ax,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}];k.st='out'}}
@@ -377,7 +391,7 @@ function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:
 function earn(v,x,y,c){S.money+=v;S.life+=v;fl.push({x,y,t:0,txt:'+'+$$(v),c:c||'#7dffb0'});if(Math.random()<.5)sfx('coin')}
 
 // ---------- the main simulation step ----------
-function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
+function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   // ships arrive while the anchorage has room
   spawnT-=dt;const waiting=ships.filter(s=>s.st==='in'||s.st==='wait').length;
   if(spawnT<=0&&waiting<3){spawnShip();spawnT=T().spawn*(waiting?1.6:1)}
@@ -425,7 +439,7 @@ function bld(c,x,y,w,h,ht,roof,wall,r=4,win=true){const e=ht*.35;
   c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x+w,y+2,e,h+ht-2);
   const gr=c.createLinearGradient(x,y,x+w,y+h);gr.addColorStop(0,shade(roof,.18));gr.addColorStop(1,shade(roof,-.08));c.fillStyle=gr;rr(c,x,y,w,h,r);c.fill();
   c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=1;c.beginPath();c.moveTo(x+r,y+.6);c.lineTo(x+w-r,y+.6);c.stroke()}
-function boxTop(c,x,y,w,h,col,lift=0){c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
+function boxTop(c,x,y,w,h,col,lift=0){if(col==='★'||col==='✈'){mysteryBox(c,x,y,w,h,lift,col==='✈');return}c.fillStyle='rgba(0,0,0,'+(.22+lift*.08)+')';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
   const depth=2.5+lift*.5;c.fillStyle=shade(col,-.45);c.fillRect(x+1,y+depth,w,h);c.fillStyle=shade(col,-.28);c.fillRect(x+w-1,y+1,2,h+depth);const metal=c.createLinearGradient(x,y,x+w,y+h);metal.addColorStop(0,shade(col,.24));metal.addColorStop(.45,col);metal.addColorStop(1,shade(col,-.15));c.fillStyle=metal;c.fillRect(x,y,w,h);c.fillStyle='rgba(255,255,255,.16)';c.fillRect(x,y,w,h*.14);c.fillStyle='rgba(0,0,0,.14)';
   if(w<h)for(let k=y+3;k<y+h-2;k+=3)c.fillRect(x+1,k,w-2,.8);else for(let k=x+3;k<x+w-2;k+=3)c.fillRect(k,y+1,.8,h-2);
   c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=.8;c.strokeRect(x+.4,y+.4,w-.8,h-.8);
@@ -517,11 +531,11 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   if(s.st!=='moored'&&s.st!=='wait'){c.save();c.translate(L/2-6,0);wake(c,150,Wd*.8,110);c.restore();c.strokeStyle='rgba(255,255,255,.4)';c.lineWidth=1.6;c.lineCap='round';for(const sg of [-1,1]){c.beginPath();c.moveTo(-L/2+2,0);c.quadraticCurveTo(-L/2+16,sg*Wd*.55,-L/2+46,sg*Wd*.72);c.stroke()}}
   c.fillStyle='rgba(0,20,40,.28)';hull(c,L,Wd,6,8);c.fill();
   c.fillStyle=s.hull;hull(c,L,Wd,0,0);c.fill();
-  c.fillStyle=s.gold?'#f7e29a':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
+  c.fillStyle=s.gold?'#f7e29a':s.sky?'#ffc72c':'#c43a3a';hull(c,L-6,Wd-6,0,0);c.fill();
   c.fillStyle=s.gold?'#e8c55a':'#3b4352';hull(c,L-9,Wd-9,0,0);c.fill();
   // superstructure at the stern
   const sx=L/2-30;c.fillStyle='rgba(0,0,0,.25)';c.fillRect(sx-2,-Wd/2+6,18,Wd-8);c.fillStyle='#f4f6fa';c.fillRect(sx-4,-Wd/2+4,18,Wd-8);c.fillStyle='#1e2f48';c.fillRect(sx-3,-Wd/2+5,3,Wd-10);
-  c.fillStyle=s.gold?'#d9a520':'#e0473f';c.fillRect(sx+8,-4,6,8);
+  c.fillStyle=s.gold?'#d9a520':s.sky?'#ffc72c':'#e0473f';c.fillRect(sx+8,-4,6,8);
   // Bridge windows, radar, mooring gear and deck safety markings.
   c.fillStyle='#8db9d0';for(let j=0;j<5;j++)c.fillRect(sx-2,-Wd/2+7+j*(Wd-14)/5,5,3);
   c.fillStyle='#b9c3ce';c.fillRect(sx+3,-1,12,2);dot(c,sx+9,0,2,'#ffffff');
@@ -534,7 +548,8 @@ function drawShip(c,s){c.save();c.translate(s.x,s.y);c.rotate(s.h+Math.PI);// lo
   c.restore();
   // deck boxes (drawn in world space so the grid lines up with the cranes)
   for(let i=0;i<s.total;i++){const p=deckPos(s,i),bw=(s.len-46)/s.cols;const w=bw-2,h=(s.wid-10)/s.rows-1.5;
-    if(s.deck[i])boxTop(c,p.x-w/2,p.y-h/2,w,h,s.deck[i]);else{c.fillStyle='rgba(20,25,35,.35)';c.fillRect(p.x-w/2,p.y-h/2,w,h)}}
+    if(s.deck[i])boxTop(c,p.x-w/2,p.y-h/2,w,h,s.deck[i]);else{// empty bay: a steel hatch cover with stiffener ridges
+      c.fillStyle='#4e5866';c.fillRect(p.x-w/2,p.y-h/2,w,h);c.fillStyle='rgba(255,255,255,.12)';for(let k=1;k<4;k++)c.fillRect(p.x-w/2+1,p.y-h/2+k*h/4,w-2,.8);c.fillStyle='rgba(0,0,0,.25)';c.fillRect(p.x-w/2,p.y+h/2-1.2,w,1.2);c.fillStyle='#f0cf76';c.fillRect(p.x-w/2+1,p.y-h/2+1,1.4,1.4)}}
 }
 function hull(c,L,Wd,ox,oy){c.beginPath();c.moveTo(-L/2+ox,oy);c.quadraticCurveTo(-L/2+18+ox,-Wd/2+oy,-L/2+40+ox,-Wd/2+oy);c.lineTo(L/2-4+ox,-Wd/2+oy);c.quadraticCurveTo(L/2+ox,-Wd/2+oy,L/2+ox,-Wd/2+4+oy);c.lineTo(L/2+ox,Wd/2-4+oy);c.quadraticCurveTo(L/2+ox,Wd/2+oy,L/2-4+ox,Wd/2+oy);c.lineTo(-L/2+40+ox,Wd/2+oy);c.quadraticCurveTo(-L/2+18+ox,Wd/2+oy,-L/2+ox,oy);c.closePath()}
 function drawShipMoving(c,s){// ships under way are drawn rotated as a whole
@@ -542,20 +557,20 @@ function drawShipMoving(c,s){// ships under way are drawn rotated as a whole
   c.save();c.translate(s.x,s.y);c.rotate(s.h-Math.PI);c.translate(-s.x,-s.y);drawShip(c,Object.assign({},s,{h:Math.PI}));c.restore()}
 
 // ---------- cranes ----------
-function drawCrane(c,cr){const x=cr.x,y0=QY-92,y1=QY+82;
+function drawCrane(c,cr){const K=craneCols();const x=cr.x,y0=QY-92,y1=QY+82;
   // shadow on the ground/water
   c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x-5+10,y0+14,10,y1-y0);
   // legs and sill beams
-  for(const lx of [-15,15]){c.fillStyle='#5a2a14';c.fillRect(x+lx-3,QY+3,6,58);c.fillStyle='#ff7a1a';c.fillRect(x+lx-2.5,QY+4,5,56)}
-  c.fillStyle='#e05a12';c.fillRect(x-18,QY+5,36,5);c.fillRect(x-18,QY+54,36,5);
+  for(const lx of [-15,15]){c.fillStyle=K.e;c.fillRect(x+lx-3,QY+3,6,58);c.fillStyle=K.a;c.fillRect(x+lx-2.5,QY+4,5,56)}
+  c.fillStyle=K.d;c.fillRect(x-18,QY+5,36,5);c.fillRect(x-18,QY+54,36,5);
   // boom
-  const g=c.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,'#ffb56b');g.addColorStop(1,'#d85a10');c.fillStyle=g;c.fillRect(x-6,y0,12,y1-y0);
+  const g=c.createLinearGradient(x-6,0,x+6,0);g.addColorStop(0,K.b);g.addColorStop(1,K.c);c.fillStyle=g;c.fillRect(x-6,y0,12,y1-y0);
   c.strokeStyle='rgba(90,40,10,.6)';c.lineWidth=.8;for(let y=y0+6;y<y1;y+=9){c.beginPath();c.moveTo(x-6,y);c.lineTo(x+6,y+9);c.stroke()}
   c.fillStyle='#f4f6fa';c.fillRect(x-7,y0,14,3);
   // machinery house and cab
   bld(c,x-11,QY+30,22,20,6,'#f4f6fa','#c6ccd4',2,false);
   // Walkways, cross bracing, access ladder and cable reels.
-  c.strokeStyle='#8d431b';c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
+  c.strokeStyle=K.f;c.lineWidth=1.4;for(let y=QY+8;y<QY+50;y+=12){c.beginPath();c.moveTo(x-15,y);c.lineTo(x+15,y+12);c.moveTo(x+15,y);c.lineTo(x-15,y+12);c.stroke()}
   c.fillStyle='#f8d37a';c.fillRect(x+8,y0,2,y1-y0);for(let y=y0;y<y1;y+=5)c.fillRect(x+7,y,5,1);dot(c,x-7,QY+42,4,'#38434d');
   // trolley + spreader + box
   for(const dx of [-15,15]){for(const yy of [QY+6,QY+56]){c.fillStyle='#28343d';c.fillRect(x+dx-5,yy-3,10,6);c.fillStyle='#9aa5ad';c.fillRect(x+dx-3,yy-2,6,2);}}c.fillStyle='#345567';c.fillRect(x-9,QY+32,17,5);c.strokeStyle='#ffe0a1';c.lineWidth=.8;c.strokeRect(x-13,QY+29,26,23);
@@ -596,10 +611,10 @@ function render(t){const c=ctx;
   c.drawImage(stat,0,0,W,H);
   // water glints
   c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.5;for(let i=0;i<26;i++){const x=(i*173+t*14)%(W+80)-40,y=(i*61)%(QY-40)+14,l=10+(i%3)*8;c.beginPath();c.moveTo(x,y);c.lineTo(x+l,y);c.stroke()}
-  drawTugBerth(c);
+  drawTugBerth(c);drawBillboard(c);
   if(cruise)drawCruise(c);
   for(const s of ships)drawShipMoving(c,s);
-  drawPilot(c);drawTugs(c);
+  drawPilot(c);drawTugs(c);drawReqs(c,t);
   // ships waiting: a call button
   const fb=freeBerth();for(const s of ships)if(s.st==='wait'&&fb>=0&&!lv('master')){const pul=1+Math.sin(t*5)*.06;c.save();c.translate(s.x,s.y-s.wid/2-22);c.scale(pul/Math.max(.6,CAM.s),pul/Math.max(.6,CAM.s));c.fillStyle='#ff7a1a';rr(c,-58,-15,116,30,15);c.fill();c.fillStyle='#a84800';c.fillRect(-6,14,12,4);txt(c,'TAP TO BERTH',0,1,'#2a1300',13);c.restore()}
   // yard boxes
@@ -613,6 +628,7 @@ function render(t){const c=ctx;
   for(const f of flyBoxes){const k=ease(f.t),x=lerp(f.x0,f.x1,k),y=lerp(f.y0,f.y1,k)-Math.sin(k*Math.PI)*40;boxTop(c,x-12,y-8,24,16,f.col,1);if(f.t>.95){f.r.colors=f.r.colors||[];f.r.colors[f.i]=f.col}}
   drawRTGs(c);
   for(const cr of cranes)drawCrane(c,cr);
+  drawJet(c);
   // gulls
   for(const g of gulls){const fl2=Math.sin(t*9+g.f)*4;c.strokeStyle='rgba(0,0,0,.15)';c.lineWidth=2;c.beginPath();c.moveTo(g.x+18-7,g.y+26+fl2*.3);c.lineTo(g.x+18,g.y+26);c.lineTo(g.x+18+7,g.y+26+fl2*.3);c.stroke();
     c.strokeStyle='#fff';c.beginPath();c.moveTo(g.x-7,g.y+fl2*.5);c.quadraticCurveTo(g.x-3,g.y-3,g.x,g.y);c.quadraticCurveTo(g.x+3,g.y-3,g.x+7,g.y+fl2*.5);c.stroke()}
@@ -705,10 +721,166 @@ function drawNightLights(c,night,t){if(night<.12)return;c.save();c.globalComposi
   for(const s of ships){const L=s.len/2;dot(c,s.x-L+6,s.y,1.8,`rgba(255,255,255,${night})`);dot(c,s.x+L-8,s.y-s.wid/2+3,1.6,`rgba(255,80,80,${night})`);dot(c,s.x+L-8,s.y+s.wid/2-3,1.6,`rgba(80,255,120,${night})`)}
   c.restore()}
 
+// ================= mystery containers, the Cargo Collection and captain's requests =================
+// Some ships carry one sealed container marked ★. It waits in the yard until you tap it and scan it
+// at customs: inside is a collectible from one of six sets. Completing a set raises box value for good.
+
+const COLSETS=[
+ {k:'coffee',n:'Coffee Route',items:[['Kenyan beans','☕'],['Brazilian roast','🫘'],['Sumatra gold','🍯'],['Blue Mountain','⛰️']]},
+ {k:'antique',n:'Sea Antiques',items:[['Ship\'s compass','🧭'],['Brass telescope','🔭'],['Captain\'s log','📜'],['Ship in a bottle','🍾']]},
+ {k:'tech',n:'Tech Freight',items:[['Drone parts','🛸'],['Robot arm','🦾'],['Quantum chip','💾'],['Satellite dish','📡']]},
+ {k:'odd',n:'Odd Cargo',items:[['Rubber ducks','🦆'],['Giant pineapple','🍍'],['Garden gnomes','🧙'],['Penguin statue','🐧']]},
+ {k:'music',n:'Music Hall',items:[['Grand piano','🎹'],['Vintage guitar','🎸'],['Jukebox','📻'],['Golden trumpet','🎺']]},
+ {k:'legend',n:'Legends of the Deep',items:[['Pirate chest','💰'],['Lost painting','🖼️'],['Dinosaur bone','🦴'],['Meteorite','☄️']]},
+];
+const SKYSET={k:'skyport',n:'Skyport Souvenirs',items:[['Tower model','🗼'],['Golden VIP jet','✈️'],['Space Center rocket','🚀'],['Airline Pass','🎫']]};
+const ALLSETS=[...COLSETS,SKYSET];
+const RARITY=[['Common',50,'#8b95a3'],['Uncommon',30,'#2fa45a'],['Rare',15,'#2a6fd6'],['Legendary',5,'#c9a227']];// item index in a set = rarity
+const colCount=()=>ALLSETS.reduce((a,st)=>a+st.items.filter((_,i)=>(S.col||{})[st.k+i]).length,0);
+const colSetsDone=()=>ALLSETS.filter(st=>st.items.every((_,i)=>(S.col||{})[st.k+i])).length;
+const colMul=()=>1+.1*colSetsDone();
+const isMyst=c=>c==='★'||c==='✈';
+function rollFind(sky){if(!sky&&Math.random()<.1)return{contra:true};const st=sky?SKYSET:pick(COLSETS);let r=Math.random()*100,i=0;for(;i<3;i++){r-=RARITY[i][1];if(r<0)break}return{set:st,i}}
+const MYSTERY_LIFE=240;// seconds before customs releases an unscanned box on its own
+
+// called from the sim: a mystery box was stacked in the yard, or the yard needs its timers checked
+function mysteryStep(dt){for(const s of slots){if(!s.h||!isMyst(s.c[s.h-1]))continue;if(!S.seen.mtip&&typeof document!=='undefined'){S.seen.mtip=1;toast('A sealed ? container is in the yard. Tap it to scan it!')}s.mt=(s.mt||0)+dt;if(s.mt>MYSTERY_LIFE&&s.out===0){s.c[s.h-1]=pick(BOXC);s.mt=0;toast('Customs released a sealed container you didn\'t scan')}}
+  reqStep(dt)}
+function mysteryAt(p){for(const s of slots){if(!s.h||!isMyst(s.c[s.h-1])||s.out)continue;const q=slotPos(s.b,s.s);if(Math.abs(p.x-q.x)<22&&Math.abs(p.y-q.y)<26)return s}return null}
+function mysteryCount(){let n=0;for(const s of slots)if(s.h&&isMyst(s.c[s.h-1]))n++;return n}
+// a sealed box: dark steel with gold hazard bands and a question mark
+function mysteryBox(c,x,y,w,h,lift,sky){const t=performance.now()/1000;
+  c.fillStyle='rgba(0,0,0,.3)';c.fillRect(x+2+lift*2,y+2+lift*3,w,h);
+  const g=c.createRadialGradient(x+w/2,y+h/2,2,x+w/2,y+h/2,w*1.4);g.addColorStop(0,`rgba(255,210,80,${.35+.2*Math.sin(t*4)})`);g.addColorStop(1,'rgba(255,210,80,0)');c.fillStyle=g;c.fillRect(x-w*.8,y-h*.5,w*2.6,h*2);
+  c.fillStyle=sky?'#2c313a':'#1d2330';c.fillRect(x,y,w,h);c.fillStyle=sky?'#ffc72c':'#ffc83d';const vert=h>w;
+  for(let k=0;k<2;k++)vert?c.fillRect(x,y+h*(.18+k*.56),w,h*.1):c.fillRect(x+w*(.18+k*.56),y,w*.1,h);
+  c.font=`900 ${Math.min(w,h)*.7}px Overpass,system-ui,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#ffc83d';c.fillText(sky?'✈':'?',x+w/2,y+h/2+1);
+  c.strokeStyle='#ffc83d';c.lineWidth=1;c.strokeRect(x+.5,y+.5,w-1,h-1)}
+
+// ---------- the customs scanner ----------
+function openInspect(slot){slot.out++;// hold it while the scan runs
+  const res=rollFind(slot.c[slot.h-1]==='✈');let done=false,cancelled=false;
+  openModal('Customs scanner',`<canvas id="xray" width="560" height="260" style="width:100%;border-radius:14px;background:#06131f;display:block"></canvas><div id="xres" style="min-height:96px"></div>`,{bind:m=>{
+    const cv2=$('#xray'),g=cv2.getContext('2d'),t0=performance.now(),D=1700;m.onclick=e=>{if(e.target.closest('[data-colbook]'))openCol()};let emoji=res.contra?'📦':res.set.items[res.i][1];
+    const fr=()=>{if(cancelled)return;const k=Math.min(1,(performance.now()-t0)/D);g.clearRect(0,0,560,260);g.fillStyle='#06131f';g.fillRect(0,0,560,260);
+      // container outline and the object inside, tinted like an X-ray
+      g.strokeStyle='rgba(120,220,255,.5)';g.lineWidth=3;g.strokeRect(60,40,440,180);for(let x=80;x<500;x+=20){g.strokeStyle='rgba(120,220,255,.12)';g.beginPath();g.moveTo(x,44);g.lineTo(x,216);g.stroke()}
+      g.save();g.beginPath();g.rect(60,40,440*k,180);g.clip();g.font='120px system-ui,"Noto Color Emoji",sans-serif';g.textAlign='center';g.textBaseline='middle';
+      g.globalAlpha=.9;g.fillText(res.contra?'🔫':emoji,280,132);g.globalCompositeOperation='source-atop';g.fillStyle='rgba(60,200,255,.55)';g.fillRect(60,40,440,180);g.restore();
+      g.fillStyle='rgba(120,240,255,.85)';g.fillRect(60+440*k-2,34,4,192);g.fillStyle='rgba(120,240,255,.12)';g.fillRect(60+440*k-40,40,40,180);
+      g.font='700 13px Overpass,sans-serif';g.fillStyle='#8fe8ff';g.textAlign='left';g.fillText(k<1?'SCANNING… '+Math.round(k*100)+'%':'SCAN COMPLETE',70,30);
+      if(k<1)requestAnimationFrame(fr);else if(!done){done=true;reveal()}};
+    requestAnimationFrame(fr);sfx('clank');
+    function reveal(){slot.out--;slot.c[slot.h-1]=pick(BOXC);slot.mt=0;const ir=Math.max(1,incomeRate());let h='';
+      if(res.contra){const cash=ir*45,gems=4;S.money+=cash;S.life+=cash;S.gems+=gems;S.st.seized=(S.st.seized||0)+1;sfx('tier');
+        h=`<div class="card hot" style="margin-top:10px"><b>Smuggled goods seized!</b><small>The harbour police pay a bounty for the tip-off.</small><b style="color:#13814a">+${$$(cash)} and ${gems} gems</b></div>`}
+      else{const st=res.set,id=st.k+res.i,[nm,em]=st.items[res.i],R=RARITY[res.i];S.col=S.col||{};const isNew=!S.col[id];const before=colSetsDone();S.col[id]=(S.col[id]||0)+1;
+        const gems=isNew?2+res.i*2:1,cash=ir*(isNew?30+res.i*30:20);S.money+=cash;S.life+=cash;S.gems+=gems;const done2=colSetsDone()>before;
+        h=`<div class="card ${isNew?'hot':''}" style="margin-top:10px"><div style="font-size:44px;line-height:1.1">${em}</div><b>${nm}${isNew?' · NEW!':''}</b><small><span style="color:${R[2]};font-weight:900">${R[0]}</span> · ${st.n} (${st.items.filter((_,i)=>S.col[st.k+i]).length}/4)</small><b style="color:#13814a">+${$$(cash)} and ${gems} gem${gems>1?'s':''}</b></div>`+
+          (done2?`<div class="note" style="margin-top:8px;text-align:center"><b>Set complete: ${st.n}!</b> Every box is now worth 10% more, for good.</div>`:'');sfx(isNew?'tier':'buy');if(done2)toast('Set complete! +10% box value forever')}
+      $('#xres').innerHTML=h+`<button class="cta sec" data-colbook>Open the Cargo Collection</button>`;updHud();save()}
+    },
+    onClose(){if(!done){cancelled=true;slot.out--}}})}
+
+// ---------- the Cargo Collection ----------
+function colHtml(){S.col=S.col||{};return `<div class="note">Sealed <b>?</b> containers turn up on some ships. Tap one in the yard to scan it. Each finished set makes every box worth <b>10% more</b> forever (now +${Math.round((colMul()-1)*100)}%).</div>`+
+  ALLSETS.map(st=>{const have=st.items.filter((_,i)=>S.col[st.k+i]).length,full=have===4;return `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${st.n} ${full?'✓':''}</b><div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap">${st.items.map(([nm,em],i)=>{const n=S.col[st.k+i]||0;return `<div title="${nm}" style="width:62px;text-align:center;opacity:${n?1:.35}"><div style="font-size:28px;line-height:1.2;${n?'':'filter:grayscale(1) brightness(.4)'}">${n?em:'?'}</div><small style="font-size:10px;line-height:1.1;color:${RARITY[i][2]}">${n?nm:RARITY[i][0]}${n>1?' ×'+n:''}</small></div>`}).join('')}</div></div><b style="color:${full?'#13814a':'#8b95a3'}">${have}/4</b></div>`}).join('')+secretsHtml()}
+function openCol(){openModal('Cargo Collection',colHtml(),{wide:true})}
+
+// ---------- captain's requests ----------
+// A waiting ship may ask for a special job. Accepting moves it to the front of the queue.
+const REQS={rush:{n:'Rush job',ic:'⏱️',d:s=>`Unload <b>${s.name}</b> before the clock runs out and earn a big bonus.`},
+            fragile:{n:'Fragile cargo',ic:'🥚',d:s=>`<b>${s.name}</b> carries fragile goods. The cranes go slower, but the bonus is generous.`}};
+let reqShip=null,reqT=0;
+function reqStep(dt){if(typeof document==='undefined')return;
+  if(!reqShip){const s=ships.find(o=>o.st==='wait'&&o.req&&!o.reqSeen);if(s&&S.tut>=6){s.reqSeen=true;reqShip=s;reqT=15;showReq(s)}}
+  else{reqT-=dt;if(reqT<=0||reqShip.st!=='wait'){reqShip.reqH=true;hideReq();reqShip=null}else{const b=$('#reqbar');if(b)b.style.width=reqT/15*100+'%'}}
+  for(const s of ships)if(s.reqOn&&s.req==='rush'&&s.st==='moored'&&s.rt0==null){s.rt0=simT;s.rdl=Math.round(s.total*craneCycle()/nCranes()*1.25+8)}}
+function showReq(s){const R=REQS[s.req],bonus=reqBonus(s);let e=$('#req');if(!e){e=document.createElement('div');e.id='req';document.body.appendChild(e)}
+  e.innerHTML=`<div style="font-size:26px">${R.ic}</div><div style="flex:1;min-width:0"><small>CAPTAIN'S REQUEST · ${R.n.toUpperCase()}</small><div>${R.d(s)} Bonus <b>${$$(bonus)}</b>.</div><div class="pbar" style="margin-top:4px;background:#e2dccd"><i id="reqbar" style="width:100%"></i></div></div><button class="buy ad" data-acc>Accept</button><button class="buy no" data-dec style="min-width:0">✕</button>`;
+  e.className='on';e.onclick=ev=>{if(ev.target.closest('[data-acc]')){s.reqH=true;acceptReq(s);hideReq();reqShip=null}else if(ev.target.closest('[data-dec]')){s.reqH=true;hideReq();reqShip=null}};sfx('horn2')}
+function hideReq(){const e=$('#req');if(e)e.className=''}
+const reqBonus=s=>Math.max(80,s.total*boxValue()*(s.req==='rush'?1.6:1.2));
+function acceptReq(s){s.reqOn=true;if(s.req==='fragile')s.fragile=true;ships.splice(ships.indexOf(s),1);ships.unshift(s);// first in line
+  if(!callShip(s))toast('Accepted! It docks at the next free berth');else toast('Accepted! '+s.name+' is coming in');sfx('buy')}
+// called when a ship with an accepted request leaves its berth
+function reqDone(s){if(!s.reqOn)return;const b=reqBonus(s);
+  if(s.req==='rush'){const took=simT-(s.rt0??simT);if(took<=s.rdl){earn(b,s.x,s.y-40,'#ffc83d');toast(`Rush job done in ${Math.round(took)}s! +${$$(b)}`);S.gems+=1}else toast(`Rush job missed: ${Math.round(took)}s, the limit was ${s.rdl}s`)}
+  else{earn(b,s.x,s.y-40,'#ffc83d');toast('Fragile cargo delivered safely! +'+$$(b))}
+  S.st.reqs=(S.st.reqs||0)+1}
+function drawReqs(c,t){for(const s of ships){if(s.st==='wait'&&s.req&&!s.reqOn&&reqShip!==s&&!s.reqSeen){}
+    if(s.reqOn&&s.req==='rush'&&s.st==='moored'&&s.rt0!=null&&s.left>0){const left=Math.max(0,s.rdl-(simT-s.rt0));const z=1/Math.max(.6,CAM.s);c.save();c.translate(s.x,s.y-s.wid/2-20);c.scale(z,z);
+      c.fillStyle=left<8?'#e0473f':'#0d2340';rr(c,-36,-13,72,26,13);c.fill();txt(c,'⏱ '+Math.ceil(left)+'s',0,1,'#fff',13);c.restore()}
+    if(s.reqOn&&s.req==='fragile'&&s.st==='moored'&&s.left>0){const z=1/Math.max(.6,CAM.s);c.save();c.translate(s.x,s.y-s.wid/2-20);c.scale(z,z);c.fillStyle='#fff4d6';rr(c,-46,-13,92,26,13);c.fill();txt(c,'FRAGILE',0,1,'#8a5a00',12);c.restore()}}}
+
+// ================= secrets: nods to Skyport Tycoon =================
+// Five hidden things to find. The Cargo Collection shows how many you've found, with a hint for each.
+const SECRETS=[
+ {k:'flyover',n:'Skyport Airways overhead',h:'Look up: sometimes a jet flies over the port. Tap it.'},
+ {k:'express',n:'The Skyport Express',h:'A charcoal-and-yellow ship with airport parts calls now and then.'},
+ {k:'billboard',n:'Now boarding',h:'There is an advert near the Port Authority. Tap it.'},
+ {k:'radio',n:'Wrong frequency',h:'The lighthouse keeper listens to air traffic radio. Tap the lighthouse 7 times, quickly.'},
+ {k:'code',n:'Tower livery',h:'Type the name of a certain airport into the save code box in Settings.'},
+];
+const secretFound=k=>!!(S.secrets||{})[k];
+function findSecret(k,msg,gems){S.secrets=S.secrets||{};if(S.secrets[k]){if(msg)toast(msg);return false}S.secrets[k]=1;S.gems+=gems;sfx('tier');buzz(30);
+  const n=Object.keys(S.secrets).length;toast(`${msg} Secret ${n}/${SECRETS.length} found! +${gems} gems`);save();return true}
+
+// ---------- 1. Skyport Airways flyover ----------
+let jet=null,jetT=150;
+function jetStep(dt){if(S.tut<6)return;if(!jet){jetT-=dt;if(jetT<=0){jetT=rnd(160,300);const fromLeft=Math.random()<.5;jet={x:fromLeft?-200:W+200,y:rnd(150,650),vx:(fromLeft?1:-1)*rnd(150,190),vy:rnd(-30,30),tap:false};if(Math.random()<.5)sfx('jet')}}
+  else{jet.x+=jet.vx*dt;jet.y+=jet.vy*dt;if(jet.x<-260||jet.x>W+260)jet=null}}
+function drawJet(c){if(!jet)return;const h=Math.atan2(jet.vy,jet.vx),k=1.3;
+  // the shadow lands far below: the jet is high up
+  c.save();c.translate(jet.x+70,jet.y+110);c.rotate(h);c.scale(k,k);c.globalAlpha=.16;jetShape(c,'#000','#000','#000');c.restore();
+  c.save();c.translate(jet.x,jet.y);c.rotate(h);c.scale(k,k);jetShape(c,'#f4f6fa','#2c313a','#ffc72c');
+  // contrails
+  c.globalAlpha=.5;c.strokeStyle='#fff';c.lineWidth=2.5;c.lineCap='round';for(const sy of [-12,12]){c.beginPath();c.moveTo(-6,sy);c.lineTo(-90,sy*1.15);c.stroke()}c.restore();
+  if(!jet.tap&&!secretFound('flyover')){const z=1/Math.max(.6,CAM.s);c.save();c.translate(jet.x,jet.y-34);c.scale(z,z);c.fillStyle='rgba(13,35,64,.85)';rr(c,-26,-11,52,22,11);c.fill();txt(c,'✈ ?',0,1,'#ffc72c',12);c.restore()}}
+function jetShape(c,body,tail,acc){// a small airliner seen from above, nose to +x
+  c.fillStyle=body;c.beginPath();c.moveTo(-14,-2);c.lineTo(2,-20);c.lineTo(8,-20);c.lineTo(4,-2);c.lineTo(4,2);c.lineTo(8,20);c.lineTo(2,20);c.lineTo(-14,2);c.fill();// wings
+  c.beginPath();c.moveTo(-26,-1);c.lineTo(-20,-8);c.lineTo(-17,-8);c.lineTo(-19,-1);c.lineTo(-19,1);c.lineTo(-17,8);c.lineTo(-20,8);c.lineTo(-26,1);c.fill();// tailplane
+  c.beginPath();c.ellipse(0,0,24,3.6,0,0,7);c.fill();
+  c.fillStyle=tail;c.fillRect(-26,-1.2,9,2.4);c.fillStyle=acc;c.fillRect(-14,-1.6,20,1);c.fillRect(-14,.6,20,1);
+  c.fillStyle=tail;dot(c,20,0,2.2,tail);c.fillStyle='#ccd2da';c.fillRect(0,-12,5,3);c.fillRect(0,9,5,3)}
+function jetTap(p){if(!jet||jet.tap)return false;if(Math.hypot(p.x-jet.x,p.y-jet.y)>50)return false;jet.tap=true;
+  fl.push({x:jet.x,y:jet.y-20,t:0,txt:'✈ SKY 297',c:'#ffc72c'});findSecret('flyover','Skyport Airways SKY 297 waggles its wings at you.',5);return true}
+
+// ---------- 2. the Skyport Express (a ship in Skyport colours, carrying airport parts) ----------
+function maybeExpress(sh){if(S.tut<6||S.tier<1||sh.gold||Math.random()>.05)return;sh.sky=true;sh.name='Skyport Express';sh.hull='#2c313a';
+  for(let i=0;i<sh.total;i++)if(sh.deck[i]!=='★')sh.deck[i]=i%3?'#ffc72c':'#2c313a';sh.deck[Math.floor(Math.random()*sh.total)]='★';sh.skyBox=true}
+function expressDone(s){if(!s.sky)return;const b=Math.max(100,incomeRate()*60);earn(b,s.x,s.y-30,'#ffc72c');findSecret('express','The Skyport Express delivered runway lights and jet bridges! +'+$$(b)+'.',8)}
+
+// ---------- 3. the billboard ----------
+const BILL={x:1162,y:866,w:122,h:40};
+function drawBillboard(c){const {x,y,w,h}=BILL;c.fillStyle='rgba(0,0,0,.22)';c.fillRect(x+6,y+8,w,h);c.fillStyle='#55595f';c.fillRect(x+w*.3,y+h,4,12);c.fillRect(x+w*.7,y+h,4,12);
+  c.fillStyle='#2c313a';rr(c,x,y,w,h,4);c.fill();c.fillStyle='#ffc72c';c.fillRect(x,y,w,4);c.fillRect(x,y+h-4,w,4);
+  jetMini(c,x+18,y+h/2);txt(c,'FLY SKYPORT',x+w/2+12,y+15,'#ffc72c',12);txt(c,'Now boarding!',x+w/2+12,y+28,'#f4f6fa',9,700)}
+function jetMini(c,x,y){c.save();c.translate(x,y);c.rotate(-.5);c.scale(.55,.55);jetShape(c,'#f4f6fa','#ffc72c','#ffc72c');c.restore()}
+function billTap(p){const {x,y,w,h}=BILL;if(p.x<x||p.x>x+w||p.y<y||p.y>y+h+10)return false;
+  findSecret('billboard','Skyport Tycoon: build your own airport, from the makers of Dockside.',5);return true}
+
+// ---------- 4. the lighthouse radio ----------
+let lhTaps=[];
+function lighthouseTap(p){if(Math.hypot(p.x-434,p.y-54)>26)return false;const now=performance.now();lhTaps=lhTaps.filter(t=>now-t<4000);lhTaps.push(now);sfx('tap');
+  fl.push({x:434,y:40,t:0,txt:'📻 '+lhTaps.length,c:'#ffe08a'});
+  if(lhTaps.length>=7){lhTaps=[];sfx('jet');findSecret('radio','📻 "Skyport Tower to Dockside: you are cleared to land on… berth three?" Wrong frequency!',10)}return true}
+
+// ---------- 5. the secret code: Skyport livery for the quay cranes ----------
+function skyCode(c){if(c.trim().toUpperCase()!=='SKYPORT')return false;S.set.sky=!S.set.sky;
+  if(!findSecret('code','Tower livery unlocked: your cranes now wear Skyport charcoal and yellow.',25))toast(S.set.sky?'Skyport livery on':'Classic orange cranes');save();return true}
+// crane colours: classic safety orange, or Skyport charcoal and yellow
+function craneCols(){return S.set.sky?{a:'#ffc72c',b:'#ffe08a',c:'#c99a12',d:'#d9a418',e:'#1a1d22',f:'#2c313a'}:{a:'#ff7a1a',b:'#ffb56b',c:'#d85a10',d:'#e05a12',e:'#5a2a14',f:'#8d431b'}}
+
+function secretsHtml(){S.secrets=S.secrets||{};const n=Object.keys(S.secrets).length;
+  return `<h3 class="disp" style="margin:14px 0 6px;font-weight:400">Secrets ${n}/${SECRETS.length}</h3>`+SECRETS.map(s=>`<div class="row" style="grid-template-columns:34px minmax(0,1fr)"><div style="font-size:22px">${secretFound(s.k)?'✈️':'🔒'}</div><div><b>${secretFound(s.k)?s.n:'???'}</b><small>${s.h}</small></div></div>`).join('')}
+function easterStep(dt){jetStep(dt)}
+function easterTap(p){return jetTap(p)||lighthouseTap(p)||billTap(p)}
+
 // ---------- HUD ----------
 let started=false,toastT=0;
 function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
-function updHud(){$('#money').textContent=$$(S.money);$('#rate').textContent='+'+$$(incomeRate())+'/s';$('#gems').innerHTML=svg('gem',2.4).replace('<svg','<svg width="16" height="16"')+' '+fmt(S.gems);
+function updHud(){{const n=mysteryCount(),e=$('#colChip');$('#colTxt').textContent=n?`? ${n} to scan`:`📦 ${colCount()}/28`;e.classList.toggle('hot',n>0)}$('#money').textContent=$$(S.money);$('#rate').textContent='+'+$$(incomeRate())+'/s';$('#gems').innerHTML=svg('gem',2.4).replace('<svg','<svg width="16" height="16"')+' '+fmt(S.gems);
   const nx=TIERS[S.tier+1];$('#tierName').textContent=TIERS[S.tier].n+(nx&&S.life>=nx.need?' ★':'');$('#tierBar').style.width=(nx?clamp(S.life/nx.need,0,1)*100:100)+'%';
   const r=rates(),pm=x=>fmt(x*60);const f=$('#flow');
   f.innerHTML=`<span class="${r.bn==='quay'?'bn':''}"><b class="lbl">Cranes </b>${pm(r.quay)}/m</span><i>›</i><span class="${r.bn==='yard'?'bn':''}"><b class="lbl">Tractors </b>${pm(r.tractor)}/m</span><i>›</i><span class="${r.bn==='land'?'bn':''}"><b class="lbl">${lv('rail')?'Trucks+rail ':'Trucks '}</b>${pm(r.exit)}/m</span><span>${svg('yard').replace('<svg','<svg width="13" height="13"')} ${yardCount()}/${yardCap()}</span>`;
@@ -723,7 +895,7 @@ const canBuy=u=>!upLocked(u)&&lv(u.id)<upMax(u)&&S.money>=upCost(u);
 // ---------- modal ----------
 let panel=null;
 function openModal(title,html,opt={}){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#mbox').className=opt.wide?'wide':'';$('#modal').classList.add('on');panel=opt;document.body.classList.add('mopen');if(opt.bind)opt.bind($('#mbody'));sfx('tap')}
-function closeModal(){$('#modal').classList.remove('on');panel=null;document.body.classList.remove('mopen');save()}
+function closeModal(){if(panel&&panel.onClose)panel.onClose();$('#modal').classList.remove('on');panel=null;document.body.classList.remove('mopen');save()}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-close]'))closeModal()});
 
 // ---------- upgrades ----------
@@ -833,7 +1005,7 @@ function setHtml(){const T2=(k,n)=>`<div class="set">${n}<button class="tog ${S.
 function openSet(){openModal('Settings',setHtml(),{bind:m=>m.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.set){S.set[b.dataset.set]=!S.set[b.dataset.set];b.classList.toggle('on');if(b.dataset.set==='mus')music();if(b.dataset.set==='hq')resize();save();sfx('tap')}
   else if(b.dataset.export!=null){const code=exportCode();$('#scode').value=code;try{navigator.clipboard.writeText(code);toast('Save code copied')}catch(_){toast('Save code shown below')}}
-  else if(b.dataset.import!=null){if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
+  else if(b.dataset.import!=null){if(skyCode($('#scode').value)){$('#scode').value='';return}if(importCode($('#scode').value.trim())){toast('Save loaded');closeModal()}else toast('That code did not work')}
   else if(b.dataset.adpriv!=null)window.DocksideNative.showAdPrivacyOptions();
   else if(b.dataset.privacy!=null)window.open('https://skyport-beta.vercel.app/dockside/privacy.html','_blank')}})}
 function exportCode(){save();const j=JSON.stringify(S);return 'DOCK1.'+btoa(unescape(encodeURIComponent(j)))}
@@ -856,6 +1028,8 @@ function offlineGain(sec,inSession){const cap=offlineHours()*3600,t=Math.min(sec
  cv.addEventListener('pointerup',e=>{const multi=P.size>1;up(e);if(moved>10||multi)return;tap(wld(e.clientX,e.clientY))});
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false})}
 function tap(p){
+  if(easterTap(p))return;
+  {const ms=mysteryAt(p);if(ms){openInspect(ms);return}}
   if(cruise&&!cruise.tap&&Math.abs(p.x-cruise.x)<170&&Math.abs(p.y-(cruise.y+20))<60){cruise.tap=true;S.gems+=3;sfx('buy');buzz(20);fl.push({x:cruise.x,y:cruise.y,t:0,txt:'+3 gems',c:'#8fe8ff'});return}
   for(const s of ships){if(s.st!=='wait')continue;if(Math.abs(p.x-s.x)<s.len/2+10&&Math.abs(p.y-s.y)<s.wid/2+40){if(!callShip(s)){toast('All berths are busy. Build another berth in Upgrades');sfx('no')}return}}
   // tap a moored ship for its details
@@ -902,7 +1076,8 @@ function sfx(k){if(!S.set.sfx||!AC)return;const now=performance.now();if(sfxGap[
   switch(k){case 'tap':tone(660,.07,'triangle',.18);break;case 'buy':tone(660,.1,'triangle',.25);tone(990,.16,'triangle',.22,.07);break;case 'no':tone(180,.15,'square',.08);break;
   case 'coin':tone(1320,.08,'square',.05);tone(1760,.12,'square',.04,.05);break;case 'clank':noise(.12,.25,500);break;
   case 'horn':{const o=tone(110,1.1,'sawtooth',.12);tone(138,1.1,'sawtooth',.08);break}case 'horn2':tone(330,.35,'square',.06);tone(392,.35,'square',.05,.3);break;
-  case 'tier':[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.22,i*.09));break}}
+  case 'tier':[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.22,i*.09));break;
+  case 'jet':noise(1.6,.18,260);tone(180,1.4,'sawtooth',.03);break}}
 // gentle marimba-style loop on a pentatonic scale, with a soft pad
 function music(){clearInterval(musT);if(!AC)return;if(!S.set.mus)return;const sc=[0,2,4,7,9,12,14,16],root=220;let step=0;
   const chords=[[0,4,7],[5,9,12],[-3,0,4],[7,11,14]];
@@ -915,7 +1090,7 @@ function music(){clearInterval(musT);if(!AC)return;if(!S.set.mus)return;const sc
 function setButtons(){
   $('#btnUp').innerHTML=svg('up')+'Upgrades';$('#btnCtr').innerHTML=svg('list')+'Contracts';$('#btnPort').innerHTML=svg('anchor')+'Port';$('#btnShop').innerHTML=svg('shop')+'Shop';
   $('#btnSet').innerHTML=svg('gear');
-  $('#btnUp').onclick=openUp;$('#btnCtr').onclick=openCtr;$('#btnPort').onclick=openPort;$('#tierChip').onclick=openPort;$('#btnShop').onclick=openShop;$('#gemChip').onclick=openShop;$('#btnSet').onclick=openSet;$('#btnBoost').onclick=boostClick;$('#flow').onclick=openUp}
+  $('#btnUp').onclick=openUp;$('#btnCtr').onclick=openCtr;$('#btnPort').onclick=openPort;$('#tierChip').onclick=openPort;$('#btnShop').onclick=openShop;$('#gemChip').onclick=openShop;$('#colChip').onclick=openCol;$('#btnSet').onclick=openSet;$('#btnBoost').onclick=boostClick;$('#flow').onclick=openUp}
 function start(){if(started)return;started=true;audioInit();$('#intro').remove();
   const away=(Date.now()-S.last)/1000;if(S.life>0&&away>60)offlineGain(away,false);
   if(window.DocksideNative&&window.DocksideNative.getPrices)window.DocksideNative.getPrices().then(p=>Object.assign(PRICES,p||{})).catch(()=>{});

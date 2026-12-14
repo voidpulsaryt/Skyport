@@ -39,7 +39,7 @@ const yardCount=()=>slots.reduce((a,s)=>a+s.h,0);
 const yardFree=()=>slots.reduce((a,s)=>a+2-s.h-s.res,0);
 const yardAvail=()=>slots.reduce((a,s)=>a+s.h-s.out,0);
 function reserveIn(x){let best=null,bd=1e9;for(const s of slots){if(s.h+s.res>=2)continue;const p=slotPos(s.b,s.s),d=Math.abs(p.x-x)+(s.h+s.res)*60+s.b*4;if(d<bd){bd=d;best=s}}if(best){best.res++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
-function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0)continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best){best.out++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
+function reserveOut(x,row){let best=null,bd=1e9;for(const s of slots){if(s.h-s.out<=0||isMyst(s.c[s.h-1-s.out]))continue;const p=slotPos(s.b,s.s),B=BLK(s.b),d=Math.abs(p.x-x)+(row!=null&&B.row!==row?300:0)-(s.h-s.out)*20;if(d<bd){bd=d;best=s}}if(best){best.out++;blkAct[best.b]=slotPos(best.b,best.s).x}return best}
 
 // ---------- ships ----------
 let SID=0;
@@ -47,7 +47,12 @@ function spawnShip(){const t=T(),gold=S.tut>=6&&Math.random()<.05;const rows=t.w
   const deck=[];for(let i=0;i<t.boxes;i++)deck.push(gold?'#ffc83d':pick(BOXC));
   // each waiting ship gets its own anchorage spot, so they never overlap
   const used=ships.filter(s=>s.st==='in'||s.st==='wait').map(s=>s.slot);let q=0;while(used.includes(q))q++;
-  ships.push({id:++SID,slot:q,x:W+220,y:100+q*64,ax:1395-q*14,ay:100+q*64,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])})}
+  const sh={id:++SID,slot:q,x:W+220,y:100+q*64,ax:1395-q*14,ay:100+q*64,len:t.len,wid:t.wid,rows,cols,deck,left:t.boxes,total:t.boxes,st:'in',b:-1,gold,t:0,h:Math.PI,name:shipName(),hull:gold?'#d9a520':pick(['#2b3a55','#8a2a2a','#1f5a4a','#33415c','#5a3d7a','#1d4f7c'])};
+  // one in four ships (after the tutorial) carries a sealed mystery container; some captains ask for a special job
+  if(S.tut>=6&&!gold&&(Math.random()<.25||!S.seen.myst)){S.seen.myst=1;sh.deck[Math.floor(Math.random()*sh.total)]='★';}
+  if(S.tut>=6&&Math.random()<.22)sh.req=Math.random()<.55?'rush':'fragile';
+  maybeExpress(sh);if(sh.sky)sh.deck[sh.deck.indexOf('★')]='✈';
+  ships.push(sh)}
 const SN1=['Nordic','Pacific','Atlantic','Coral','Ocean','Silver','Blue','Iron','Polar','Sunrise','Harbour','Star'],SN2=['Trader','Spirit','Dawn','Express','Pioneer','Voyager','Carrier','Runner','Queen','Mariner','Breeze','Horizon'];
 const shipName=()=>pick(SN1)+' '+pick(SN2);
 function freeBerth(){for(let b=0;b<nBerths();b++)if(!ships.some(s=>s.b===b&&s.st!=='leaving'))return b;return -1}
@@ -55,9 +60,9 @@ function callShip(s){const b=freeBerth();if(b<0||s.st!=='wait')return false;s.b=
 function moveTo(o,p,spd,dt){const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);if(d<1){o.x=p.x;o.y=p.y;return true}const m=Math.min(d,spd*dt);o.x+=dx/d*m;o.y+=dy/d*m;const th=Math.atan2(dy,dx);let dh=th-o.h;while(dh>Math.PI)dh-=Math.PI*2;while(dh<-Math.PI)dh+=Math.PI*2;o.h+=dh*Math.min(1,dt*6);return false}
 function shipStep(s,dt){
   if(s.st==='in'){if(moveTo(s,{x:s.ax,y:s.ay},90,dt)){s.st='wait';s.h=Math.PI}}
-  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0)callShip(s)}
+  else if(s.st==='wait'){s.h=Math.PI;if(lv('master')&&freeBerth()>=0&&!(s.req&&!s.reqH))callShip(s)}
   else if(s.st==='berth'){const spd=(60+lv('tug')*12)*(28/dockTime());if(moveTo(s,s.path[0],spd*.6,dt)){s.path.shift();if(!s.path.length){s.st='moored';s.h=Math.PI;s.t=0}}}
-  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.st!=='idle')){s.t+=dt;if(s.t>1.2){s.st='leaving';s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
+  else if(s.st==='moored'){s.h=Math.PI;if(s.left<=0&&!aprons[s.b].some(a=>a.ship===s.id)&&!cranes.some(c=>c.b===s.b&&c.st!=='idle')){s.t+=dt;if(s.t>1.2){s.st='leaving';reqDone(s);expressDone(s);s.path=[{x:s.x,y:150},{x:W+260,y:120}];sfx('horn');S.st.ships++;ctrEvent('ships',1);
       if(s.gold){const bonus=Math.max(60,incomeRate()*90);earn(bonus,s.x,s.y-30,'#ffc83d');S.gems+=2;S.st.golden++;toast('Golden ship bonus! +'+$$(bonus)+' and 2 gems')}}}}
   else if(s.st==='leaving'){const spd=(55+lv('tug')*10)*(28/dockTime());if(moveTo(s,s.path[0],spd*.7,dt)){s.path.shift();if(!s.path.length)s.gone=true}}
 }
@@ -65,7 +70,7 @@ function shipStep(s,dt){
 function deckPos(s,i){const c=i%s.cols,r=Math.floor(i/s.cols),bw=(s.len-46)/s.cols;return{x:s.x-s.len/2+30+bw*(c+.5),y:s.y-s.wid/2+5+(s.wid-10)*(r+.5)/s.rows}}
 
 // ---------- cranes ----------
-function craneStep(c,dt){const cyc=craneCycle(),s=ships.find(o=>o.b===c.b&&o.st==='moored');
+function craneStep(c,dt){const s=ships.find(o=>o.b===c.b&&o.st==='moored'),cyc=craneCycle()*(s&&s.fragile?1.35:1);
   const myBuf=aprons[c.b].filter(a=>a.cr===c.k).length;
   if(c.st==='idle'){c.ty+= (APRON_Y-6-c.ty)*Math.min(1,dt*3);
     if(s&&s.left>0&&myBuf<2){// take the nearest box in this crane's share of the ship
@@ -98,7 +103,11 @@ function tractorStep(t,dt){const spd=tractorSpeed();
 function follow(o,spd,dt){if(!o.path.length)return true;if(moveTo(o,o.path[0],spd,dt))o.path.shift();return !o.path.length}
 
 // ---------- trucks ----------
+// trucks keep their distance: wait if another truck going the same way is just ahead (never more than 2s, so nothing jams)
+function blocked(k){const ch=Math.cos(k.h),sh=Math.sin(k.h);for(const o of trucks){if(o===k||o.st==='pick')continue;const dx=o.x-k.x,dy=o.y-k.y,ahead=dx*ch+dy*sh,side=Math.abs(-dx*sh+dy*ch);
+  if(ahead>0&&ahead<40&&side<9&&Math.cos(o.h-k.h)>.6)return true}return false}
 function truckStep(k,dt){const spd=truckSpd();
+  if((k.st==='in'||k.st==='out')&&blocked(k)){k.wait=(k.wait||0)+dt;if(k.wait<2)return}else k.wait=0;
   if(k.st==='in'){if(follow(k,spd,dt)){k.st='pick';k.t=0}}
   else if(k.st==='pick'){k.t+=dt;if(k.t>1.1){const s=k.slot;s.out--;s.h--;k.carry=s.c.pop();k.slot=null;const ax=nearAisle(k.x);
       k.path=k.row?[{x:k.x,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}]:[{x:ax,y:AISLE_Y},{x:ax,y:YBOT},{x:1470,y:YBOT},{x:1470,y:ROAD2_Y},{x:W+80,y:ROAD2_Y}];k.st='out'}}
@@ -122,7 +131,7 @@ function spawnTrain(){const cap=trainCap();trains.push({x:W+60,st:'in',cap,cars:
 function earn(v,x,y,c){S.money+=v;S.life+=v;fl.push({x,y,t:0,txt:'+'+$$(v),c:c||'#7dffb0'});if(Math.random()<.5)sfx('coin')}
 
 // ---------- the main simulation step ----------
-function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
+function step(dt){simT+=dt;opsStep(dt);modelsStep(dt);mysteryStep(dt);easterStep(dt);if(S.boost>0)S.boost=Math.max(0,S.boost-dt);
   // ships arrive while the anchorage has room
   spawnT-=dt;const waiting=ships.filter(s=>s.st==='in'||s.st==='wait').length;
   if(spawnT<=0&&waiting<3){spawnShip();spawnT=T().spawn*(waiting?1.6:1)}
